@@ -202,6 +202,78 @@
             "existing_ledger_trials_with_error": 0,
             "new_ledger_fault_seen": 1
           }
+        },
+        {
+          "check": "CHK-LEDGER-INIT-STRESS",
+          "metrics": {
+            "stress_failed": 1,
+            "acknowledged_lost": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-06",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "Proposed fix: with the end-of-line marker written only after the entry is on disk, Chronicle opened in all 410 simulated states with reordered writes. The published version failed in 192 of 401.",
+      "limitations": "A simulation of a local disk that honours flushes. Each append needs a second sync, which took about half as long again on the one machine measured. A file already damaged by the published version still needs manual repair. Holds for the patched copy only. The published source is unchanged until the patch is merged there.",
+      "sources": [
+        "SRC-PRINCIPAL-ENGINEER",
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LEDGER-PATCHED-FAULTS",
+          "metrics": {
+            "patched_failed_reordered": 0,
+            "patched_states_reordered": 410,
+            "patched_failed_ordered": 0,
+            "published_failed_reordered": 192,
+            "published_states_reordered": 401
+          }
+        },
+        {
+          "check": "CHK-CHRONICLE-PATCHED",
+          "metrics": {
+            "chronicle_passed": 78,
+            "chronicle_failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-07",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "Proposed fix: the durable ledger now waits when another process is creating the same file. It passed all 840 trials of a stress suite whose pass criteria were fixed first: simultaneous first opens, kills while opening, and repeated restarts.",
+      "limitations": "One machine with one processor core, so other timings were not seen. Processes were killed; the power was not cut. Holds for the patched copy only. The published source is unchanged until the patch is merged there.",
+      "sources": [
+        "SRC-PRINCIPAL-ENGINEER",
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LEDGER-PATCHED",
+          "metrics": {
+            "first_open_trials": 400,
+            "first_open_failed": 0,
+            "killed_init_trials": 400,
+            "killed_init_failed": 0,
+            "restart_trials": 40,
+            "restart_failed": 0,
+            "tests_passed": 22
+          }
+        },
+        {
+          "check": "CHK-LEDGER-PATCHED-FAULTS",
+          "metrics": {
+            "worker_errors": 0,
+            "acknowledged_lost": 0,
+            "ledger_failed_reordered": 0,
+            "faults_injected": 32,
+            "faults_detected": 32
+          }
         }
       ]
     },
@@ -373,7 +445,7 @@
       "system": "fri-001-causal",
       "level": 2,
       "statement": "Active intervention selection identified the right causal model in 92.5% of 40 episodes, against 87.5% for random interventions and 25% for passive observation.",
-      "limitations": "37 against 35 correct is a two-episode gap, too small to separate active from random on accuracy. The clear result is that intervening beats watching. Synthetic models, one seed range.",
+      "limitations": "37 against 35 correct is a two-episode gap, too small on its own to separate active from random. CLM-CAUSAL-04 settles that with 1,000 new pairs. Synthetic models, one seed range.",
       "sources": [
         "SRC-FRI001-CAUSAL"
       ],
@@ -423,6 +495,69 @@
           "metrics": {
             "factorized_recovered_pct": 75,
             "reset_recovered_pct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-04",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "Choosing interventions beats picking them at random: 93.4% against 83.3% correct on 1,000 new paired episodes, a difference of 10.1 points (95% interval 7.3 to 12.8). The advantage also held in three harder settings.",
+      "limitations": "One family of four graphs with binary variables and exactly known noise. With more noise and half the budget, an advantage below 5 points is not ruled out. The protocol was committed before the run, but only the author's side saw that.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-PAIRED",
+          "metrics": {
+            "pairs": 1000,
+            "active": 0.934,
+            "random": 0.833,
+            "interval_low": 0.0733,
+            "interval_high": 0.1283,
+            "settings_with_advantage": 4,
+            "settings_at_least_5_points": 3,
+            "outcomes_identical": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-05",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "Negative result: on 600 new episodes whose true mechanism was a shortcut outside the candidate set, the active method raised the alarm in only 10.2%. The protocol needed 80%.",
+      "limitations": "The same alarm caught every XOR mechanism, so it misses subtle departures, not all of them.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-PAIRED",
+          "metrics": {
+            "shortcut_noticed": 0.1017,
+            "xor_noticed": 1.0,
+            "false_alarms": 0.006
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-06",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "When the true model is among the candidates, the active method's confidence is well calibrated: an expected calibration error of 1.1 points at the published setting.",
+      "limitations": "The method knows the exact noise level, which a real problem would not give it.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-PAIRED",
+          "metrics": {
+            "calibration_error": 0.0113
           }
         }
       ]
@@ -907,6 +1042,38 @@
       ]
     },
     {
+      "id": "CLM-ARCH-05",
+      "system": "archivum",
+      "level": 2,
+      "statement": "Proposed fix: the integrity check compares the store with everything the ledger names, and the evaluation has a stated pass mark. Both fail without the documents, pass with all 16 restored, and fail again when one is removed.",
+      "limitations": "The pass mark is the score this package already published, so it catches a drop and does not show the score is good. The ledger cannot show that its own last entries were cut off unless one of their hashes is kept elsewhere. Holds for the patched copy only. The published source is unchanged until the patch is merged there.",
+      "sources": [
+        "SRC-ARCHIVUM-CONSOLE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ARCHIVUM-PATCHED",
+          "metrics": {
+            "objects_expected": 15,
+            "objects_verified": 0,
+            "verify_says_ok": 0,
+            "cannot_evaluate": 1,
+            "tests": 27
+          }
+        },
+        {
+          "check": "CHK-ARCHIVUM-PATCHED-RESTORED",
+          "metrics": {
+            "documents_restored": 16,
+            "objects_verified": 15,
+            "hit_at_1": 0.933,
+            "criterion_met": 1,
+            "missing_after_removal": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "CLM-VER-01",
       "system": "veritas",
       "level": 2,
@@ -1047,6 +1214,26 @@
       "evidence": []
     },
     {
+      "id": "CLM-LUX-03",
+      "system": "lux-ordo",
+      "level": 2,
+      "statement": "Proposed fix: `npm test` builds the app first, so all 112 unit tests pass in a fresh copy, and the build still equals the shipped files.",
+      "limitations": "Holds for the patched copy only. The published source is unchanged until the patch is merged there.",
+      "sources": [
+        "SRC-LUX-ORDO"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LUX-ORDO-PATCHED",
+          "metrics": {
+            "tests_passed": 112,
+            "failed": 0,
+            "build_identical": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "CLM-OB-01",
       "system": "open-board",
       "level": 2,
@@ -1077,6 +1264,26 @@
         {
           "check": "CHK-OPEN-BOARD",
           "metrics": {}
+        }
+      ]
+    },
+    {
+      "id": "CLM-OB-03",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Proposed fix: with one missing entry added to the lockfile, `npm ci` installs from a clean checkout and the same tests pass.",
+      "limitations": "No dependency version was changed or reviewed for vulnerabilities. Holds for the patched copy only. The published source is unchanged until the patch is merged there.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD-PATCHED",
+          "metrics": {
+            "script_tests": 200,
+            "app_tests": 180,
+            "failed": 0
+          }
         }
       ]
     },

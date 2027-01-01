@@ -7,7 +7,7 @@ Results that went against the hypothesis, and faults found while rerunning the c
 | System | What happened | Claim |
 | --- | --- | --- |
 | [FLUMEN](../programmes/labyrinth/flumen.md) | Two of four prespecified criteria failed: shorter memory, and timing audits by doubt | `CLM-FLUMEN-02` |
-| [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Missed a true mechanism outside its candidate set in 85% to 97.5% of episodes | `CLM-CAUSAL-02` |
+| [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Missed a true mechanism outside its candidate set in 85% to 97.5% of episodes; 90% in a larger study | `CLM-CAUSAL-02`, `CLM-CAUSAL-05` |
 | [BASA](../programmes/labyrinth/basa.md) | Learned priors did worse than none on unfamiliar tasks | `CLM-BASA-02` |
 | [AURORA](../programmes/labyrinth/aurora.md) | The best policy led by less than 0.001; the two earlier gates lost to having no gate | `CLM-AURORA-02` |
 | [EGAR](../programmes/labyrinth/aurora.md) | No method recovered a shift when every channel shared the bias | `CLM-AURORA-03` |
@@ -16,15 +16,17 @@ Results that went against the hypothesis, and faults found while rerunning the c
 
 ## Open defects
 
-| System | Defect | Suggested fix |
+All of these are still present in the published sources. Where a [proposed fix](../patches/README.md) exists, it has been tested on a copy and waits to be merged.
+
+| System | Defect | Fix |
 | --- | --- | --- |
-| [ARCHIVUM](../products/archivum.md) | `verify` reports success on an empty store | Fail when the ledger lists objects that are not there |
-| [ARCHIVUM](../products/archivum.md) | `evaluate` exits successfully with a score of 0 | Fail when nothing is retrieved, or below a stated minimum |
-| [ARCHIVUM](../products/archivum.md) | The package is shipped without the documents it needs to rebuild | Say so in its README, and ship the restore script |
-| [CHRONICLE](../programmes/cathedral/chronicle.md) | A power cut that reorders writes can leave a file that will not open | Use the SQLite ledger where that matters, or add a repair command |
-| [Durable ledger](../programmes/cathedral/chronicle.md) | Opening a new ledger from several processes at once can fail with `database is locked` | Retry the switch to WAL mode, or create the ledger before starting writers |
-| [OPEN BOARD](../products/open-board.md) | `npm ci` fails because the lockfile is out of date | Regenerate and commit `package-lock.json` |
-| [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Crashes at the end when a hard-coded folder is missing | Create the folder, or take an output path |
-| [LUX ORDO](../products/lux-ordo.md) | One unit test fails until the first build; README counts are out of date | Build before testing; generate the counts |
-| [AEGIS](../programmes/cathedral/zorel-aegis.md) | README says 32 assertions; there are now 87 | Update the README |
-| FRI-001 (both) | Two unrelated projects share one ID | Rename one |
+| [ARCHIVUM](../products/archivum.md) | `verify` reports success on an empty store | Patch tested: `CLM-ARCH-05` |
+| [ARCHIVUM](../products/archivum.md) | `evaluate` exits successfully with a score of 0 | Patch tested: `CLM-ARCH-05` |
+| [ARCHIVUM](../products/archivum.md) | The package is shipped without the documents it needs to rebuild | The patch says so in its README. The documents are private, so they stay out |
+| [CHRONICLE](../programmes/cathedral/chronicle.md) | A power cut that reorders writes can leave a file that will not open | Patch tested: `CLM-CHRON-06`. Files already damaged need manual repair |
+| [Durable ledger](../programmes/cathedral/chronicle.md) | Opening a new ledger from several processes at once can fail with `database is locked` | Patch tested: `CLM-CHRON-07` |
+| [OPEN BOARD](../products/open-board.md) | `npm ci` fails because the lockfile is out of date | Patch tested: `CLM-OB-03` |
+| [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Crashes at the end when a hard-coded folder is missing | Open. Create the folder first, or take an output path |
+| [LUX ORDO](../products/lux-ordo.md) | One unit test fails until the first build; README counts are out of date | Patch tested: `CLM-LUX-03` |
+| [AEGIS](../programmes/cathedral/zorel-aegis.md) | README says 32 assertions; there are now 87 | Open. Update the README |
+| FRI-001 (both) | Two unrelated projects share one ID | Told apart here by name: [causal](../programmes/labyrinth/fri-001-causal.md) and [protected counter](../programmes/cathedral/fri-001-protected-counter.md). Historical records keep the shared ID |

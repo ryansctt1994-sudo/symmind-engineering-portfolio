@@ -15,7 +15,7 @@ Failures are collected in [negative results and open defects](research/negative-
 
 **E2 · W0 · O0 · V008 HOLD.** Selected results reproduce locally. Nobody outside the project has confirmed them, and nothing here is authorized for operational use. Every recorded run was made on the author's side.
 
-This is a **draft index**. `Weaver_Os` remains the portfolio's anchor, and the source repositories remain authoritative for their own code.
+This is an index of evidence. `Weaver_Os` remains the portfolio's anchor, and the source repositories remain authoritative for their own code.
 
 ## Run a check
 
@@ -41,15 +41,18 @@ python -m unittest discover -s tests
 
 A pass means the documents agree with the evidence files. It does not certify any claim.
 
+On GitHub, three workflows do this work. *Portfolio integrity* runs the two checks above on every change. *Security and release qualification* looks for secrets and confirms that frozen versions are unchanged. *Research reproduction* runs the code of one public source, and only when someone starts it by hand.
+
 ## Layout
 
 | Path | Contents |
 | --- | --- |
 | [PORTFOLIO.md](PORTFOLIO.md) | Overview, system register, and what is not yet evidenced |
-| [GOVERNANCE.md](GOVERNANCE.md) | Evidence levels, rules for claims, decisions still open |
+| [GOVERNANCE.md](GOVERNANCE.md) | Evidence levels, rules for claims, decisions |
 | `programmes/`, `products/` | One dossier per system |
-| `research/` | Negative results and open defects |
+| `research/` | Negative results, open defects, and [studies](research/studies/fri-001-causal-paired/report.md) with their protocols |
+| [`patches/`](patches/README.md) | Proposed fixes, tested on copies and not merged |
 | `evidence/` | Claims, pinned sources, check definitions, run records, reviews, repositories |
 | `tools/`, `tests/` | Reproduction, table generation, validation |
 
-There is no licence yet, so no reuse rights are granted. See [GOVERNANCE.md](GOVERNANCE.md#open-decisions).
+There is no licence yet, so no reuse rights are granted. See [GOVERNANCE.md](GOVERNANCE.md#decisions).

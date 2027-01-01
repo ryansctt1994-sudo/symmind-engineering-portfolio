@@ -1,0 +1,73 @@
+{
+  "check": "CHK-FRI001-PAIRED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-FRI001-CAUSAL",
+    "pin": "822b32ae0da0fe3cda70bc6807f0c1416618419da8a753575cac1349a10ac1f3"
+  },
+  "definition": "a27b968082b512a7892e2e316fd281a1e05590b4a8dd958ca94f27b3a6969929",
+  "date": "2027-01-01T23:09Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "numpy==2.3.5"
+    ]
+  },
+  "steps": [
+    {
+      "run": "python {tools}/extract_fri001_source.py source fri001_benchmark.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python {tools}/fri001_paired_study.py fri001_benchmark.py out",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 103.3
+    },
+    {
+      "run": "cmp out/outcomes.csv {tools}/../research/studies/fri-001-causal-paired/outcomes.csv && echo OUTCOMES-IDENTICAL",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "metrics": {
+    "pairs": 1000,
+    "active": 0.934,
+    "random": 0.833,
+    "only_active": 154,
+    "only_random": 53,
+    "difference": 0.101,
+    "interval_low": 0.0733,
+    "interval_high": 0.1283,
+    "settings_with_advantage": 4,
+    "settings_at_least_5_points": 3,
+    "calibration_error": 0.0113,
+    "false_alarms": 0.006,
+    "xor_noticed": 1.0,
+    "shortcut_noticed": 0.1017,
+    "outcomes_identical": 1
+  },
+  "log_sha256": "0b5311381309d877c2dc34fdbfa314b2f142b75f15118f4547ea5cb80806fd22",
+  "log_tail": [
+    "  D Brier: active 0.4250, random 0.5155",
+    "  D DECISION: ADVANTAGE SHOWN, SIZE UNDECIDED",
+    "",
+    "calibration error, part A: active 0.0113, random 0.0335",
+    "  calibration DECISION: ADEQUATE",
+    "false alarms, part A: active 0.0060, random 0.0020",
+    "XOR noticed, part E: active 1.0000, random 1.0000",
+    "shortcut noticed, part F: active 0.1017, random 0.0700",
+    "  noticing DECISION: NOT ADEQUATE",
+    "",
+    "$ cmp out/outcomes.csv {tools}/../research/studies/fri-001-causal-paired/outcomes.csv && echo OUTCOMES-IDENTICAL",
+    "OUTCOMES-IDENTICAL"
+  ]
+}

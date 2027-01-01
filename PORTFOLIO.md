@@ -34,12 +34,12 @@ SYMMIND organizes the programmes. It does not merge them: each system is version
 | --- | --- | --- | --- | --- |
 | CATHEDRAL | [Authority Spine and Protected Commit](programmes/cathedral/authority-spine.md) (flagship) | Signed, single-use grants checked inside the transaction that makes the change | Research prototype | 3 at Level 2 |
 | CATHEDRAL | [FRI-001 Protected Counter](programmes/cathedral/fri-001-protected-counter.md) | A small shared test case for grants, receipts and revocation | Reference fixture | 2 at Level 2 |
-| CATHEDRAL | [CHRONICLE and the durable ledger](programmes/cathedral/chronicle.md) | Append-only, hash-chained records with Merkle proofs and crash tests | Research prototype | 5 at Level 2 |
+| CATHEDRAL | [CHRONICLE and the durable ledger](programmes/cathedral/chronicle.md) | Append-only, hash-chained records with Merkle proofs and crash tests | Research prototype | 7 at Level 2 |
 | CATHEDRAL | [GIE Kernel](programmes/cathedral/gie-kernel.md) | Governed execution harness with witnessed checkpoints | Research prototype | 2 at Level 2 |
 | CATHEDRAL | [Assurance Lab](programmes/cathedral/assurance-lab.md) | Exhaustive finite models of how evidence becomes authority | Research prototype | 1 at Level 2, 1 at Level 1 |
 | CATHEDRAL | [ZOREL-717 and AEGIS](programmes/cathedral/zorel-aegis.md) | Hardware veto specification and layered software guard | Partly specified | 2 at Level 2, 1 at Level 1 |
 | LABYRINTH | [FLUMEN R002](programmes/labyrinth/flumen.md) (flagship) | Correcting a learner whose feedback has silently inverted | Research experiment | 2 at Level 2 |
-| LABYRINTH | [FRI-001 Causal Discovery Benchmark](programmes/labyrinth/fri-001-causal.md) | Choosing interventions that tell causal models apart | Research experiment | 3 at Level 2 |
+| LABYRINTH | [FRI-001 Causal Discovery Benchmark](programmes/labyrinth/fri-001-causal.md) | Choosing interventions that tell causal models apart | Research experiment | 6 at Level 2 |
 | LABYRINTH | [BASA R007](programmes/labyrinth/basa.md) | Carrying learned priors over to new combined tasks | Research experiment | 2 at Level 2 |
 | LABYRINTH | [AURORA R009 and EGAR](programmes/labyrinth/aurora.md) | Deciding when to audit evidence that may share a hidden bias | Research experiment | 3 at Level 2 |
 | WEAVER | [WEAVER OS](programmes/weaver/weaver-os.md) | The canonical repository: signed-authority verifier, policy and release checks | Research prototype | 1 at Level 2 |
@@ -50,11 +50,11 @@ SYMMIND organizes the programmes. It does not merge them: each system is version
 | MATHEMATICA | [Exceptional algebra and formalization](programmes/mathematica/exceptional-algebra.md) | Exact E8 and Albert-algebra computations, and a first Lean build | Research prototype | 3 at Level 2, 1 at Level 1 |
 | INFRASTRUCTURE | [TECHNE Synthesis 007](programmes/infrastructure/techne.md) | A benchmark for whether engineering notes transfer to new tasks | Instrument ready, study not run | 1 at Level 2, 1 at Level 0 |
 | INFRASTRUCTURE | [PRAXIS-QOPT](programmes/infrastructure/praxis-qopt.md) | Governed optimization compared with simulated quantum optimization | Research experiment | 1 at Level 2 |
-| WEAVER | [ARCHIVUM Research Console](products/archivum.md) (flagship) | Offline evidence workbench: sources, passages, claims and conflicts | Pilot | 4 at Level 2 |
+| WEAVER | [ARCHIVUM Research Console](products/archivum.md) (flagship) | Offline evidence workbench: sources, passages, claims and conflicts | Pilot | 5 at Level 2 |
 | INFRASTRUCTURE | [VERITAS Verification Toolkit](products/veritas.md) (flagship) | Bounded checks that a code change keeps, or breaks, stated behaviour | Tested scope | 3 at Level 2, 1 at Level 0 |
 | PRODUCTS | [CADENCE Gold Miner v0.2](products/cadence.md) | Local recorder that suggests which vocal take to listen to first | Prototype | 1 at Level 2, 1 at Level 1 |
-| SOPHIAMYTHOS | [LUX ORDO](products/lux-ordo.md) | Offline reader that links a knowledge graph to its source passages | Release candidate | 1 at Level 2, 1 at Level 1 |
-| PRODUCTS | [OPEN BOARD](products/open-board.md) | Board where verifiers vote on work that anyone can recompute | Research | 2 at Level 2 |
+| SOPHIAMYTHOS | [LUX ORDO](products/lux-ordo.md) | Offline reader that links a knowledge graph to its source passages | Release candidate | 2 at Level 2, 1 at Level 1 |
+| PRODUCTS | [OPEN BOARD](products/open-board.md) | Board where verifiers vote on work that anyone can recompute | Research | 3 at Level 2 |
 | PRODUCTS | [OPEN CIRCLE v2.7.1](products/open-circle.md) | Event-based community app with consent and venue-privacy rules | Research, fictional users only | 1 at Level 2 |
 <!-- /generated -->
 

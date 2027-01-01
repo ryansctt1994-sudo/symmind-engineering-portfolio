@@ -100,7 +100,9 @@ def reproduce(ev: Evidence, system: str) -> str:
         name = f"[{src['name']}]({src['url']})" if src["kind"] == "git" else f"`{src['name']}`"
         archives = [s for s in (check["source"], *check.get("extra_sources", [])) if ev.sources[s]["kind"] != "git"]
         needs = [f"Python {check.get('python', '3.12')}", *check.get("pip", []), *check.get("tools", [])]
-        out += [f"**`{cid}`**: {name}, {pin}. Needs {', '.join(needs)}.", "", "```sh",
+        fixes = [n for group in check.get("patches", {}).values() for n in group]
+        patched = " with " + " and ".join(f"[`{n}`]({up(ev, system)}patches/{n})" for n in fixes) if fixes else ""
+        out += [f"**`{cid}`**: {name}, {pin}{patched}. Needs {', '.join(needs)}.", "", "```sh",
                 f"python tools/reproduce.py {cid}" + (" --files DIR" if archives else ""), "", "# which runs:"]
         folder = "."
         for step in check["steps"]:
@@ -141,12 +143,20 @@ def repositories(ev: Evidence) -> str:
             f"people's projects. Forks are not presented here as original work.\n")
 
 
+def licences(ev: Evidence) -> str:
+    groups: dict[str, list[str]] = {}
+    for s in ev.sources.values():
+        groups.setdefault(s["licence"], []).append(f"`{s['name']}`")
+    return table(["Licence", "Sources"], [[k, ", ".join(dict.fromkeys(v))] for k, v in sorted(groups.items())])
+
+
 def render(root: Path) -> dict[Path, str]:
     """Return the full text every Markdown file with generated blocks should have."""
     ev = Evidence(root)
     by_path = {s["dossier"]: s["id"] for s in ev.systems.values()}
     local = {"status": status, "results": results, "reproduce": reproduce, "claims": claims}
-    wide = {"systems": systems, "not-evidenced": unevidenced, "repositories": repositories}
+    wide = {"systems": systems, "not-evidenced": unevidenced, "repositories": repositories,
+            "licences": licences}
     out = {}
     for path in markdown(root):
         text = path.read_text(encoding="utf-8")

@@ -1,0 +1,38 @@
+name: Security and release qualification
+
+# Secrets, licences and frozen versions. This repository installs no packages of
+# its own, so there are no dependencies to audit. Passing is needed before a
+# release; it does not replace the review in GOVERNANCE.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0    # history and tags, for the release check
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Look for secrets
+        # Commit IDs and SHA-256 digests are this repository's content, so that one detector is off.
+        # npm's package digests are not secrets either.
+        env:
+          IGNORE: '"integrity": "sha512-'
+        run: |
+          pip install 'detect-secrets == 1.5.0'  # pragma: allowlist secret
+          git ls-files -z | xargs -0 detect-secrets-hook --disable-plugin HexHighEntropyString --exclude-lines "$IGNORE"
+      - name: Frozen versions are unchanged
+        run: python tools/check_release.py
+      - name: Licences of the sources
+        run: sed -n '/generated:licences/,/generated -->/p' GOVERNANCE.md | tee -a "$GITHUB_STEP_SUMMARY"

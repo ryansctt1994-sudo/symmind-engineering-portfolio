@@ -10,4 +10,8 @@
 4. Add the claim to `evidence/claims.json` with its limits.
 5. Run `python tools/render.py`, then `python tools/validate_portfolio.py`.
 
+**To run a new experiment,** commit a protocol first: the question, controls, sample size, analysis and decision rules. Then run it once and report every result, whether or not it supports the idea. [The FRI-001 causal study](research/studies/fri-001-causal-paired/protocol.md) is an example.
+
+**To propose a fix to a source,** add a patch and a check that uses it. [patches/README.md](patches/README.md) explains how.
+
 Do not edit text between `generated` markers; the tools overwrite it. Do not commit private documents, storage links or email addresses.

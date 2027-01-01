@@ -1,0 +1,17 @@
+# Proposed fixes
+
+Each patch applies to a pinned source and has been tested on a copy. **None has been merged.** The published sources are unchanged and still have these defects.
+
+| Patch | Applies to | What changes |
+| --- | --- | --- |
+| [archivum-verify-and-evaluate](archivum-verify-and-evaluate.patch) | ARCHIVUM research console.zip | `verify` checks the store against its ledger and lists what is missing, altered, unexpected or unverifiable. `evaluate` has a stated pass mark and separate exit codes. |
+| [chronicle-write-order](chronicle-write-order.patch) | cathedral-verified | An entry's closing newline is written only after the entry is on disk. |
+| [durable-ledger-first-open](durable-ledger-first-open.patch) | principal-engineer-claude.md-mandate | Opening a new ledger waits for another process, up to the existing timeout. |
+| [lux-ordo-build-before-test](lux-ordo-build-before-test.patch) | 3_LUX-ORDO-App_2026-12-28.zip | `npm test` builds first, and the README's counts are corrected. |
+| [open-board-lockfile](open-board-lockfile.patch) | grok-workspace-archive | Adds the one missing lockfile entry. |
+
+To apply one, run `git apply PATCH` at the root of the source, at the commit or archive listed in `evidence/sources.json`. Then run its tests.
+
+To repeat the portfolio's test of a patch, run the check that names it, for example `python tools/reproduce.py CHK-CHRONICLE-PATCHED`. Each record stores the patch's SHA-256, so editing a patch makes its record out of date.
+
+When a patch is merged, pin the new commit in `evidence/sources.json`, rerun the checks and remove the patch.

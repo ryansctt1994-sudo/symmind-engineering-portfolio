@@ -1,0 +1,569 @@
+diff --git a/project/README.md b/project/README.md
+index ebd9be3..5454de7 100644
+--- a/project/README.md
++++ b/project/README.md
+@@ -37,5 +37,5 @@ pulled read-only from Google Drive. No GitHub was used.
+ | Incremental re-ingest of unchanged corpus | 16/16 unchanged, 0 new ledger entries |
+-| `verify` (re-hash all objects, walk ledger) | clean |
++| `verify` (every object, text and index entry the ledger names) | clean with the 16 documents; fails without them |
+ | **Stage-01 acceptance** (snapshot → restore → 3 random docs traced to Drive origin) | **PASS** |
+-| Unit tests (tamper detection, revisions, lineage, conflicts, labeler, search) | 10/10 |
++| Unit tests (incomplete and damaged stores, evaluation floors, revisions, lineage, conflicts, labeler, search) | 27/27 |
+ | Retrieval, 15 anchor-labelled queries | hit@1 0.93 · hit@3 1.00 · MRR 0.97 (upper bound, see caveat) |
+@@ -79,3 +79,3 @@ python3 -m archivum snapshot && python3 -m archivum restore-test
+ python3 -m unittest discover -s tests -v
+-python3 tests/eval/evaluate.py --errors
++python3 tests/eval/evaluate.py --errors   # exit 0 floors met, 3 below a floor, 2 could not evaluate
+ python3 -m archivum export                # web/data.json for the console
+@@ -83,2 +83,9 @@ python3 -m archivum export                # web/data.json for the console
+ 
++The source documents are not in this package, so `build` stops and `verify` and `evaluate` fail until
++they are put back. The ledger holds the SHA-256 of each one.
++
++`verify` treats the ledger as the manifest and lists what is missing, altered, unexpected or
++unverifiable. It cannot see that the ledger's last entries were cut off. To catch that, note an entry's
++hash somewhere else and run `verify --anchor HASH`.
++
+ Sources live in `sources/raw/<drive_id>.<ext>`, listed in `sources/_drive_manifest.tsv`.
+diff --git a/project/archivum/__main__.py b/project/archivum/__main__.py
+index 4dc67a8..63e3d91 100644
+--- a/project/archivum/__main__.py
++++ b/project/archivum/__main__.py
+@@ -6,7 +6,7 @@
+   python -m archivum claims [STATUS]     claim register
+   python -m archivum conflicts           numeric conflicts with both citations
+   python -m archivum lineage             document families and canonical copies
+-  python -m archivum verify              re-hash every object, walk the ledger
++  python -m archivum verify              compare the store with its ledger (exit 1 if not ok)
+   python -m archivum snapshot            write a verifiable backup archive
+   python -m archivum restore-test [TAR]  restore into a temp dir and prove it
+   python -m archivum export              JSON bundle for the web console
+@@ -105,7 +105,9 @@ def cmd_lineage(a):
+ 
+ 
+ def cmd_verify(a):
+-    rep = Store(STORE).verify()
++    if not (STORE / "ledger.jsonl").exists():   # and do not create an empty store
++        sys.exit(f"FAILED: no ledger at {STORE / 'ledger.jsonl'}, so nothing can be verified")
++    rep = Store(STORE).verify(a.anchor)
+     print(json.dumps(rep, indent=2))
+     sys.exit(0 if rep["ok"] else 1)
+ 
+@@ -206,7 +208,9 @@ def main(argv=None):
+     p.add_argument("--limit", type=int, default=40); p.set_defaults(f=cmd_claims)
+     sub.add_parser("conflicts").set_defaults(f=cmd_conflicts)
+     sub.add_parser("lineage").set_defaults(f=cmd_lineage)
+-    sub.add_parser("verify").set_defaults(f=cmd_verify)
++    p = sub.add_parser("verify")
++    p.add_argument("--anchor", help="hash of a ledger entry that must still be there")
++    p.set_defaults(f=cmd_verify)
+     sub.add_parser("snapshot").set_defaults(f=cmd_snapshot)
+     p = sub.add_parser("restore-test"); p.add_argument("archive", nargs="?")
+     p.add_argument("--seed", type=int, default=369); p.set_defaults(f=cmd_restore_test)
+diff --git a/project/archivum/store.py b/project/archivum/store.py
+index 1a9a102..403cb30 100644
+--- a/project/archivum/store.py
++++ b/project/archivum/store.py
+@@ -113,42 +113,97 @@ class Store:
+         return entry
+ 
+     # ---- integrity -------------------------------------------------------
+-    def verify(self) -> dict:
+-        """Re-hash every object and text blob; walk the ledger chain."""
+-        report = {"objects_ok": 0, "objects_bad": [], "texts_ok": 0,
++    def verify(self, anchor: str | None = None) -> dict:
++        """Compare what is stored with what the ledger says was ingested.
++
++        The ledger is the expected manifest: every object and text it names must be
++        here and hash to its name, and the index must hold the latest version of
++        every source. Findings are kept apart:
++          missing       named in the ledger, not here
++          altered       here, but the content is not what the ledger says
++          unexpected    here, but not named in the ledger
++          unverifiable  here or named, but could not be checked
++
++        A store with nothing to check is not ok. The chain cannot show that its last
++        entries were cut off; pass `anchor`, the hash of an entry noted elsewhere, to
++        require that entry."""
++        kinds = ("missing", "altered", "unexpected", "unverifiable")
++        report = {"ok": False, "objects_ok": 0, "objects_bad": [], "texts_ok": 0,
+                   "texts_bad": [], "ledger_entries": 0, "ledger_ok": True,
+-                  "ledger_break_at": None, "sources_missing_object": []}
+-        for p in sorted((self.root / "objects").iterdir()):
+-            if sha256_bytes(p.read_bytes()) == p.name:
+-                report["objects_ok"] += 1
+-            else:
+-                report["objects_bad"].append(p.name)
+-        for p in sorted((self.root / "text").iterdir()):
+-            if sha256_bytes(p.read_bytes()) == p.stem:
+-                report["texts_ok"] += 1
+-            else:
+-                report["texts_bad"].append(p.stem)
+-        prev = "0" * 64
+-        lines = self.ledger_path.read_text().splitlines() \
++                  "ledger_break_at": None, "sources_missing_object": [],
++                  "expected": {}, "anchor_found": None,
++                  **{k: [] for k in kinds}}
++
++        prev, hashes, latest = "0" * 64, set(), {}
++        expected = {"objects": set(), "text": set()}
++        # Not splitlines(): a title may contain other characters that it splits on.
++        lines = self.ledger_path.read_text().split("\n") \
+             if self.ledger_path.exists() else []
+-        if lines:
+-            for line in lines:
+-                if not line.strip():
+-                    continue
++        for n, line in enumerate(x for x in lines if x.strip()):
++            try:
+                 e = json.loads(line)
+                 h = e.pop("hash")
+                 body = json.dumps(e, sort_keys=True, ensure_ascii=False)
+-                if e["prev"] != prev or sha256_bytes(body.encode()) != h:
+-                    report["ledger_ok"] = False
+-                    report["ledger_break_at"] = e["seq"]
+-                    break
+-                prev = h
+-                report["ledger_entries"] += 1
+-        for r in self.db.execute("SELECT source_id, object_sha, text_sha FROM sources"):
+-            if not (self.root / "objects" / r["object_sha"]).exists() or \
+-               not (self.root / "text" / f"{r['text_sha']}.txt").exists():
+-                report["sources_missing_object"].append(r["source_id"])
+-        report["ok"] = (not report["objects_bad"] and not report["texts_bad"]
+-                        and report["ledger_ok"]
+-                        and not report["sources_missing_object"])
++                intact = (e["prev"] == prev and e["seq"] == n
++                          and sha256_bytes(body.encode()) == h)
++            except (ValueError, KeyError, TypeError, AttributeError):
++                intact = False
++            if not intact:
++                report["ledger_ok"] = False
++                report["ledger_break_at"] = n
++                break
++            prev = h
++            hashes.add(h)
++            report["ledger_entries"] += 1
++            if e["event"] == "source.ingested":
++                d = e["data"]
++                if not all(d.get(k) for k in ("source_id", "object_sha", "text_sha")):
++                    report["unverifiable"].append(f"ledger/{n}")
++                    continue
++                expected["objects"].add(d["object_sha"])
++                expected["text"].add(d["text_sha"])
++                latest[d["source_id"]] = (d["object_sha"], d["text_sha"])
++
++        # After a break in the chain nothing says which files belong here.
++        unlisted = "unexpected" if report["ledger_ok"] else "unverifiable"
++        for folder, suffix, key in (("objects", "", "objects"), ("text", ".txt", "texts")):
++            want = {sha + suffix for sha in expected[folder]}
++            here = {p.name: p for p in (self.root / folder).iterdir()}
++            report["missing"] += [f"{folder}/{n}" for n in sorted(want - set(here))]
++            for name, p in sorted(here.items()):
++                try:
++                    good = sha256_bytes(p.read_bytes()) + suffix == name
++                except OSError:
++                    report["unverifiable"].append(f"{folder}/{name}")
++                    continue
++                if not good:
++                    report[f"{key}_bad"].append(p.stem if suffix else name)
++                if name not in want:
++                    report[unlisted].append(f"{folder}/{name}")
++                elif good:
++                    report[f"{key}_ok"] += 1
++                else:
++                    report["altered"].append(f"{folder}/{name}")
++
++        rows = {r["source_id"]: (r["object_sha"], r["text_sha"]) for r in
++                self.db.execute("SELECT source_id, object_sha, text_sha FROM sources")}
++        for sid in sorted(set(latest) | set(rows)):
++            if sid not in rows:
++                report["missing"].append(f"index/{sid}")
++            elif sid not in latest:
++                report[unlisted].append(f"index/{sid}")
++            elif rows[sid] != latest[sid]:
++                report["altered"].append(f"index/{sid}")
++        report["sources_missing_object"] = [
++            sid for sid, (obj, text) in rows.items()
++            if not (self.root / "objects" / obj).exists()
++            or not (self.root / "text" / f"{text}.txt").exists()]
++
++        report["expected"] = {"sources": len(latest), "objects": len(expected["objects"]),
++                              "texts": len(expected["text"])}
++        if anchor is not None:
++            report["anchor_found"] = anchor in hashes
++        report["ok"] = (bool(latest) and report["ledger_ok"]
++                        and not any(report[k] for k in kinds)
++                        and report["anchor_found"] is not False)
+         return report
+diff --git a/project/tests/eval/criteria.json b/project/tests/eval/criteria.json
+new file mode 100644
+index 0000000..83a0dae
+--- /dev/null
++++ b/project/tests/eval/criteria.json
+@@ -0,0 +1,36 @@
++{
++  "about": "Regression floors: the results this package published for its own 16 documents. They show that nothing got worse. They do not show that the results are good enough: the held-out claim labels are right 40% of the time.",
++  "datasets": {
++    "retrieval": {
++      "sha256": "431bd0905e63222552e82dda8afc813f76447a86976582365aa1a43be8b24ec7",
++      "floors": {
++        "n": 15,
++        "sources": 16,
++        "no_results": 0,
++        "hit@1": 0.933,
++        "hit@3": 1.0,
++        "MRR": 0.967
++      }
++    },
++    "claims_dev": {
++      "sha256": "fcbf46654aee025b77c297710310cd97757330b42ae1bd3afb1bdacdde1fc7c7",
++      "floors": {
++        "n": 48,
++        "exact_accuracy": 0.812,
++        "extraction_precision": 0.812,
++        "extraction_recall": 0.963,
++        "status_accuracy_on_real_claims": 0.889
++      }
++    },
++    "claims_heldout": {
++      "sha256": "a9d96afa638879e9d26e376da57b7d8d4d8ca7379d05bea1d3817d1e80e174c9",
++      "floors": {
++        "n": 40,
++        "exact_accuracy": 0.4,
++        "extraction_precision": 0.571,
++        "extraction_recall": 0.952,
++        "status_accuracy_on_real_claims": 0.571
++      }
++    }
++  }
++}
+diff --git a/project/tests/eval/evaluate.py b/project/tests/eval/evaluate.py
+index 1f960d3..23e378b 100644
+--- a/project/tests/eval/evaluate.py
++++ b/project/tests/eval/evaluate.py
+@@ -3,9 +3,15 @@
+   retrieval   tests/eval/retrieval.tsv  query -> relevant canonical docs
+   claims      tests/eval/claims_*.tsv   unit text -> gold status / NONCLAIM
+ 
+-Prints metrics and writes reports/evaluation.json.
++Prints metrics, writes reports/evaluation.json and compares them with the floors in
++tests/eval/criteria.json.
++
++Exit code: 0 every floor met, 3 below a floor, 2 could not be evaluated (a store
++that does not verify, missing or changed inputs, or a search that finds nothing).
++In the last case the previous report is left as it was.
+ """
+ import csv
++import hashlib
+ import json
+ import sys
+ from collections import Counter
+@@ -18,6 +24,11 @@ from archivum.search import Index  # noqa: E402
+ from archivum.store import Store  # noqa: E402
+ 
+ EVAL = ROOT / "tests" / "eval"
++EXACT, AT_MOST = ("n", "sources"), ("no_results",)     # every other number is a floor
++
++
++class CannotEvaluate(Exception):
++    """There is nothing meaningful to score."""
+ 
+ 
+ def predict(text):
+@@ -49,8 +60,15 @@ def eval_claims(path):
+     }
+ 
+ 
+-def eval_retrieval(path):
+-    s = Store(ROOT / "store")
++def eval_retrieval(path, store_root=ROOT / "store"):
++    if not (store_root / "ledger.jsonl").exists():
++        raise CannotEvaluate(f"no ledger in {store_root}")
++    s = Store(store_root)
++    rep = s.verify()
++    if not rep["ok"]:
++        raise CannotEvaluate("the store does not verify: " + ", ".join(
++            f"{len(rep[k])} {k}" for k in ("missing", "altered", "unexpected", "unverifiable"))
++            + ("" if rep["ledger_ok"] else ", ledger broken"))
+     idx = Index(s)
+     title = {r["source_id"]: r["title"] for r in s.db.execute("SELECT * FROM sources")}
+     rows = list(csv.DictReader(path.open(), delimiter="\t"))
+@@ -58,6 +76,8 @@ def eval_retrieval(path):
+     detail = []
+     for r in rows:
+         rel = set(r["relevant"].split(","))
++        if rel - set(title):
++            raise CannotEvaluate(f"labelled documents not in the store: {sorted(rel - set(title))}")
+         ranked = idx.search_docs(r["query"], k=10)
+         rank = next((i for i, d in enumerate(ranked, 1) if d in rel), None)
+         h1 += rank == 1
+@@ -65,21 +85,57 @@ def eval_retrieval(path):
+         rr += 1 / rank if rank else 0
+         detail.append({"query": r["query"], "rank_of_first_relevant": rank,
+                        "top1": title.get(ranked[0]) if ranked else None})
+-    n = len(rows)
+-    return {"n": n, "hit@1": round(h1 / n, 3), "hit@3": round(h3 / n, 3),
++    n, empty = len(rows), sum(d["top1"] is None for d in detail)
++    if empty == n:
++        raise CannotEvaluate("no query returned a result")
++    return {"n": n, "sources": len(title), "no_results": empty,
++            "hit@1": round(h1 / n, 3), "hit@3": round(h3 / n, 3),
+             "MRR": round(rr / n, 3), "detail": detail}
+ 
+ 
+-if __name__ == "__main__":
+-    out = {}
+-    if (EVAL / "retrieval.tsv").exists():
+-        out["retrieval"] = eval_retrieval(EVAL / "retrieval.tsv")
+-    for p in sorted(EVAL.glob("claims_*.tsv")):
+-        out[p.stem] = eval_claims(p)
+-    (ROOT / "reports").mkdir(exist_ok=True)
+-    (ROOT / "reports" / "evaluation.json").write_text(json.dumps(out, indent=2))
++def shortfalls(name, result, floors):
++    found = []
++    for key, bar in floors.items():
++        got = result[key]
++        if key in EXACT:
++            ok, how = got == bar, "exactly"
++        elif key in AT_MOST:
++            ok, how = got <= bar, "at most"
++        else:
++            ok, how = got >= bar, "at least"
++        if not ok:
++            found.append(f"{name} {key}: {got}, needs {how} {bar}")
++    return found
++
++
++def run(eval_dir=EVAL, store_root=ROOT / "store", report=ROOT / "reports" / "evaluation.json",
++        errors=False):
++    out, below = {}, []
++    try:
++        criteria = json.loads((eval_dir / "criteria.json").read_text())["datasets"]
++        if not criteria:
++            raise CannotEvaluate("criteria.json names no dataset")
++        for name, c in criteria.items():
++            path = eval_dir / f"{name}.tsv"
++            if hashlib.sha256(path.read_bytes()).hexdigest() != c["sha256"]:
++                raise CannotEvaluate(f"{path.name} is not the file the floors were set for")
++        for name, c in criteria.items():
++            path = eval_dir / f"{name}.tsv"
++            out[name] = eval_retrieval(path, store_root) if name == "retrieval" else eval_claims(path)
++            below += shortfalls(name, out[name], c["floors"])
++    except (CannotEvaluate, OSError, ValueError, KeyError) as e:
++        print(f"CANNOT EVALUATE: {type(e).__name__}: {e}")
++        return 2
++    report.parent.mkdir(exist_ok=True)
++    report.write_text(json.dumps({**out, "criterion": {"met": not below, "shortfalls": below}}, indent=2))
+     for k, v in out.items():
+         print(k, {kk: vv for kk, vv in v.items() if kk not in ("errors", "detail")})
+-        if "--errors" in sys.argv:
++        if errors:
+             for e in v.get("errors", []) + v.get("detail", []):
+                 print("   ", e)
++    print("\n".join(f"BELOW FLOOR: {b}" for b in below) or "CRITERION MET")
++    return 3 if below else 0
++
++
++if __name__ == "__main__":
++    sys.exit(run(errors="--errors" in sys.argv))
+diff --git a/project/tests/test_archivum.py b/project/tests/test_archivum.py
+index 0a355f3..fe87763 100644
+--- a/project/tests/test_archivum.py
++++ b/project/tests/test_archivum.py
+@@ -1,4 +1,7 @@
+ """Guarantees ARCHIVUM must keep. Run: python3 -m unittest discover -s tests -v"""
++import contextlib
++import hashlib
++import io
+ import json
+ import shutil
+ import sys
+@@ -8,7 +11,9 @@ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT))
++sys.path.insert(0, str(ROOT / "tests" / "eval"))
+ 
++import evaluate  # noqa: E402
+ from archivum.claims import build_qualification, classify, extract_facts  # noqa: E402
+ from archivum.ingest import build_lineage, ingest_dir  # noqa: E402
+ from archivum.search import Index  # noqa: E402
+@@ -137,5 +142,178 @@ class TestArchivum(unittest.TestCase):
+         self.assertEqual(len(hits[0]["sha12"]), 12)
+ 
+ 
++class TestStoreAgainstLedger(unittest.TestCase):
++    """verify() must fail for anything less than what the ledger says was ingested."""
++
++    def setUp(self):
++        self.tmp = Path(tempfile.mkdtemp())
++        self.addCleanup(shutil.rmtree, self.tmp)
++        self.root = self.tmp / "store"
++        self.docs = {"DOC_A": ("Report", REPORT), "DOC_B": ("Design\u2028note", OTHER)}
++        make_corpus(self.tmp / "sources", self.docs)
++        self.store = Store(self.root)
++        ingest_dir(self.store, self.tmp / "sources")
++        build_lineage(self.store)
++
++    def files(self, folder):
++        return sorted((self.root / folder).iterdir())
++
++    def check(self, kind, *names, ok=False):
++        rep = self.store.verify()
++        self.assertEqual(rep["ok"], ok)
++        for k in ("missing", "altered", "unexpected", "unverifiable"):
++            self.assertEqual(sorted(rep[k]), sorted(names) if k == kind else [], k)
++        return rep
++
++    def test_complete_store(self):
++        rep = self.check("missing", ok=True)
++        self.assertEqual(rep["expected"], {"sources": 2, "objects": 2, "texts": 2})
++
++    def test_store_without_a_ledger(self):
++        self.assertFalse(Store(self.tmp / "new").verify()["ok"])
++
++    def test_ledger_without_its_documents(self):
++        names = [f"{d}/{p.name}" for d in ("objects", "text") for p in self.files(d)]
++        for n in names:
++            (self.root / n).unlink()
++        self.check("missing", *names)
++
++    def test_one_missing_object_or_text(self):
++        for folder in ("objects", "text"):
++            p = self.files(folder)[0]
++            data = p.read_bytes()
++            p.unlink()
++            self.check("missing", f"{folder}/{p.name}")
++            p.write_bytes(data)
++        self.check("missing", ok=True)
++
++    def test_altered_text(self):
++        p = self.files("text")[1]
++        p.write_bytes(p.read_bytes()[:-1])
++        self.assertEqual(self.check("altered", f"text/{p.name}")["texts_ok"], 1)
++
++    def test_unexpected_object(self):
++        sha, _ = self.store.put_object(b"never ingested")
++        self.check("unexpected", f"objects/{sha}")
++
++    def test_unreadable_object(self):
++        p = self.files("objects")[0]
++        p.unlink()
++        p.mkdir()
++        self.check("unverifiable", f"objects/{p.name}")
++
++    def test_index_without_a_source(self):
++        self.store.db.execute("DELETE FROM sources WHERE source_id='DOC_B'")
++        self.check("missing", "index/DOC_B")
++
++    def test_old_version_of_a_revised_source_is_still_expected(self):
++        old = self.store.db.execute("SELECT object_sha FROM sources WHERE source_id='DOC_B'").fetchone()[0]
++        (self.tmp / "sources/raw/DOC_B.md").write_text(OTHER + "\nAddendum.\n")
++        ingest_dir(self.store, self.tmp / "sources")
++        self.check("missing", ok=True)
++        (self.root / "objects" / old).unlink()
++        self.check("missing", f"objects/{old}")
++
++    def test_ledger_cut_short_needs_an_anchor(self):
++        p = self.root / "ledger.jsonl"
++        lines = p.read_text().split("\n")
++        head = json.loads(lines[-2])["hash"]
++        self.assertTrue(self.store.verify(head)["ok"])
++        p.write_text("\n".join(lines[:-2]) + "\n")       # the last event names no file
++        self.assertTrue(self.store.verify()["ok"])
++        self.assertFalse(self.store.verify(head)["ok"])
++
++    def test_edited_entry_with_its_own_hash_recomputed(self):
++        p = self.root / "ledger.jsonl"
++        lines = p.read_text().split("\n")
++        e = json.loads(lines[1])
++        del e["hash"]
++        e["data"]["title"] = "rewritten"
++        e["hash"] = hashlib.sha256(json.dumps(e, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
++        lines[1] = json.dumps(e, sort_keys=True, ensure_ascii=False)
++        p.write_text("\n".join(lines))
++        rep = self.store.verify()
++        self.assertEqual((rep["ok"], rep["ledger_break_at"]), (False, 2))
++
++    def test_unreadable_ledger_line(self):
++        p = self.root / "ledger.jsonl"
++        p.write_text(p.read_text() + "{half a li\n")
++        rep = self.store.verify()
++        self.assertEqual((rep["ok"], rep["ledger_break_at"]), (False, 3))
++
++    def test_restored_store(self):
++        whole = self.tmp / "copy"
++        self.store.db.commit()
++        shutil.copytree(self.root, whole)
++        for p in self.files("objects"):
++            p.unlink()
++        self.assertFalse(self.store.verify()["ok"])
++        self.assertTrue(Store(whole).verify()["ok"])
++
++
++class TestEvaluationCriterion(unittest.TestCase):
++    """evaluate.py must not report success when it is below its floors or has nothing to score."""
++
++    def setUp(self):
++        self.tmp = Path(tempfile.mkdtemp())
++        self.addCleanup(shutil.rmtree, self.tmp)
++        make_corpus(self.tmp / "sources", {"DOC_A": ("Report", REPORT), "DOC_B": ("Note", OTHER)})
++        self.store = Store(self.tmp / "store")
++        ingest_dir(self.store, self.tmp / "sources")
++        build_lineage(self.store)
++        self.eval = self.tmp / "eval"
++        self.eval.mkdir()
++        self.report = self.tmp / "reports" / "evaluation.json"
++        self.labels([("checksum mismatches", "DOC_A"), ("hypothesis hashing", "DOC_B")])
++
++    def labels(self, rows, **floors):
++        p = self.eval / "retrieval.tsv"
++        p.write_text("query\trelevant\n" + "".join(f"{q}\t{r}\n" for q, r in rows))
++        floors = {"n": len(rows), "sources": 2, "no_results": 0, "hit@1": 1.0, **floors}
++        (self.eval / "criteria.json").write_text(json.dumps({"datasets": {"retrieval": {
++            "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "floors": floors}}}))
++
++    def run_it(self):
++        with contextlib.redirect_stdout(io.StringIO()) as out:
++            code = evaluate.run(self.eval, self.tmp / "store", self.report)
++        return code, out.getvalue()
++
++    def test_floor_met(self):
++        code, out = self.run_it()
++        self.assertEqual(code, 0, out)
++        self.assertTrue(json.loads(self.report.read_text())["criterion"]["met"])
++
++    def test_below_the_floor(self):
++        self.labels([("checksum mismatches", "DOC_A"), ("checksum mismatches", "DOC_B")])
++        code, out = self.run_it()
++        self.assertEqual(code, 3)
++        self.assertIn("BELOW FLOOR: retrieval hit@1: 0.5, needs at least 1.0", out)
++        self.assertFalse(json.loads(self.report.read_text())["criterion"]["met"])
++
++    def test_one_query_without_results(self):
++        self.labels([("checksum mismatches", "DOC_A"), ("zzzz", "DOC_B")], **{"hit@1": 0})
++        code, out = self.run_it()
++        self.assertEqual(code, 3)
++        self.assertIn("no_results: 1", out)
++
++    def test_nothing_to_score(self):
++        def no_results(): self.labels([("zzzz", "DOC_A")])
++        def unknown_document(): self.labels([("checksum", "DOC_X")])
++        def labels_changed(): (self.eval / "retrieval.tsv").write_text(
++            "query\trelevant\nchecksum mismatches\tDOC_A\n")
++        def labels_gone(): (self.eval / "retrieval.tsv").unlink()
++        def criteria_gone(): (self.eval / "criteria.json").unlink()
++        def incomplete_store(): next((self.tmp / "store" / "text").iterdir()).unlink()
++        for damage in (no_results, unknown_document, labels_changed, labels_gone, criteria_gone,
++                       incomplete_store):
++            with self.subTest(damage.__name__):
++                self.setUp()
++                damage()
++                code, out = self.run_it()
++                self.assertEqual(code, 2, out)
++                self.assertIn("CANNOT EVALUATE", out)
++                self.assertFalse(self.report.exists())
++
++
+ if __name__ == "__main__":
+     unittest.main()

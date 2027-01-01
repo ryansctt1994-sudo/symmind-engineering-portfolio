@@ -23,12 +23,13 @@ TypeScript web app. `src/lib/board/engine.ts` holds the rules, `sign.ts` the sig
 
 ## Test results
 
-Results are split between the repository's script tests and its app and board tests. Dependencies had to be installed with `npm install`, because the lockfile is out of date.
+Results are split between the repository's script tests and its app and board tests. Dependencies had to be installed with `npm install`, because the lockfile is out of date. A [proposed fix](../patches/README.md) adds the missing entry (`CLM-OB-03`).
 
 <!-- generated:results -->
 | Check | What ran | Outcome | Measured | When, where |
 | --- | --- | --- | --- | --- |
 | [`CHK-OPEN-BOARD`](../evidence/evaluations/CHK-OPEN-BOARD.json) | Board engine, witness and app tests; the lockfile defect is recorded first | PASS | script tests 200; app tests 180; failed 0 | 2027-01-01, Python 3.12.3 |
+| [`CHK-OPEN-BOARD-PATCHED`](../evidence/evaluations/CHK-OPEN-BOARD-PATCHED.json) | With the repaired lockfile: clean install, then the same tests | PASS | script tests 200; app tests 180; failed 0 | 2027-01-01, Python 3.12.3 |
 <!-- /generated -->
 
 ## Reproduce it
@@ -44,6 +45,16 @@ python tools/reproduce.py CHK-OPEN-BOARD
 # which runs:
 npm ci --ignore-scripts --no-audit --no-fund    # expected exit 1
 npm install --ignore-scripts --no-audit --no-fund
+npm test
+```
+
+**`CHK-OPEN-BOARD-PATCHED`**: [grok-workspace-archive](https://github.com/ryansctt1994-sudo/grok-workspace-archive), commit `c41a7d7ec305588f66705b1c0702b6100f4517db` with [`open-board-lockfile.patch`](../patches/open-board-lockfile.patch). Needs Python 3.12, node, npm.
+
+```sh
+python tools/reproduce.py CHK-OPEN-BOARD-PATCHED
+
+# which runs:
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 ```
 <!-- /generated -->
@@ -64,4 +75,5 @@ Levels are defined in [GOVERNANCE.md](../GOVERNANCE.md). Each claim stands on it
 | --- | --- | --- | --- | --- |
 | `CLM-OB-01` | The board engine, witness and app tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD` | Simulated credit, one operator. A witness only helps if someone else runs it. |
 | `CLM-OB-02` | Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails. `npm install` works. | 2, locally reproduced | `CHK-OPEN-BOARD` | Builds are not exactly repeatable until the lockfile is regenerated. |
+| `CLM-OB-03` | Proposed fix: with one missing entry added to the lockfile, `npm ci` installs from a clean checkout and the same tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD-PATCHED` | No dependency version was changed or reviewed for vulnerabilities. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
 <!-- /generated -->

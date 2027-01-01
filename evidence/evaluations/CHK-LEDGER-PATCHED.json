@@ -1,0 +1,62 @@
+{
+  "check": "CHK-LEDGER-PATCHED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRINCIPAL-ENGINEER",
+    "pin": "e72fabf1bc2077cf0869073d376bd6189e822bf7"
+  },
+  "patches": {
+    "durable-ledger-first-open.patch": "0b8213c7b4ed57fbc39e1432158159d8d9da871071de2fdc0bbeb019f2abd401"
+  },
+  "definition": "442286275a19f536ef74e371d094f44e8900d91590049d7eae6f8bdd215891ed",
+  "date": "2027-01-01T23:01Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "pytest -q",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.9
+    },
+    {
+      "run": "python {tools}/ledger_init_stress.py .",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 27.6
+    }
+  ],
+  "metrics": {
+    "tests_passed": 22,
+    "first_open_trials": 400,
+    "first_open_failed": 0,
+    "killed_init_trials": 400,
+    "killed_init_failed": 0,
+    "restart_trials": 40,
+    "restart_failed": 0
+  },
+  "log_sha256": "eabcf91a13398a27bb716ed95fdb6e677f3b688c2439e79211749be6d28c9506",
+  "log_tail": [
+    "$ pytest -q",
+    "......................s                                                              [100%]",
+    "22 passed, 1 skipped, 60 subtests passed in 1.35s",
+    "",
+    "$ python {tools}/ledger_init_stress.py .",
+    "first-open: 0 of 400 trials failed",
+    "killed-init: 0 of 400 trials failed",
+    "restart: 0 of 40 trials failed",
+    "STRESS PASS"
+  ]
+}

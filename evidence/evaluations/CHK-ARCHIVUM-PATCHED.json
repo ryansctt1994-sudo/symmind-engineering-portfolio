@@ -1,0 +1,65 @@
+{
+  "check": "CHK-ARCHIVUM-PATCHED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ARCHIVUM-CONSOLE",
+    "pin": "4b4655da1837e462a4a56b5dfba4829ca08588be729f7dfbdc640ad2a33ce28a"
+  },
+  "patches": {
+    "archivum-verify-and-evaluate.patch": "34f796cf07f583182a98950bde6247f33f6fb65db5fd1091e5b6cf90de2206a9"
+  },
+  "definition": "0a5f05a6cac377571a036eb7f015631d7dc5ea6940afdbe67c667e2c711f9ba9",
+  "date": "2027-01-01T23:00Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "pdftotext": "I/O Error: Couldn't open file '--version': No such file or directory."
+  },
+  "steps": [
+    {
+      "run": "python -m archivum verify",
+      "cwd": "project",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m archivum build",
+      "cwd": "project",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m archivum verify",
+      "cwd": "project",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 0.1
+    },
+    {
+      "run": "python tests/eval/evaluate.py",
+      "cwd": "project",
+      "exit": 2,
+      "expected_exit": 2,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m unittest discover -s tests",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.7
+    }
+  ],
+  "metrics": {
+    "objects_expected": 15,
+    "objects_verified": 0,
+    "verify_says_ok": 0,
+    "cannot_evaluate": 1,
+    "tests": 27
+  },
+  "log_sha256": "50f0a048ae3be53eed32e78f21119775165c54e402d9911619a7b8f06716ae8a",
+  "log_tail": []
+}

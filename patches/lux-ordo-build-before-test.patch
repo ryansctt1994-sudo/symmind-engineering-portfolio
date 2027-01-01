@@ -1,0 +1,25 @@
+diff --git a/3_LUX-ORDO-App_2026-12-28/source/README.md b/3_LUX-ORDO-App_2026-12-28/source/README.md
+index 4ce9ed6..6c166eb 100644
+--- a/3_LUX-ORDO-App_2026-12-28/source/README.md
++++ b/3_LUX-ORDO-App_2026-12-28/source/README.md
+@@ -25,7 +25,7 @@ Open `dist/index.html` directly in a browser. No server, build or network is nee
+ | v1.0 Living Cathedral | Experience directory, thread lecterns, focus return, history navigation, skip control |
+ | v1.0.0 Release review | WCAG 2.2 AA fixes (contrast, targets, focus, landmarks, 200% text), phone header, Choir labels, page security policy, twelve-path and fuzz qualification |
+ 
+-Current graph: 295 entries, 462 typed links (42 of them editorial), 405 passages from 18 source files in hand, 13 versioned readings.
++Current graph: 317 entries, 491 typed links (45 of them editorial candidates), 428 passages, 37 catalogued sources (19 present, 2 transcribed), 13 versioned readings. `npm run build` prints the current totals.
+ 
+ ## Release qualification (v1.0.0)
+ 
+diff --git a/3_LUX-ORDO-App_2026-12-28/source/package.json b/3_LUX-ORDO-App_2026-12-28/source/package.json
+index 8ba4adc..bc87d96 100644
+--- a/3_LUX-ORDO-App_2026-12-28/source/package.json
++++ b/3_LUX-ORDO-App_2026-12-28/source/package.json
+@@ -7,6 +7,7 @@
+   "scripts": {
+     "extract": "python3 -I tools/extract_corpus.py",
+     "build": "node tools/build.mjs",
++    "pretest": "node tools/build.mjs",
+     "test": "python3 -I tools/extract_corpus.py --check && node --test tests/*.test.mjs",
+     "test:e2e": "node tools/build.mjs && node tests/e2e/app.e2e.cjs",
+     "test:e2e:http": "node tools/build.mjs && LUX_E2E_HTTP=1 node tests/e2e/app.e2e.cjs",

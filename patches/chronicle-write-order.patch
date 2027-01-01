@@ -1,0 +1,182 @@
+diff --git a/README.md b/README.md
+index 8c484fa..06051d8 100644
+--- a/README.md
++++ b/README.md
+@@ -13,7 +13,7 @@ with Icarus Verilog; **8/8 checks pass.** The property that matters — once tri
+ measured at 68001 cycles ≈ 680 µs @100 MHz, on spec.
+ 
+ ### 2. Chronicle — tamper-evident ledger (`chronicle/`)
+-A SHA-256 hash-chained append-only log (Python stdlib only). **74/74 checks
++A SHA-256 hash-chained append-only log (Python stdlib only). **78/78 checks
+ pass.** Field edits, re-hashing, reordering, deletion, forged inserts, and on-disk
+ tampering are all detected. A store whose last append was cut short by a crash reloads. Head-anchoring closes the truncation/rewrite gap. The Merkle
+ tree follows RFC 6962 (checked against the certificate-transparency reference root) and
+@@ -52,7 +52,7 @@ GitHub Actions success demonstrates that the configured workflow passed in GitHu
+ | Artifact | Checks | Verified scope | Still needed |
+ |----------|:------:|----------------|--------------|
+ | Lucifer Latch | 8/8 | RTL behavior in sim | silicon: synth, debounce, metastability, UART TX |
+-| Chronicle | 74/74 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
++| Chronicle | 78/78 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
+ 
+ ## License
+ MIT.
+diff --git a/chronicle/VERIFICATION_REPORT.md b/chronicle/VERIFICATION_REPORT.md
+index 4424e7c..de3ea1a 100644
+--- a/chronicle/VERIFICATION_REPORT.md
++++ b/chronicle/VERIFICATION_REPORT.md
+@@ -3,7 +3,7 @@
+ **Module:** `chronicle.py`  
+ **Date:** 2026-06-22  
+ **Tool:** Python 3 + stdlib `hashlib`  
+-**Status:** ✅ 74/74 checks pass (chronicle-v2 format)
++**Status:** ✅ 78/78 checks pass (chronicle-v2 format)
+ 
+ Reproduce:
+ 
+@@ -58,8 +58,9 @@ If tampering is detected, the verifier fails.
+ | T28 | Payload that is not an object | refused ✓ |
+ | T29 | Ledger that fails `verify()` | opens for reading; `append` and `make_anchor` refuse ✓ |
+ | T30 | Malformed anchor | refused, no exception ✓ |
++| T31 | Order of writes in `append`; a half-written entry with a missing sector; second `fsync` fails | newline written last; set aside; taken back ✓ |
+ 
+-Total checks: **74 passed, 0 failed**
++Total checks: **78 passed, 0 failed**
+ 
+ ## chronicle-v2 format changes
+ 
+@@ -73,7 +74,7 @@ Total checks: **74 passed, 0 failed**
+ 
+ Writers, and the repair of a torn last line, hold an exclusive `flock` on the ledger file. Every process that writes must run this version: an older `chronicle.py` takes no lock, and its repair can delete another process's acknowledged entry. Use a local POSIX file system.
+ 
+-After a power cut, a file system that writes sectors out of order can leave a last line that ends in a newline but is damaged earlier. That line is refused, not set aside, because it cannot be told apart from tampering. Recover by hand.
++`append` writes the line, syncs it, then writes the newline and syncs again. A power cut that loses sectors can therefore leave only an unterminated last line, which is set aside on the next open. The second sync makes each append slower. A file damaged while an earlier version was writing it can still end in a complete but unreadable line. That is refused, because it cannot be told apart from tampering; recover it by hand.
+ 
+ ---
+ 
+@@ -103,8 +104,8 @@ This repo implements the local detection primitive and anchor check. It does not
+ ## Files
+ 
+ - `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, `inclusion_proof()`, `verify_inclusion()`, anchor verification
+-- `test_chronicle.py` — 74-check suite (T18: reload after a crash mid-append)
+-- `test_results.log` — captured run output showing 74/74 pass
++- `test_chronicle.py` — 78-check suite (T18: reload after a crash mid-append)
++- `test_results.log` — captured run output showing 78/78 pass
+ 
+ ---
+ 
+diff --git a/chronicle/chronicle.py b/chronicle/chronicle.py
+index 7331980..560c9a4 100644
+--- a/chronicle/chronicle.py
++++ b/chronicle/chronicle.py
+@@ -166,9 +166,14 @@ class Chronicle:
+             if self._invalid:
+                 raise LedgerCorrupt(f"not extending a ledger that fails verify(): {self._invalid}")
+             e = self._next(ts, payload)
+-            line = (json.dumps(e.to_dict()) + "\n").encode("utf-8")
++            line = json.dumps(e.to_dict()).encode("utf-8")
+             try:
++                # Two steps. A power cut can keep the end of an unsynced write and lose
++                # its middle, so the newline that marks the line as complete is written
++                # only once everything before it is on disk.
+                 _write_all(fd, line)
++                os.fsync(fd)
++                _write_all(fd, b"\n")
+                 os.fsync(fd)                        # durability: survive crash
+             except BaseException as err:
+                 # Not acknowledged, so take it back; a fragment left here would be
+@@ -178,7 +183,7 @@ class Chronicle:
+                 except OSError:
+                     self._broken = f"append failed and could not be undone ({err!r})"
+                 raise
+-            self._offset += len(line)
++            self._offset += len(line) + 1
+             return self._commit(e)
+ 
+     def _next(self, ts: int, payload: dict) -> Entry:
+@@ -212,8 +217,8 @@ class Chronicle:
+     def _catch_up(self, fd: int) -> None:
+         """Lock held: take in entries from other writers, then set a torn tail aside.
+ 
+-        append() returns only after the whole line is written and fsynced, and holds
+-        the lock while it writes, so an unterminated tail seen here was never
++        append() writes the newline last, after the rest of the line is fsynced, and
++        holds the lock while it writes, so an unterminated tail seen here was never
+         acknowledged. Keep its bytes aside, unparsed. verify() still judges the rest.
+         """
+         if not self._read(fd):
+diff --git a/chronicle/test_chronicle.py b/chronicle/test_chronicle.py
+index c9703ce..ed35e10 100644
+--- a/chronicle/test_chronicle.py
++++ b/chronicle/test_chronicle.py
+@@ -356,6 +356,36 @@ for bad in (None, [], {}, *({k: v for k, v in good.items() if k != gone} for gon
+     check(not verify_against_anchor(c, bad)[0] and not verify_extends_anchor(c, bad)[0],
+           f"refused: {'anchor without ' + str(set(good) - set(bad)) if bad else repr(bad)}")
+ 
++print("[T31] The newline that completes a line is written only after the line is on disk")
++_p = os.path.join(_d, "order.jsonl"); c = Chronicle(_p); c.append({"n": 0}); _log = []
++_rw, _rf = os.write, os.fsync
++os.write = lambda fd, data: (_log.append(bytes(data)), _rw(fd, data))[1]
++os.fsync = lambda fd: (_log.append("fsync"), _rf(fd))[1]
++try:
++    c.append({"n": 1, "pad": "x" * 2000})
++finally:
++    os.write, os.fsync = _rw, _rf
++check(len(_log) == 4 and b"\n" not in _log[0] and _log[1:] == ["fsync", b"\n", "fsync"], "line, fsync, newline, fsync")
++# What a power cut during the first step can leave: full length, one sector never written.
++with open(_p, "rb") as f: _raw = f.read()
++_start = _raw.index(b"\n") + 1
++with open(_p, "wb") as f: f.write(_raw[:_start + 600] + bytes(512) + _raw[_start + 1112:-1])
++r = Chronicle(_p); check(r.verify()[0] and len(r.entries) == 1, "a half-written entry with a hole in it is set aside")
++r.append({"n": 2}); check(len(Chronicle(_p).entries) == 2 and os.path.exists(_p + ".torn-0"), "and the ledger goes on")
++_n = [0]
++def _second(fd):
++    _n[0] += 1
++    if _n[0] == 2: raise OSError(errno.EIO, "Input/output error")
++    _rf(fd)
++os.fsync = _second
++try:
++    r.append({"n": 3}); _raised = False
++except OSError:
++    _raised = True
++finally:
++    os.fsync = _rf
++check(_raised and [e.payload["n"] for e in Chronicle(_p).entries] == [0, 2], "an entry whose second fsync failed is taken back")
++
+ print(f"\n================ RESULT ================")
+ print(f"  PASSED: {P}   FAILED: {F}")
+ print(f"=======================================")
+diff --git a/chronicle/test_results.log b/chronicle/test_results.log
+index cec1415..1ec858d 100644
+--- a/chronicle/test_results.log
++++ b/chronicle/test_results.log
+@@ -1,5 +1,5 @@
+ [T1] Honest chain verifies
+-  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=989869a0a365fec8...)
++  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=fa6ab28e9356e561...)
+ [T2] Tamper a payload field -> detected
+   PASS: middle-entry edit caught (content tampered at index 2: hash != recomputed hash)
+ [T3] Tamper + recompute that ONE entry's hash -> still detected (chain break)
+@@ -14,7 +14,7 @@
+ [T7] Insert a forged entry in the middle -> detected
+   PASS: inserted forged entry caught (content tampered at index 2: hash != recomputed hash)
+ [T8] Persistence round-trip: write to disk, reload, verify
+-  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=4637f641140e82a0...)
++  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=032cd11cd728e232...)
+ [T9] On-disk tamper: edit the JSONL file, reload -> detected
+   PASS: file-level tamper caught on reload (content tampered at index 2: hash != recomputed hash)
+ [T10] Merkle root is deterministic and content-sensitive
+@@ -102,8 +102,13 @@
+   PASS: refused: anchor without {'head'}
+   PASS: refused: anchor without {'merkle_root'}
+   PASS: refused: anchor without {'merkle_scheme'}
++[T31] The newline that completes a line is written only after the line is on disk
++  PASS: line, fsync, newline, fsync
++  PASS: a half-written entry with a hole in it is set aside
++  PASS: and the ledger goes on
++  PASS: an entry whose second fsync failed is taken back
+ 
+ ================ RESULT ================
+-  PASSED: 74   FAILED: 0
++  PASSED: 78   FAILED: 0
+ =======================================
+   VERDICT: TAMPER-EVIDENCE VERIFIED

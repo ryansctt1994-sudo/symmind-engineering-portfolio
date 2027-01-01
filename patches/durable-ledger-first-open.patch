@@ -1,0 +1,98 @@
+diff --git a/eng-002-durable-ledger/README.md b/eng-002-durable-ledger/README.md
+index 95f73c1..2b6bb3d 100644
+--- a/eng-002-durable-ledger/README.md
++++ b/eng-002-durable-ledger/README.md
+@@ -16,7 +16,7 @@ with DurableLedger("ledger.db") as led:
+ |---|---|
+ | **Durable:** once `append()` returns, the entry survives a power cut | 2,005 simulated crash states, 0 failures |
+ | **Atomic:** a batch is wholly present or wholly absent | same simulation; unit tests |
+-| **Concurrent writers** queue up and form one chain | four processes, 68 random SIGKILLs, 24,705 acknowledged, 0 lost |
++| **Concurrent writers** queue up and form one chain, also when they open a new ledger at the same moment | four processes, 68 random SIGKILLs, 24,705 acknowledged, 0 lost |
+ | **Idempotent:** retrying with the same `key` adds nothing; the same key with a different payload is refused | same kill test: 0 duplicates |
+ | **Tamper-evident:** any edit to a stored entry fails `verify()` | every column of every entry edited in turn |
+ | **Portable:** `export_jsonl()` output verifies in Chronicle, a separate implementation | 200 random entries, same head hash |
+@@ -67,8 +67,8 @@ WAL with `FULL` costs little more than a bare write and sync. DELETE with `EXTRA
+ ## Run
+ 
+ ```bash
+-CHRONICLE_DIR=path/to/chronicle python3 -m unittest          # 20 tests, under 1 s
+-python3 mutate.py ../eng-001-chronicle-review/fixed          # 30 of 30 injected faults caught
++CHRONICLE_DIR=path/to/chronicle python3 -m unittest          # 23 tests, about 1 s
++python3 mutate.py ../eng-001-chronicle-review/fixed          # 32 of 32 injected faults caught
+ python3 crashsim/killtest.py sqlite 15                       # real processes, SIGKILL
+ python3 crashsim/crashsim.py --seeds 40 --chronicle original=DIR   # about 35 s; Linux and gcc
+ ```
+diff --git a/eng-002-durable-ledger/durable_ledger.py b/eng-002-durable-ledger/durable_ledger.py
+index b002499..02336d2 100644
+--- a/eng-002-durable-ledger/durable_ledger.py
++++ b/eng-002-durable-ledger/durable_ledger.py
+@@ -84,7 +84,7 @@ class DurableLedger:
+         self.db = sqlite3.connect(path, timeout=timeout, isolation_level=None)
+         try:
+             self._identify()                                   # writes nothing
+-            self.db.execute(f"PRAGMA journal_mode={journal}")
++            self._use_journal(journal, timeout)
+             self.db.execute(f"PRAGMA synchronous={synchronous}")
+             self.db.execute("PRAGMA fullfsync=1")              # macOS; no effect elsewhere
+             self._write(self._create)
+@@ -93,6 +93,23 @@ class DurableLedger:
+             raise
+ 
+     # -- opening ------------------------------------------------------------
++    def _use_journal(self, journal: str, timeout: float) -> None:
++        """Changing the journal mode needs the file to itself for a moment. If another
++        process is opening the same new ledger, SQLite reports 'locked' at once instead
++        of waiting as it does elsewhere, so wait here, for at most `timeout` seconds."""
++        deadline, pause = time.monotonic() + timeout, 0.001
++        while True:
++            try:
++                mode = self.db.execute(f"PRAGMA journal_mode={journal}").fetchone()[0]
++                break
++            except sqlite3.OperationalError as e:
++                if "locked" not in str(e) or time.monotonic() >= deadline:
++                    raise
++            time.sleep(pause)
++            pause = min(2 * pause, 0.05)
++        if mode.lower() != journal.lower():    # SQLite can keep the old mode without an error
++            raise LedgerError(f"journal mode is {mode}, not {journal}; entries might not be durable")
++
+     def _identify(self) -> bool:
+         """True if this is a ledger, False if the database is empty, else NotALedger."""
+         try:
+diff --git a/eng-002-durable-ledger/mutate.py b/eng-002-durable-ledger/mutate.py
+index e8200f1..2638cfe 100644
+--- a/eng-002-durable-ledger/mutate.py
++++ b/eng-002-durable-ledger/mutate.py
+@@ -11,6 +11,7 @@ M = [(L, 'BEGIN IMMEDIATE', 'BEGIN'), (L, 'if old[2] != text:', 'if False:'), (L
+  (L, 'BEFORE UPDATE ON entries\n  BEGIN SELECT RAISE(ABORT', 'BEFORE UPDATE ON entries\n  BEGIN SELECT RAISE(IGNORE') ,
+  (L, 'if (app, ver) != (APPLICATION_ID, SCHEMA_VERSION):', 'if False:'), (L, '                prev = digest\n', '                pass\n'),
+  (L, 'if not self._identify():      ', 'if True:      '), (L, 'self.db.execute("ROLLBACK")', 'self.db.execute("COMMIT")'),
++ (L, 'or time.monotonic() >= deadline', 'or True'), (L, 'if mode.lower() != journal.lower():', 'if False:'),
+  (L, ', allow_nan=False', ''), (L, 'if type(ts) is not int:', 'if False:'),
+  (C, 'fcntl.flock(fd, fcntl.LOCK_EX)', 'pass'), (C, 'os.ftruncate(fd, self._offset); os.fsync(fd)\n                except', 'pass\n                except'),
+  (C, 'self._catch_up(fd)\n            e =', 'pass\n            e ='), (C, '_require_string_keys(payload)\n', 'pass\n'),
+diff --git a/eng-002-durable-ledger/test_durable_ledger.py b/eng-002-durable-ledger/test_durable_ledger.py
+index 8c89bb6..8426f4d 100644
+--- a/eng-002-durable-ledger/test_durable_ledger.py
++++ b/eng-002-durable-ledger/test_durable_ledger.py
+@@ -51,6 +51,20 @@ class Idempotency(Base):
+     def test_duplicate_within_a_batch(self):
+         a, b = self.open().append_batch([({"n": 1}, "k"), ({"n": 1}, "k")]); self.assertEqual(a, b)
+ 
++class Opening(Base):
++    def hold(self, seconds):
++        """Another connection in the middle of writing to the same new file."""
++        db = sqlite3.connect(self.path, isolation_level=None, check_same_thread=False)
++        db.execute("BEGIN IMMEDIATE")
++        t = threading.Timer(seconds, db.close); t.start(); self.addCleanup(t.join)
++    def test_first_open_waits_for_another_process(self):
++        self.hold(0.2); l = self.open(); l.append({"n": 1}); self.assertEqual(l.verify()["count"], 1)
++    def test_first_open_gives_up_after_the_timeout(self):
++        self.hold(0.6)
++        with self.assertRaisesRegex(sqlite3.OperationalError, "locked"): DurableLedger(self.path, timeout=0.1)
++    def test_refuses_a_journal_mode_it_did_not_get(self):
++        with self.assertRaisesRegex(M.LedgerError, "journal mode is memory"): DurableLedger(":memory:")
++
+ class Guards(Base):
+     def test_sql_cannot_rewrite_history(self):
+         l = self.open(); a = l.append({"n": 0}, "k"); l.append({"n": 1}); h = l.anchor()["head"]

@@ -2,13 +2,16 @@
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import check_release  # noqa: E402
 import render  # noqa: E402
 import reproduce  # noqa: E402
 from validate_portfolio import overclaims, validate  # noqa: E402
@@ -24,6 +27,55 @@ class PortfolioTest(unittest.TestCase):
                   if all(ev.sources[s]["kind"] == "git" for s in [c["source"], *c.get("extra_sources", [])])}
         listed = re.findall(r"^ +- (CHK-\S+)$", (ROOT / ".github/workflows/reproduce.yml").read_text(), re.M)
         self.assertEqual(sorted(listed), sorted(public))
+
+
+class FrozenVersion(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        patch = mock.patch.object(check_release, "ROOT", Path(self.dir.name))
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.git("init", "-q")
+        commit = self.commit("first")
+        self.release = {"tag": "v1", "commit": commit, "tree": self.git("rev-parse", "HEAD^{tree}"), "files": 1}
+        self.commit("second")
+
+    def git(self, *args):
+        who = ["-c", "user.name=t", "-c", "user.email=t", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"]
+        return subprocess.run(["git", "-C", self.dir.name, *who, *args], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def commit(self, text):
+        (Path(self.dir.name) / "file").write_text(text)
+        self.git("add", "file")
+        self.git("commit", "-q", "-m", text)
+        return self.git("rev-parse", "HEAD")
+
+    def expect(self, *words):
+        with mock.patch("builtins.print"):
+            found = check_release.check_version(self.release)
+        self.assertEqual(len(found), len(words), found)
+        for problem, word in zip(found, words):
+            self.assertIn(word, problem)
+
+    def test_the_tag_is_optional_but_must_agree(self):
+        self.expect()
+        self.git("tag", "v1", self.release["commit"])
+        self.expect()
+        self.git("tag", "-f", "-a", "-m", "moved", "v1", "HEAD")
+        self.expect("the tag names another commit")
+
+    def test_rewritten_history(self):
+        self.git("checkout", "-q", "--orphan", "new")
+        self.commit("rewritten")
+        self.expect("history was rewritten")
+
+    def test_commit_that_is_gone_or_holds_other_files(self):
+        self.release["tree"] = "0" * 40
+        self.expect("holds other files")
+        self.release["commit"] = "0" * 40
+        self.expect("is not in this history")
 
 
 class BrokenCopy(unittest.TestCase):

@@ -1,5 +1,5 @@
 {
-  "about": "Frozen versions. tools/check_release.py confirms that each tag still names this commit and these files, and that later work builds on it. This repository uses git's SHA-256 object format. The history was converted from SHA-1 before the first push, with every file unchanged; converted_from is the earlier commit ID.",
+  "about": "Frozen versions. tools/check_release.py confirms that each commit still holds these files and that later work builds on it. A tag with the given name is optional, but must name the same commit. This repository uses git's SHA-256 object format. The history was converted from SHA-1 before the first push, with every file unchanged; converted_from is the earlier commit ID.",
   "releases": [
     {
       "tag": "v0.1.0-baseline",

@@ -53,6 +53,7 @@ On GitHub, three workflows do this work. *Portfolio integrity* runs the two chec
 | `research/` | Negative results, open defects, and [studies](research/studies/fri-001-causal-paired/report.md) with their protocols |
 | [`patches/`](patches/README.md) | Proposed fixes, tested on copies and not merged |
 | `evidence/` | Claims, pinned sources, check definitions, run records, reviews, repositories |
+| [`collaboration/`](collaboration/README.md) | Tasks, reviews and handoffs shared by the AI collaborators; rules in [AGENTS.md](AGENTS.md) |
 | `tools/`, `tests/` | Reproduction, table generation, validation |
 
 There is no licence yet, so no reuse rights are granted. See [GOVERNANCE.md](GOVERNANCE.md#decisions).

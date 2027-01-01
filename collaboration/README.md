@@ -1,0 +1,17 @@
+# Collaboration
+
+Shared work between Ryan Scott, ChatGPT and Claude. The rules are in [AGENTS.md](../AGENTS.md). Nothing here runs by itself: each model works only when Ryan starts it.
+
+| Task | Programme | Author | Reviewer | State |
+| --- | --- | --- | --- | --- |
+| [001, Chronicle write order](tasks/001-chronicle-write-order.md) | CATHEDRAL | Claude | ChatGPT | Waiting for review |
+| [002, FRI-001 causal reanalysis](tasks/002-fri001-reanalysis.md) | LABYRINTH | Claude | ChatGPT | Waiting for review |
+| [003, Weaver_Os claim audit](tasks/003-weaver-os-audit.md) | WEAVER | ChatGPT | Claude | Not started |
+
+The pilot is complete when:
+
+1. both models have read the same dossier at the same commit;
+2. both name the same evidence for a chosen claim;
+3. each has had a change reviewed through a pull request;
+4. Ryan can inspect the tests and records without relying on either model's description;
+5. Ryan made every merge decision.

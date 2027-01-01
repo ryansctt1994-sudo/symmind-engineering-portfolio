@@ -1,0 +1,74 @@
+{
+  "check": "CHK-LEDGER-FAULTS",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRINCIPAL-ENGINEER",
+    "pin": "e72fabf1bc2077cf0869073d376bd6189e822bf7"
+  },
+  "definition": "362966371da7e79128ec97218b5400acbd1acea434c8b131ed4f9fc8f2315422",
+  "date": "2027-01-01T22:41Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ],
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "steps": [
+    {
+      "run": "python crashsim/crashsim.py --seeds 40 --chronicle published={SRC-CATHEDRAL-VERIFIED}/chronicle",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 35.0
+    },
+    {
+      "run": "python crashsim/killtest.py sqlite 15 || test $? -eq 1",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 19.0
+    },
+    {
+      "run": "python mutate.py ../eng-001-chronicle-review/fixed",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 3.4
+    }
+  ],
+  "metrics": {
+    "ledger_failed_ordered": 0,
+    "ledger_failed_reordered": 0,
+    "chronicle_states_ordered": 33,
+    "chronicle_failed_ordered": 0,
+    "chronicle_states_reordered": 109,
+    "chronicle_failed_reordered": 50,
+    "chronicle_lost_acknowledged": 0,
+    "kills": 86,
+    "worker_errors": 2,
+    "acknowledged_lost": 0,
+    "faults_detected": 30
+  },
+  "log_sha256": "12d6023f7ddffa3d32ddccac44ae83a9873c3b7b4cf8cb6ec75311bac6942780",
+  "log_tail": [
+    "          first 'durable' failure: (22, '1 acknowledged, 0 present')",
+    "          first 'opens' failure: (3, 'NotALedger: file is not a database')",
+    "          first 'writable' failure: (5, 'DatabaseError: database disk image is malformed')",
+    "Chronicle published                ordered     26      33       0  ",
+    "Chronicle published                reorder     26     109      50  opens=50",
+    "          first 'opens' failure: (5, 'LedgerCorrupt: unreadable line 2 after byte 0: Expecting value: line 1 column 1 (char 0)')",
+    "",
+    "$ python crashsim/killtest.py sqlite 15 || test $? -eq 1",
+    "sqlite: 86 kills, 42183 entries, 42182 acknowledged, 0 lost, 0 duplicates from retries, 2 worker errors ['sqlite3.OperationalError: database is locked', 'sqlite3.OperationalError: database is locked']",
+    "",
+    "$ python mutate.py ../eng-001-chronicle-review/fixed",
+    "30 of 30 faults detected"
+  ]
+}

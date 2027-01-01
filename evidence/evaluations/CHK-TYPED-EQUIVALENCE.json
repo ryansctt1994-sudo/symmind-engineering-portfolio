@@ -1,0 +1,49 @@
+{
+  "check": "CHK-TYPED-EQUIVALENCE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-TYPED-EQUIVALENCE",
+    "pin": "c274608ad26bfcc00b65ed8c5c4ba04c71f0be0f1409f77160bd728d275b8af6"
+  },
+  "definition": "0151bc54ce2654ac77dcf066109969fe3c2bdfc0736ade52a47fad8edbe81e25",
+  "date": "2027-01-01T22:24Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python -I -B reproduce.py --output {work}/audit && cat {work}/audit/reproduction-result.json",
+      "cwd": "typed-equivalence-offline-001",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 3.1
+    }
+  ],
+  "metrics": {
+    "source_tests": 38,
+    "wheel_tests": 38,
+    "programs": 61,
+    "pairs": 1891,
+    "equivalent": 65,
+    "distinct": 1826,
+    "oracle_disagreements": 0,
+    "audit_digest_matches": 2
+  },
+  "log_sha256": "7cc28d74bce4bf68cfca8e8b30ccb1c7ad2679c925515132e66646e441a16818",
+  "log_tail": [
+    "    \"programs\": 61,",
+    "    \"unknown\": 0,",
+    "    \"verified_certificates\": 65",
+    "  },",
+    "  \"manifest_files_verified\": 30,",
+    "  \"production_authority\": \"NONE\",",
+    "  \"python\": \"3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]\",",
+    "  \"scope\": \"RESTRICTED_EXACT_INTEGER_FRAGMENT\",",
+    "  \"source_tests\": \"38/38 PASS\",",
+    "  \"status\": \"REPRODUCED\",",
+    "  \"wheel_tests\": \"38/38 PASS\"",
+    "}"
+  ]
+}

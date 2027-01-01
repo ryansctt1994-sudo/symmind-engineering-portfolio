@@ -1,0 +1,37 @@
+{
+  "check": "CHK-LEDGER-OPEN-RACE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRINCIPAL-ENGINEER",
+    "pin": "e72fabf1bc2077cf0869073d376bd6189e822bf7"
+  },
+  "definition": "d1c125212ca83bb0e1d9b9b36c63cb577a90ae42da74cd69b87ae2a98bf02787",
+  "date": "2027-01-01T22:39Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python {tools}/ledger_open_race.py .",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 12.9
+    }
+  ],
+  "metrics": {
+    "trials": 300,
+    "new_ledger_trials_with_error": 75,
+    "existing_ledger_trials_with_error": 0,
+    "new_ledger_fault_seen": 1
+  },
+  "log_sha256": "e28968388d3b811a1a25184e3a149ac1679b4f50830ad587469adbbf747e2e3a",
+  "log_tail": [
+    "$ python {tools}/ledger_open_race.py .",
+    "new ledger: 75 of 300 trials had an error",
+    "new ledger: FAULT SEEN",
+    "existing ledger: 0 of 300 trials had an error"
+  ]
+}

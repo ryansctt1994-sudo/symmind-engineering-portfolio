@@ -1,0 +1,46 @@
+{
+  "check": "CHK-LUDUS-014",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-LUDUS-014",
+    "pin": "f92be47b2a481799c021e75876781f54f86852016a343e4a02aa216716a37f55"
+  },
+  "definition": "349c9e70294f71e1e302f3b08629fed6273678872e25dc37ac33e95cb0a27de9",
+  "date": "2027-01-01T22:31Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "steps": [
+    {
+      "run": "sh reproduce.sh",
+      "cwd": "LUDUS_014",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 8.1
+    }
+  ],
+  "metrics": {
+    "excluded_types": 655,
+    "open_types": 7486,
+    "negative_controls": 1310,
+    "replay_pass": 1
+  },
+  "log_sha256": "99da5c275aa0fcf365454a2eeaec28e456365ab34b9a2d557fa9c4aed38be245",
+  "log_tail": [
+    "        17",
+    "      ],",
+    "      \"multiplicative_orbit_size\": 2,",
+    "      \"cross_masks\": 2",
+    "    }",
+    "  ],",
+    "  \"tested_drt\": 2,",
+    "  \"qualifying\": 0",
+    "}",
+    "PASS {'EXCLUDED': 655, 'LP_FEASIBLE': 7486} integer Farkas certificates; negative controls 1310",
+    "PASS exact group incidence identities on 1482 actual DRT pair partitions; B group size-three rows: 4104 A group below-four rows on nonqualifying controls: 1425 edge-flip rejects: 2",
+    "LUDUS014_EXACT_REPLAY_PASS"
+  ]
+}

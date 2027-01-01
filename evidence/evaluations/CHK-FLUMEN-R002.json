@@ -1,0 +1,77 @@
+{
+  "check": "CHK-FLUMEN-R002",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-FLUMEN-R002",
+    "pin": "f750b4835eb38e9b5bb37150d28dce511b37859d86eeeccbd2c0b52a8512fbe4"
+  },
+  "definition": "5377ee16b030444f42bb729f5e89ac5fd958cb4e3d21f272e437326651705328",
+  "date": "2027-01-01T22:30Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "numpy==2.3.5"
+    ]
+  },
+  "steps": [
+    {
+      "run": "sha256sum -c --quiet MANIFEST.sha256",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python r002.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 68.9
+    },
+    {
+      "run": "python audit_results.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python -m unittest test_r002",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.6
+    }
+  ],
+  "metrics": {
+    "episodes": 3200,
+    "tests": 6,
+    "gate_a_passed": 2,
+    "gate_a_total": 4,
+    "gate_b_passed": 8,
+    "gate_b_total": 8,
+    "gate_c_passed": 8,
+    "gate_c_total": 8,
+    "gate_d_passed": 5,
+    "gate_d_total": 8,
+    "values_compared": 19511,
+    "values_different": 0
+  },
+  "log_sha256": "2aac0fdda394cb124e1fe492df181a3bb85947a84fe6f914d58f2cfc6939d1df",
+  "log_tail": [
+    "      \"total\": 8",
+    "    }",
+    "  },",
+    "  \"scope\": \"stored record arithmetic; not independent scientific model\"",
+    "}",
+    "",
+    "$ python -m unittest test_r002",
+    "......",
+    "----------------------------------------------------------------------",
+    "Ran 6 tests in 1.423s",
+    "",
+    "OK"
+  ]
+}

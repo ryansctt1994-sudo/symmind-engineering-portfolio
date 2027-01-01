@@ -1,0 +1,75 @@
+{
+  "check": "CHK-EGAR-AURORA-003",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-EGAR-AURORA-003",
+    "pin": "f598d79b652812fefb963057a5b4c1a5bd19ac6605ea49c36668caf768a38b10"
+  },
+  "definition": "02dcbd597af84716138402450d3a7c160b365f46b4de6b2923148e2801114d4b",
+  "date": "2027-01-01T22:31Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "numpy==2.3.5"
+    ]
+  },
+  "steps": [
+    {
+      "run": "PYTHONPATH=src:. python -B -m unittest discover -s tests",
+      "cwd": "integration",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "run": "python -B study.py",
+      "cwd": "benchmark",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 9.1
+    },
+    {
+      "run": "python -B check.py",
+      "cwd": "benchmark",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "run": "python -B test_negative.py",
+      "cwd": "benchmark",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "run": "sha256sum -c ../evidence/AURORA_OUTPUTS.sha256",
+      "cwd": "benchmark",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "metrics": {
+    "integration_tests": 37,
+    "rows": 9216,
+    "outputs_identical": 3
+  },
+  "log_sha256": "87fcecb86f86faf5518989010999adfed6a7942c879a854fc21ca5187bd37c4c",
+  "log_tail": [
+    "",
+    "$ python -B test_negative.py",
+    "...",
+    "----------------------------------------------------------------------",
+    "Ran 3 tests in 0.360s",
+    "",
+    "OK",
+    "",
+    "$ sha256sum -c ../evidence/AURORA_OUTPUTS.sha256",
+    "runs.csv: OK",
+    "results.json: OK",
+    "score_samples.json: OK"
+  ]
+}

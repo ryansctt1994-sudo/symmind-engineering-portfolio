@@ -1,0 +1,94 @@
+{
+  "check": "CHK-AURORA-R009",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-AURORA-R009",
+    "pin": "e629cc97a50c61aa12f7a4011d2df1ffac0844a36f22ad253a4bcd3546e7b22a"
+  },
+  "definition": "f2790ad162e51cc3ea898a4ab02bb5addadb3beeaaea762db93ce20febd51e75",
+  "date": "2027-01-01T22:31Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "numpy==2.3.5"
+    ]
+  },
+  "steps": [
+    {
+      "run": "sha256sum -c --quiet MANIFEST.sha256",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "cp runs_sample.csv {work}/shipped.csv",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python experiment.py",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 11.2
+    },
+    {
+      "run": "cmp runs_sample.csv {work}/shipped.csv && echo SAMPLE-IDENTICAL",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python verify.py",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -W ignore -m unittest discover -s tests",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -c \"import json;r=json.load(open('results.json'));s=r['silent_correlated_bias'];o=r['overall'];print('RECALL hybrid',s['hybrid_eps_plus_disagreement']['bias_recall']);print('RECALL disagreement',s['disagreement_probe']['bias_recall']);print('NET hybrid',o['hybrid_eps_plus_disagreement']['mean_net_value']);print('NET disagreement',o['disagreement_probe']['mean_net_value'])\"",
+      "cwd": "AURORA_R009",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "metrics": {
+    "tests": 4,
+    "sample_identical": 1,
+    "silent_bias_recall_hybrid": 0.0597,
+    "silent_bias_recall_disagreement": 0.0208,
+    "net_value_hybrid": 0.69898,
+    "net_value_disagreement": 0.69827,
+    "values_compared": 429,
+    "values_different": 0
+  },
+  "log_sha256": "fee497a0b4b09578b09743c99d6b8f106e143197a76637df5b0be94bc4852a51",
+  "log_tail": [
+    "$ python -W ignore -m unittest discover -s tests",
+    "....",
+    "----------------------------------------------------------------------",
+    "Ran 4 tests in 0.001s",
+    "",
+    "OK",
+    "",
+    "$ python -c \"import json;r=json.load(open('results.json'));s=r['silent_correlated_bias'];o=r['overall'];print('RECALL hybrid',s['hybrid_eps_plus_disagreement']['bias_recall']);print('RECALL disagreeme",
+    "RECALL hybrid 0.0597",
+    "RECALL disagreement 0.0208",
+    "NET hybrid 0.69898",
+    "NET disagreement 0.69827"
+  ]
+}

@@ -1,0 +1,460 @@
+{
+  "about": "Public GitHub repositories on the account, listed 2027-01-01. 'fork' is GitHub's own flag.",
+  "repositories": [
+    {
+      "name": "A.G.I-Seed-",
+      "fork": false,
+      "pushed": "2026-10-06"
+    },
+    {
+      "name": "Alpha-OmegaLeanTeam",
+      "fork": false,
+      "pushed": "2026-12-25"
+    },
+    {
+      "name": "Angela-Quillan-T81",
+      "fork": false,
+      "pushed": "2026-11-10"
+    },
+    {
+      "name": "Assurance-Lab",
+      "fork": false,
+      "pushed": "2026-12-29"
+    },
+    {
+      "name": "cathedral-verified",
+      "fork": false,
+      "pushed": "2027-01-01"
+    },
+    {
+      "name": "Delta-RPM-Protocol",
+      "fork": false,
+      "pushed": "2026-10-04"
+    },
+    {
+      "name": "grok-workspace-archive",
+      "fork": false,
+      "pushed": "2027-01-01"
+    },
+    {
+      "name": "introspection-twin",
+      "fork": false,
+      "pushed": "2026-12-25"
+    },
+    {
+      "name": "LogOS",
+      "fork": false,
+      "pushed": "2026-11-17"
+    },
+    {
+      "name": "Lumen-Elpis",
+      "fork": false,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "Lumen-Nexus",
+      "fork": false,
+      "pushed": "2026-11-14"
+    },
+    {
+      "name": "Math_Build1994",
+      "fork": false,
+      "pushed": "2026-12-27"
+    },
+    {
+      "name": "OMNIS",
+      "fork": false,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "principal-engineer-claude.md-mandate",
+      "fork": false,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "reson8-Labs",
+      "fork": false,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "SacredGeoCore",
+      "fork": false,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "Sym-Chaos-",
+      "fork": false,
+      "pushed": "2026-12-02"
+    },
+    {
+      "name": "Symmind-Protocol",
+      "fork": false,
+      "pushed": "2026-12-06"
+    },
+    {
+      "name": "SynthaMed",
+      "fork": false,
+      "pushed": "2026-11-13"
+    },
+    {
+      "name": "V.-G.-I-",
+      "fork": false,
+      "pushed": "2027-01-01"
+    },
+    {
+      "name": "Weaver--Cathedral-",
+      "fork": false,
+      "pushed": "2026-12-31"
+    },
+    {
+      "name": "Weaver-Governed-RSI",
+      "fork": false,
+      "pushed": "2026-11-11"
+    },
+    {
+      "name": "Weaver_Os",
+      "fork": false,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "Weavers-Forge-",
+      "fork": false,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "zorel-kernel",
+      "fork": false,
+      "pushed": "2026-12-31"
+    },
+    {
+      "name": "agency-agents6",
+      "fork": true,
+      "pushed": "2026-11-29"
+    },
+    {
+      "name": "agent-skillsWeave-",
+      "fork": true,
+      "pushed": "2026-12-23"
+    },
+    {
+      "name": "AGI-to-ASI-TRANSITION-PROOF-LAYER",
+      "fork": true,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "ai-agent-terraform",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "AI-Research-SKILLs",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "ai-ticket",
+      "fork": true,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "ANGELA",
+      "fork": true,
+      "pushed": "2026-12-02"
+    },
+    {
+      "name": "astryx",
+      "fork": true,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "AutoProof",
+      "fork": true,
+      "pushed": "2026-12-02"
+    },
+    {
+      "name": "awesome-agent-skills",
+      "fork": true,
+      "pushed": "2026-11-13"
+    },
+    {
+      "name": "Awesome_Math_Books",
+      "fork": true,
+      "pushed": "2026-11-10"
+    },
+    {
+      "name": "CGC",
+      "fork": true,
+      "pushed": "2026-12-04"
+    },
+    {
+      "name": "claude-code-best-practice-Codex-",
+      "fork": true,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "computer",
+      "fork": true,
+      "pushed": "2026-08-07"
+    },
+    {
+      "name": "Cortex",
+      "fork": true,
+      "pushed": "2026-07-12"
+    },
+    {
+      "name": "CyberStrike",
+      "fork": true,
+      "pushed": "2026-11-10"
+    },
+    {
+      "name": "Delta-717",
+      "fork": true,
+      "pushed": "2026-11-29"
+    },
+    {
+      "name": "duotronic-computing",
+      "fork": true,
+      "pushed": "2026-11-28"
+    },
+    {
+      "name": "Echo-Root-Ve-Protocol",
+      "fork": true,
+      "pushed": "2026-05-19"
+    },
+    {
+      "name": "FreeLattice",
+      "fork": true,
+      "pushed": "2026-06-13"
+    },
+    {
+      "name": "Gbrain-Reinforced",
+      "fork": true,
+      "pushed": "2026-06-12"
+    },
+    {
+      "name": "GoedelGodWeaver-",
+      "fork": true,
+      "pushed": "2026-12-31"
+    },
+    {
+      "name": "hermes-agent-self-evolution",
+      "fork": true,
+      "pushed": "2026-12-02"
+    },
+    {
+      "name": "HexaFlakeWeave",
+      "fork": true,
+      "pushed": "2026-12-04"
+    },
+    {
+      "name": "kant-zk-pastebin",
+      "fork": true,
+      "pushed": "2026-07-11"
+    },
+    {
+      "name": "Labyrinth-OS-Core-T81_WeaverNexus",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "lean-workers-union",
+      "fork": true,
+      "pushed": "2026-10-05"
+    },
+    {
+      "name": "Lumen",
+      "fork": true,
+      "pushed": "2026-12-09"
+    },
+    {
+      "name": "MCP-DevKit",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "meta-meme",
+      "fork": true,
+      "pushed": "2026-07-08"
+    },
+    {
+      "name": "muse-open-kernal-research-",
+      "fork": true,
+      "pushed": "2026-11-26"
+    },
+    {
+      "name": "n00b",
+      "fork": true,
+      "pushed": "2026-03-26"
+    },
+    {
+      "name": "NexusGate",
+      "fork": true,
+      "pushed": "2026-07-13"
+    },
+    {
+      "name": "offensive-maldev",
+      "fork": true,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "OpenMythos",
+      "fork": true,
+      "pushed": "2026-12-01"
+    },
+    {
+      "name": "Ouroboros",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "owl",
+      "fork": true,
+      "pushed": "2026-11-13"
+    },
+    {
+      "name": "Pandora",
+      "fork": true,
+      "pushed": "2026-11-29"
+    },
+    {
+      "name": "Perci",
+      "fork": true,
+      "pushed": "2026-11-13"
+    },
+    {
+      "name": "polyclaude",
+      "fork": true,
+      "pushed": "2026-11-29"
+    },
+    {
+      "name": "Quillan-",
+      "fork": true,
+      "pushed": "2026-09-04"
+    },
+    {
+      "name": "Quillan-v4.2-repo",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "quillan.cpp",
+      "fork": true,
+      "pushed": "2026-11-30"
+    },
+    {
+      "name": "rhi-mynd-philosophia",
+      "fork": true,
+      "pushed": "2026-12-03"
+    },
+    {
+      "name": "rosclaw",
+      "fork": true,
+      "pushed": "2026-02-22"
+    },
+    {
+      "name": "ruflo",
+      "fork": true,
+      "pushed": "2026-12-02"
+    },
+    {
+      "name": "skills",
+      "fork": true,
+      "pushed": "2026-02-20"
+    },
+    {
+      "name": "solfunmeme",
+      "fork": true,
+      "pushed": "2026-09-01"
+    },
+    {
+      "name": "SpiralSafe",
+      "fork": true,
+      "pushed": "2026-06-01"
+    },
+    {
+      "name": "spiralsafe-mono",
+      "fork": true,
+      "pushed": "2026-06-01"
+    },
+    {
+      "name": "strix",
+      "fork": true,
+      "pushed": "2026-02-24"
+    },
+    {
+      "name": "SuperAGI",
+      "fork": true,
+      "pushed": "2026-11-29"
+    },
+    {
+      "name": "swarms",
+      "fork": true,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "system-prompts-and-models-of-ai-tools",
+      "fork": true,
+      "pushed": "2026-11-09"
+    },
+    {
+      "name": "t81-benchmarks",
+      "fork": true,
+      "pushed": "2026-11-29"
+    },
+    {
+      "name": "t81-docs",
+      "fork": true,
+      "pushed": "2026-04-27"
+    },
+    {
+      "name": "t81-foundation",
+      "fork": true,
+      "pushed": "2026-12-03"
+    },
+    {
+      "name": "t81-hardware",
+      "fork": true,
+      "pushed": "2026-11-28"
+    },
+    {
+      "name": "t81-roadmap",
+      "fork": true,
+      "pushed": "2026-09-04"
+    },
+    {
+      "name": "t81lib",
+      "fork": true,
+      "pushed": "2026-12-30"
+    },
+    {
+      "name": "ternary",
+      "fork": true,
+      "pushed": "2026-11-28"
+    },
+    {
+      "name": "ternary-tools",
+      "fork": true,
+      "pushed": "2026-12-03"
+    },
+    {
+      "name": "tinyclaw",
+      "fork": true,
+      "pushed": "2026-11-13"
+    },
+    {
+      "name": "trinity",
+      "fork": true,
+      "pushed": "2026-09-04"
+    },
+    {
+      "name": "trinity-pow",
+      "fork": true,
+      "pushed": "2026-02-09"
+    },
+    {
+      "name": "Validation-test-kit-",
+      "fork": true,
+      "pushed": "2026-11-28"
+    }
+  ]
+}

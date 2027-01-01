@@ -1,0 +1,39 @@
+{
+  "check": "CHK-ZOREL-717",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ZOREL-717",
+    "pin": "5e053fb48871c537e1cc6775473eec0fa416e1902196ebdd071c2f422f37cea7"
+  },
+  "definition": "8202aaadf087350405d75df2ae58414774fb0f194240ba0c234d015ed06f861b",
+  "date": "2027-01-01T22:29Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "sha256sum -c MANIFEST.sha256",
+      "cwd": "archive",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "metrics": {
+    "files_matching": 8
+  },
+  "log_sha256": "cb53146f4e908e9cc8b050c19d223d757619039ed0b60f8ba62e09111e44f4d7",
+  "log_tail": [
+    "$ sha256sum -c MANIFEST.sha256",
+    "README.md: OK",
+    "package_cathedral_strict.py: OK",
+    "greenland_ark_init.sh: OK",
+    "os/eden_ipc.py: OK",
+    "os/eden_daemon.py: OK",
+    "os/eden_tui.py: OK",
+    "os/eden_append.py: OK",
+    "docs/session_debrief.json: OK"
+  ]
+}

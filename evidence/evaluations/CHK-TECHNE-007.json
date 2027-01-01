@@ -1,0 +1,65 @@
+{
+  "check": "CHK-TECHNE-007",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-TECHNE-007",
+    "pin": "bb507368e14723434b0a52a183595fc7f290033aa71c4a08d8920f77edcc8300"
+  },
+  "definition": "07ee01a30bef4602f20458de29d2ef1b61eb66c7ece1559403c3ffb33d147459",
+  "date": "2027-01-01T22:26Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "sha256sum -c SHA256SUMS",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python reviewer/check.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -O reviewer/check.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python reviewer/benchmark.py score reviewer/expected.json",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "metrics": {
+    "frozen_cases": 192,
+    "oracle_agreement": 768,
+    "answer_key_score": 192
+  },
+  "log_sha256": "cef8a14e007d46a1fb05af4889b15efbcf42e0e9a184d5f1dbb92e46af470cfb",
+  "log_tail": [
+    "    },",
+    "    \"T6\": {",
+    "      \"correct\": 32,",
+    "      \"total\": 32,",
+    "      \"missing\": 0",
+    "    }",
+    "  },",
+    "  \"fully_passing_tasks\": 6,",
+    "  \"correct\": 192,",
+    "  \"total\": 192,",
+    "  \"incorrect_or_missing_ids\": []",
+    "}"
+  ]
+}

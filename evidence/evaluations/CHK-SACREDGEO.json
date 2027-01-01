@@ -1,0 +1,38 @@
+{
+  "check": "CHK-SACREDGEO",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-SACREDGEO",
+    "pin": "8c292be8b5eae48553e4f441312881e007ebd34b"
+  },
+  "definition": "004894f51af909ac56d8525f3edb0cf0ee3dccd1aa4ae95d80544f64a54a4e64",
+  "date": "2027-01-01T22:34Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python -m unittest discover -s tests -t .",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 114.6
+    }
+  ],
+  "metrics": {
+    "tests": 250
+  },
+  "log_sha256": "f768bc0539b1b1de744d7110c9d803e7c967678a4b802d5082af98d40e1bc42b",
+  "log_tail": [
+    "$ python -m unittest discover -s tests -t .",
+    ".....................................................................................................................................................................................................REJ",
+    "REJECTED: [Errno 2] No such file or directory: '<work>/src/research/results/no_such_file.json'",
+    ".....................................................",
+    "----------------------------------------------------------------------",
+    "Ran 250 tests in 114.328s",
+    "",
+    "OK"
+  ]
+}

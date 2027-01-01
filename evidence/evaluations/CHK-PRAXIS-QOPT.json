@@ -1,0 +1,54 @@
+{
+  "check": "CHK-PRAXIS-QOPT",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRAXIS-QOPT",
+    "pin": "58098bdaba0312bb48295e5c4945d63ea0133e7f"
+  },
+  "definition": "4c8c2b32ba219661018c0ecd944294e806d10d09c72889a06fdf340b1b7dbd8e",
+  "date": "2027-01-01T22:40Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.13.18"
+  },
+  "steps": [
+    {
+      "run": "python scripts/verify.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.6
+    },
+    {
+      "run": "PYTHONPATH=src:tests python scripts/quantum_benchmark.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.4
+    }
+  ],
+  "metrics": {
+    "tests": 78,
+    "cases": 9,
+    "feasible_cases": 8,
+    "uniform_optimal_probability": 0.171875,
+    "qaoa_optimal_probability": 0.15304137659434267,
+    "qaoa_better_cases": 2
+  },
+  "log_sha256": "4a9e54e1f6f6786ae121c3201b8a8aa3ba9630d27304f7ad63d5a862ce01e90d",
+  "log_tail": [
+    "    \"qaoa_p1\": {",
+    "      \"mean_feasible_probability\": 0.2173201095829208,",
+    "      \"mean_optimal_decision_probability\": 0.15304137659434267,",
+    "      \"mean_ground_probability\": 0.03808232828430596,",
+    "      \"optimal_sample_runs\": 24,",
+    "      \"feasible_sample_runs\": 24,",
+    "      \"infeasible_case_accepted_shots\": 0",
+    "    }",
+    "  },",
+    "  \"qaoa_energy_improved_cases\": 9,",
+    "  \"qaoa_optimal_probability_improved_cases\": 2",
+    "}"
+  ]
+}

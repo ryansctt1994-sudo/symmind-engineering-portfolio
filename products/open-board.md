@@ -1,0 +1,67 @@
+# OPEN BOARD
+
+<!-- generated:status -->
+PRODUCTS · Documented engineering output · Stage: Research
+<!-- /generated -->
+
+## Problem
+
+If a claim can be recomputed, strangers can check it without trusting each other. OPEN BOARD is a place to post such work, have independent verifiers vote on it, and release credit only when they agree.
+
+## Architecture
+
+```text
+author ─► task with pinned input ─► worker ─► result + transcript hashes
+                                                 │
+                       verifiers (not author, payer, worker or house) ─► settle or refund
+                                                 └─► signed, hash-chained log ─► outside witness
+```
+
+## Implementation
+
+TypeScript web app. `src/lib/board/engine.ts` holds the rules, `sign.ts` the signatures and `witness.ts` the tool that signs how long the log was. The repository is named `grok-workspace-archive`. It also contains a mutation transcript, which was not rerun here.
+
+## Test results
+
+Results are split between the repository's script tests and its app and board tests. Dependencies had to be installed with `npm install`, because the lockfile is out of date.
+
+<!-- generated:results -->
+| Check | What ran | Outcome | Measured | When, where |
+| --- | --- | --- | --- | --- |
+| [`CHK-OPEN-BOARD`](../evidence/evaluations/CHK-OPEN-BOARD.json) | Board engine, witness and app tests; the lockfile defect is recorded first | PASS | script tests 200; app tests 180; failed 0 | 2027-01-01, Python 3.12.3 |
+<!-- /generated -->
+
+## Reproduce it
+
+Run from the repository root. Each check copies its source to a temporary folder first. Names in {braces} are paths the tool fills in.
+
+<!-- generated:reproduce -->
+**`CHK-OPEN-BOARD`**: [grok-workspace-archive](https://github.com/ryansctt1994-sudo/grok-workspace-archive), commit `c41a7d7ec305588f66705b1c0702b6100f4517db`. Needs Python 3.12, node, npm.
+
+```sh
+python tools/reproduce.py CHK-OPEN-BOARD
+
+# which runs:
+npm ci --ignore-scripts --no-audit --no-fund    # expected exit 1
+npm install --ignore-scripts --no-audit --no-fund
+npm test
+```
+<!-- /generated -->
+
+## Limitations
+
+- Credit is simulated, and there are no payments.
+- A witness run by the same person as the board proves nothing.
+- The log shows that records were kept, not that votes were honest.
+- No licence file at the repository root.
+
+## Evidence
+
+Levels are defined in [GOVERNANCE.md](../GOVERNANCE.md). Each claim stands on its own.
+
+<!-- generated:claims -->
+| Claim | Statement | Level | Checks | Limits |
+| --- | --- | --- | --- | --- |
+| `CLM-OB-01` | The board engine, witness and app tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD` | Simulated credit, one operator. A witness only helps if someone else runs it. |
+| `CLM-OB-02` | Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails. `npm install` works. | 2, locally reproduced | `CHK-OPEN-BOARD` | Builds are not exactly repeatable until the lockfile is regenerated. |
+<!-- /generated -->

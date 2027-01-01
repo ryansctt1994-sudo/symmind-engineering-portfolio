@@ -1,0 +1,47 @@
+{
+  "check": "CHK-CATHEDRAL-VERIFIED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-CATHEDRAL-VERIFIED",
+    "pin": "e1aab3a51b30e6a7d5e7d37f0b5ffbae153ff23e"
+  },
+  "definition": "871e57e4fe28ca6b0490e109e2e00797833fa8c5b4792e3217e28101bcdb6ca5",
+  "date": "2027-01-01T22:29Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "make": "GNU Make 4.3"
+  },
+  "steps": [
+    {
+      "run": "make test",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.2
+    }
+  ],
+  "metrics": {
+    "chronicle_passed": 74,
+    "chronicle_failed": 0,
+    "latch_passed": 8,
+    "latch_failed": 0
+  },
+  "log_sha256": "cca8f74031a28befb6063bc0bb909d97d6533c1ad44ac6e819a055bd92c0d8d3",
+  "log_tail": [
+    "  PASS: GGERED under max threat toggling",
+    "[T5] Physical reset clears the latch",
+    "  PASS: cleared by rst_n and stays clear",
+    "[T6] threat_level>=191 path arms countdown",
+    "  PASS: threat=191 path triggers latch",
+    "",
+    "================ RESULT ================",
+    "  PASSED: 8   FAILED: 0",
+    "=======================================",
+    "  VERDICT: RTL SIMULATION CHECKS PASSED",
+    "tb_lucifer_latch.v:94: $finish called at 1367625000 (1ps)",
+    "ALL VERIFIED."
+  ]
+}

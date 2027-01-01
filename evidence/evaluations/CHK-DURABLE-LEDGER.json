@@ -1,0 +1,41 @@
+{
+  "check": "CHK-DURABLE-LEDGER",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRINCIPAL-ENGINEER",
+    "pin": "e72fabf1bc2077cf0869073d376bd6189e822bf7"
+  },
+  "definition": "4bc8b0eadf411fdeebb049b157447998a48097c0dd47c735bf6542e1c7345069",
+  "date": "2027-01-01T22:40Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "pytest -q",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.0
+    }
+  ],
+  "metrics": {
+    "tests_passed": 19,
+    "tests_skipped": 1
+  },
+  "log_sha256": "04b3a9634f1077230daad1cdfef3d8b4dfa6bafd3021437bfda5636974acf841",
+  "log_tail": [
+    "$ pytest -q",
+    "...................s                                                                 [100%]",
+    "19 passed, 1 skipped, 60 subtests passed in 0.47s"
+  ]
+}

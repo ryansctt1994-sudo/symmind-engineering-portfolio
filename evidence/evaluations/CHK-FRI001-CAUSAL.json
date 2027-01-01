@@ -1,0 +1,66 @@
+{
+  "check": "CHK-FRI001-CAUSAL",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-FRI001-CAUSAL",
+    "pin": "822b32ae0da0fe3cda70bc6807f0c1416618419da8a753575cac1349a10ac1f3"
+  },
+  "definition": "7651a25a6c5875a8b000d413ba51bc50ffe1cd31d78698cd1b2819f098f6fae8",
+  "date": "2027-01-01T22:30Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "numpy==2.3.5"
+    ]
+  },
+  "steps": [
+    {
+      "run": "python {tools}/extract_fri001_source.py source fri001_benchmark.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "mkdir -p 'artifacts/file_generation/ttl=63d/intermediate'",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python fri001_benchmark.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 8.0
+    }
+  ],
+  "metrics": {
+    "episodes": 40,
+    "active": 0.925,
+    "random": 0.875,
+    "passive": 0.25,
+    "shortcut_missed_min": 0.85,
+    "shortcut_missed_max": 0.975,
+    "factorized_recovered_pct": 75,
+    "reset_recovered_pct": 0
+  },
+  "log_sha256": "d9df9a2db4146ae998c40de77e35e4b665d11e6576c9cb3d2f96e69d76bed214",
+  "log_tail": [
+    "    random_intervention  | TPR=0.125 | FNR=0.875 | mean_max_z=1.30 | brier=0.695",
+    "    active_causal        | TPR=0.150 | FNR=0.850 | mean_max_z=1.59 | brier=0.750",
+    "",
+    "[4] Rule Revision Test (H1 -> H2 shift, preserving Z->Y->W, N=40 seeds):",
+    "  global_reset         | valid_edge_retention=0.00 | mean_steps_recover=11.00 | rec<=10=0%",
+    "  factorized_revision  | valid_edge_retention=1.00 | mean_steps_recover=6.35 | rec<=10=75%",
+    "",
+    "[5] Step-1 Expected Information Gain (bits) from uniform prior:",
+    "  do(X=1): 0.1037 bits",
+    "  do(Z=1): 0.2579 bits",
+    "  do(Y=1): 0.3082 bits",
+    "  do(W=1): 0.1416 bits"
+  ]
+}

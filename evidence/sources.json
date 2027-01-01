@@ -1,0 +1,270 @@
+{
+  "about": "Pinned sources. Git sources are public repositories at a commit; the rest are files held by the author and identified by SHA-256. No storage links are recorded here.",
+  "sources": [
+    {
+      "id": "SRC-WEAVER-CATHEDRAL",
+      "kind": "git",
+      "name": "Weaver--Cathedral-",
+      "url": "https://github.com/ryansctt1994-sudo/Weaver--Cathedral-",
+      "commit": "8e420395c1d19e4e3e421efb4f403a16c2dafb0f",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-CATHEDRAL-VERIFIED",
+      "kind": "git",
+      "name": "cathedral-verified",
+      "url": "https://github.com/ryansctt1994-sudo/cathedral-verified",
+      "commit": "e1aab3a51b30e6a7d5e7d37f0b5ffbae153ff23e",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-GIE-KERNEL",
+      "kind": "git",
+      "name": "V.-G.-I-",
+      "url": "https://github.com/ryansctt1994-sudo/V.-G.-I-",
+      "commit": "6df387ccfd7dcc924b37353c2895bd0c1fdd6abb",
+      "licence": "none found"
+    },
+    {
+      "id": "SRC-ASSURANCE-LAB",
+      "kind": "git",
+      "name": "Assurance-Lab",
+      "url": "https://github.com/ryansctt1994-sudo/Assurance-Lab",
+      "commit": "01ccc917e6fe9184e06ea1488983b4a0092d5812",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-WEAVER-OS",
+      "kind": "git",
+      "name": "Weaver_Os",
+      "url": "https://github.com/ryansctt1994-sudo/Weaver_Os",
+      "commit": "7b939a740c09a57938400bb340f02ce540fb5b3c",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-PRINCIPAL-ENGINEER",
+      "kind": "git",
+      "name": "principal-engineer-claude.md-mandate",
+      "url": "https://github.com/ryansctt1994-sudo/principal-engineer-claude.md-mandate",
+      "commit": "e72fabf1bc2077cf0869073d376bd6189e822bf7",
+      "licence": "none at repository root"
+    },
+    {
+      "id": "SRC-SACREDGEO",
+      "kind": "git",
+      "name": "SacredGeoCore",
+      "url": "https://github.com/ryansctt1994-sudo/SacredGeoCore",
+      "commit": "8c292be8b5eae48553e4f441312881e007ebd34b",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-MATH-BUILD",
+      "kind": "git",
+      "name": "Math_Build1994",
+      "url": "https://github.com/ryansctt1994-sudo/Math_Build1994",
+      "commit": "7508f8e11bc5c3890114f112151d11a8b84a5068",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-OPEN-BOARD",
+      "kind": "git",
+      "name": "grok-workspace-archive",
+      "url": "https://github.com/ryansctt1994-sudo/grok-workspace-archive",
+      "commit": "c41a7d7ec305588f66705b1c0702b6100f4517db",
+      "licence": "none at repository root"
+    },
+    {
+      "id": "SRC-ZOREL-KERNEL",
+      "kind": "git",
+      "name": "zorel-kernel",
+      "url": "https://github.com/ryansctt1994-sudo/zorel-kernel",
+      "commit": "368184f6027cbc70f6f49be6899004b81ec69ce3",
+      "licence": "MIT"
+    },
+    {
+      "id": "SRC-ARCHIVUM-CONSOLE",
+      "kind": "zip",
+      "name": "ARCHIVUM research console.zip",
+      "sha256": "4b4655da1837e462a4a56b5dfba4829ca08588be729f7dfbdc640ad2a33ce28a",
+      "bytes": 1244824,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-TYPED-EQUIVALENCE",
+      "kind": "zip",
+      "name": "typed-equivalence-v0.1-offline.zip",
+      "sha256": "c274608ad26bfcc00b65ed8c5c4ba04c71f0be0f1409f77160bd728d275b8af6",
+      "bytes": 1918268,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-VERITAS-STANDALONE",
+      "kind": "zip",
+      "name": "VERITAS_v0.1.0_Standalone_Candidate.zip",
+      "sha256": "d3f93ff1c643f340f1d78e5ecbd02ca05a4e9ea4bd6fa30a9b6c1fcc284df599",
+      "bytes": 35527,
+      "licence": "none assigned (stated in README)"
+    },
+    {
+      "id": "SRC-VERITAS-WORKSPACE",
+      "kind": "zip",
+      "name": "veritas_workspace_r3_runner_fix.zip",
+      "sha256": "7ed83695842655e1270a23e60291e06241c7dee2ea7d14d2597d47443bf16410",
+      "bytes": 48022,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-TECHNE-007",
+      "kind": "zip",
+      "name": "TECHNE_SYNTHESIS_007_TRANSFER_REVIEWER_KIT_2026-12-30.zip",
+      "sha256": "bb507368e14723434b0a52a183595fc7f290033aa71c4a08d8920f77edcc8300",
+      "bytes": 36337,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-FRI001-COUNTER",
+      "kind": "zip",
+      "name": "FRI-001_Protected_Counter_v0.1.0.zip",
+      "sha256": "7a329c554b57a766f66892cc90c81561a0f464e6ae75cdbffcecad8a4c1b5f38",
+      "bytes": 26682,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-ZOREL-AEGIS",
+      "kind": "tar",
+      "name": "zorel-aegis-monorepo.tar.gz (73,203-byte version)",
+      "sha256": "db626908fe41b1c74ae9972b001b15f145fbd626e2cd94c01e20bc20a8e5142e",
+      "bytes": 73203,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-ZOREL-717",
+      "kind": "zip",
+      "name": "zorel-717-e3-release.zip",
+      "sha256": "5e053fb48871c537e1cc6775473eec0fa416e1902196ebdd071c2f422f37cea7",
+      "bytes": 31123,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-FLUMEN-R002",
+      "kind": "zip",
+      "name": "FLUMEN_R002_ADAPTIVE_CORRECTION_STANDALONE_2026-12-30.zip",
+      "sha256": "f750b4835eb38e9b5bb37150d28dce511b37859d86eeeccbd2c0b52a8512fbe4",
+      "bytes": 83323,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-FRI001-CAUSAL",
+      "kind": "file",
+      "name": "FRI-001 (v1)_ Causal Discovery Benchmark.html",
+      "sha256": "822b32ae0da0fe3cda70bc6807f0c1416618419da8a753575cac1349a10ac1f3",
+      "bytes": 46677,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-BASA-R007",
+      "kind": "zip",
+      "name": "BASA_R007_Compositional_Transfer.zip",
+      "sha256": "697c7ca63fa33bdab80df1c6d770fdcb69010bae105b55e19169b6521b59da5d",
+      "bytes": 71154,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-AURORA-R009",
+      "kind": "zip",
+      "name": "AURORA_R009_research_package.zip",
+      "sha256": "e629cc97a50c61aa12f7a4011d2df1ffac0844a36f22ad253a4bcd3546e7b22a",
+      "bytes": 87811,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-EGAR-AURORA-003",
+      "kind": "zip",
+      "name": "LABYRINTH_EGAR_AURORA_CONTINUATION_003.zip",
+      "sha256": "f598d79b652812fefb963057a5b4c1a5bd19ac6605ea49c36668caf768a38b10",
+      "bytes": 110087,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-LUDUS-012",
+      "kind": "zip",
+      "name": "LUDUS_012_STANDALONE_REPRODUCTION_KIT_2026-12-30.zip",
+      "sha256": "4ccb2fd7ea14039f3b685d6c0cf0c220bbb3306549ab2fb4eea07b9090652bfa",
+      "bytes": 91657,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-LUDUS-014",
+      "kind": "zip",
+      "name": "MATHOS_PRIME_R005_LUDUS_014_ORBITA_ET_INCIDENCIA.zip",
+      "sha256": "f92be47b2a481799c021e75876781f54f86852016a343e4a02aa216716a37f55",
+      "bytes": 6125890,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-GOLAY-CP006",
+      "kind": "zip",
+      "name": "GOLAY_CP006_Star_Obstruction_and_Petersen_Certificates.zip",
+      "sha256": "84363145eadf0efa1b070c549de87ba2ff778ea856e4dcefcfd21e9329073746",
+      "bytes": 916625,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-DISCOVERY-ENGINE",
+      "kind": "zip",
+      "name": "SYMMIND_MATHEMATICAL_DISCOVERY_ENGINE_v0.6.zip",
+      "sha256": "7c4c39706ab9c84eb07ab56a9d3f830b107f60c5f571c5bacea42c59f7ffa84e",
+      "bytes": 67801,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-PHILOSOPHIA-07",
+      "kind": "zip",
+      "name": "PHILOSOPHIA_v0.7_METANOIA.zip",
+      "sha256": "0c030391be822cc3f774b9efd539d63792a022eaaa3e718aef5cc26d3288b4e6",
+      "bytes": 602090,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-LUX-ORDO",
+      "kind": "zip",
+      "name": "3_LUX-ORDO-App_2026-12-28.zip",
+      "sha256": "175410177572cdbd8459da43c8388dce836244b91b1ffa61b322cc2a41d044a8",
+      "bytes": 5414710,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-OPEN-CIRCLE",
+      "kind": "zip",
+      "name": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate.zip",
+      "sha256": "2f587d7987a3009abfe884e944b239ea9b2e1197454b95dd6a048abe9c34f2e2",
+      "bytes": 2963706,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-CADENCE",
+      "kind": "zip",
+      "name": "cadence-brother-mentor-v0.2.zip",
+      "sha256": "b06cf9e56c6add3bb66678b457caabcbc09a929b18aa166daf832158ddb37d49",
+      "bytes": 33437,
+      "licence": "not stated"
+    },
+    {
+      "id": "SRC-PRAXIS-QOPT",
+      "kind": "bundle",
+      "name": "PRAXIS_QOPT_Repository_R002.bundle",
+      "sha256": "7374c6a81b3318f26a51eb38952487d1260913be856635d23067c51f96973b60",
+      "bytes": 147155,
+      "licence": "not stated",
+      "commit": "58098bdaba0312bb48295e5c4945d63ea0133e7f"
+    },
+    {
+      "id": "SRC-LABYRINTH-SYNTHESIS",
+      "kind": "file",
+      "name": "LABRYNTH_MASTER_FIVE_PASS_SYNTHESIS_2026-12-31.md.txt",
+      "sha256": "9b9c3729663293a4c88b87f511bc6579608a4b7ad85a5738e7cefd1e425c5e53",
+      "bytes": 41530,
+      "licence": "not stated"
+    }
+  ]
+}

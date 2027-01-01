@@ -1,0 +1,40 @@
+{
+  "check": "CHK-ZOREL-KERNEL",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ZOREL-KERNEL",
+    "pin": "368184f6027cbc70f6f49be6899004b81ec69ce3"
+  },
+  "definition": "1b623778397f5268b71345f44f7a5f8b189f10f528e3d71d6fbf14bbaa91c392",
+  "date": "2027-01-01T22:29Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "pytest -q",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.7
+    }
+  ],
+  "metrics": {
+    "tests_passed": 27
+  },
+  "log_sha256": "b190a51ae8c5a402e6e3b08c6783edb5c753906a26a0f2064981b828cd022de4",
+  "log_tail": [
+    "$ pytest -q",
+    "...........................                                              [100%]",
+    "27 passed in 0.18s"
+  ]
+}

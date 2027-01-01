@@ -1,0 +1,56 @@
+{
+  "check": "CHK-OPEN-CIRCLE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-OPEN-CIRCLE",
+    "pin": "2f587d7987a3009abfe884e944b239ea9b2e1197454b95dd6a048abe9c34f2e2"
+  },
+  "definition": "b9f74202ab1206a56793c46d7c2256b61bfd85cbd5fde39df1660ae222e1665b",
+  "date": "2027-01-01T22:35Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python verify_package.py",
+      "cwd": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "pip install -q -r requirements.txt",
+      "cwd": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate/app",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 4.5
+    },
+    {
+      "run": "python -W ignore -m unittest discover -s tests",
+      "cwd": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate/app",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 16.9
+    }
+  ],
+  "metrics": {
+    "files_verified": 85,
+    "tests": 82
+  },
+  "log_sha256": "6985e7063cbe911ceb4c0dec8cc65f6e0f5e35e33cd6434d857dbdee7678a93b",
+  "log_tail": [
+    "$ python verify_package.py",
+    "PACKAGE VERIFIED: 85 exact files; no signature, independent witness or release authority",
+    "",
+    "$ pip install -q -r requirements.txt",
+    "",
+    "$ python -W ignore -m unittest discover -s tests",
+    "..................................................................................",
+    "----------------------------------------------------------------------",
+    "Ran 82 tests in 15.904s",
+    "",
+    "OK"
+  ]
+}

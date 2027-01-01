@@ -1,0 +1,45 @@
+{
+  "check": "CHK-CADENCE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-CADENCE",
+    "pin": "b06cf9e56c6add3bb66678b457caabcbc09a929b18aa166daf832158ddb37d49"
+  },
+  "definition": "982f8a42be0de01e659c815ebcdcbb7f2fa96f35bfbf363b6aa80d1b73305638",
+  "date": "2027-01-01T22:36Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0"
+  },
+  "steps": [
+    {
+      "run": "python verify.py",
+      "cwd": "cadence-brother-mentor-v0.2",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    }
+  ],
+  "metrics": {
+    "tests": 21,
+    "checks_true": 8,
+    "checks_false": 0
+  },
+  "log_sha256": "6a7888356dc9b951eefddf1b72f2f776600d6c3cfb437981df9cf00542fd42d1",
+  "log_tail": [
+    "",
+    "OK",
+    "",
+    "Cadence Brother Mentor + Gold Miner v0.2 verification",
+    "- profile_json: True",
+    "- all_phases_populated: True",
+    "- guardrails_present: True",
+    "- python_tests: True",
+    "- javascript_syntax: True",
+    "- gold_miner_ui: True",
+    "- recorder_pipeline: True",
+    "- required_files: True"
+  ]
+}

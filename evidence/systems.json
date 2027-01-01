@@ -1,0 +1,268 @@
+{
+  "about": "Systems with a dossier, and systems named in the portfolio description that have no evidence here yet.",
+  "standing": "E2 · W0 · O0 · V008 HOLD",
+  "systems": [
+    {
+      "id": "authority-spine",
+      "name": "Authority Spine and Protected Commit",
+      "programme": "CATHEDRAL",
+      "dossier": "programmes/cathedral/authority-spine.md",
+      "stage": "Research prototype",
+      "category": "engineering",
+      "summary": "Signed, single-use grants checked inside the transaction that makes the change",
+      "flagship": true
+    },
+    {
+      "id": "fri-001-counter",
+      "name": "FRI-001 Protected Counter",
+      "programme": "CATHEDRAL",
+      "dossier": "programmes/cathedral/fri-001-protected-counter.md",
+      "stage": "Reference fixture",
+      "category": "engineering",
+      "summary": "A small shared test case for grants, receipts and revocation"
+    },
+    {
+      "id": "chronicle",
+      "name": "CHRONICLE and the durable ledger",
+      "programme": "CATHEDRAL",
+      "dossier": "programmes/cathedral/chronicle.md",
+      "stage": "Research prototype",
+      "category": "engineering",
+      "summary": "Append-only, hash-chained records with Merkle proofs and crash tests"
+    },
+    {
+      "id": "gie-kernel",
+      "name": "GIE Kernel",
+      "programme": "CATHEDRAL",
+      "dossier": "programmes/cathedral/gie-kernel.md",
+      "stage": "Research prototype",
+      "category": "engineering",
+      "summary": "Governed execution harness with witnessed checkpoints"
+    },
+    {
+      "id": "assurance-lab",
+      "name": "Assurance Lab",
+      "programme": "CATHEDRAL",
+      "dossier": "programmes/cathedral/assurance-lab.md",
+      "stage": "Research prototype",
+      "category": "result",
+      "summary": "Exhaustive finite models of how evidence becomes authority"
+    },
+    {
+      "id": "zorel-aegis",
+      "name": "ZOREL-717 and AEGIS",
+      "programme": "CATHEDRAL",
+      "dossier": "programmes/cathedral/zorel-aegis.md",
+      "stage": "Partly specified",
+      "category": "exploratory",
+      "summary": "Hardware veto specification and layered software guard"
+    },
+    {
+      "id": "flumen",
+      "name": "FLUMEN R002",
+      "programme": "LABYRINTH",
+      "dossier": "programmes/labyrinth/flumen.md",
+      "stage": "Research experiment",
+      "category": "result",
+      "summary": "Correcting a learner whose feedback has silently inverted",
+      "flagship": true
+    },
+    {
+      "id": "fri-001-causal",
+      "name": "FRI-001 Causal Discovery Benchmark",
+      "programme": "LABYRINTH",
+      "dossier": "programmes/labyrinth/fri-001-causal.md",
+      "stage": "Research experiment",
+      "category": "result",
+      "summary": "Choosing interventions that tell causal models apart"
+    },
+    {
+      "id": "basa",
+      "name": "BASA R007",
+      "programme": "LABYRINTH",
+      "dossier": "programmes/labyrinth/basa.md",
+      "stage": "Research experiment",
+      "category": "result",
+      "summary": "Carrying learned priors over to new combined tasks"
+    },
+    {
+      "id": "aurora",
+      "name": "AURORA R009 and EGAR",
+      "programme": "LABYRINTH",
+      "dossier": "programmes/labyrinth/aurora.md",
+      "stage": "Research experiment",
+      "category": "result",
+      "summary": "Deciding when to audit evidence that may share a hidden bias"
+    },
+    {
+      "id": "weaver-os",
+      "name": "WEAVER OS",
+      "programme": "WEAVER",
+      "dossier": "programmes/weaver/weaver-os.md",
+      "stage": "Research prototype",
+      "category": "engineering",
+      "summary": "The canonical repository: signed-authority verifier, policy and release checks"
+    },
+    {
+      "id": "metanoia",
+      "name": "METANOIA (PHILOSOPHIA v0.7)",
+      "programme": "WEAVER",
+      "dossier": "programmes/weaver/metanoia.md",
+      "stage": "Research prototype",
+      "category": "result",
+      "summary": "Revising stored beliefs when their evidence is withdrawn"
+    },
+    {
+      "id": "ludus",
+      "name": "LUDUS 012 and 014 (MathOS)",
+      "programme": "MATHEMATICA",
+      "dossier": "programmes/mathematica/ludus.md",
+      "stage": "Research result",
+      "category": "result",
+      "summary": "Bounds on the smallest tournament-like relation with a given overlap property"
+    },
+    {
+      "id": "golay",
+      "name": "Golay octad colouring (CP006)",
+      "programme": "MATHEMATICA",
+      "dossier": "programmes/mathematica/golay.md",
+      "stage": "Research result",
+      "category": "result",
+      "summary": "Colouring results on the octad disjointness graph, with checkable certificates"
+    },
+    {
+      "id": "discovery-engine",
+      "name": "Mathematical Discovery Engine v0.6",
+      "programme": "MATHEMATICA",
+      "dossier": "programmes/mathematica/discovery-engine.md",
+      "stage": "Research tool",
+      "category": "engineering",
+      "summary": "Exact symbolic algebra that emits checkable certificates"
+    },
+    {
+      "id": "exceptional-algebra",
+      "name": "Exceptional algebra and formalization",
+      "programme": "MATHEMATICA",
+      "dossier": "programmes/mathematica/exceptional-algebra.md",
+      "stage": "Research prototype",
+      "category": "result",
+      "summary": "Exact E8 and Albert-algebra computations, and a first Lean build"
+    },
+    {
+      "id": "techne",
+      "name": "TECHNE Synthesis 007",
+      "programme": "INFRASTRUCTURE",
+      "dossier": "programmes/infrastructure/techne.md",
+      "stage": "Instrument ready, study not run",
+      "category": "exploratory",
+      "summary": "A benchmark for whether engineering notes transfer to new tasks"
+    },
+    {
+      "id": "praxis-qopt",
+      "name": "PRAXIS-QOPT",
+      "programme": "INFRASTRUCTURE",
+      "dossier": "programmes/infrastructure/praxis-qopt.md",
+      "stage": "Research experiment",
+      "category": "result",
+      "summary": "Governed optimization compared with simulated quantum optimization"
+    },
+    {
+      "id": "archivum",
+      "name": "ARCHIVUM Research Console",
+      "programme": "WEAVER",
+      "dossier": "products/archivum.md",
+      "stage": "Pilot",
+      "category": "engineering",
+      "summary": "Offline evidence workbench: sources, passages, claims and conflicts",
+      "flagship": true
+    },
+    {
+      "id": "veritas",
+      "name": "VERITAS Verification Toolkit",
+      "programme": "INFRASTRUCTURE",
+      "dossier": "products/veritas.md",
+      "stage": "Tested scope",
+      "category": "engineering",
+      "summary": "Bounded checks that a code change keeps, or breaks, stated behaviour",
+      "flagship": true
+    },
+    {
+      "id": "cadence",
+      "name": "CADENCE Gold Miner v0.2",
+      "programme": "PRODUCTS",
+      "dossier": "products/cadence.md",
+      "stage": "Prototype",
+      "category": "engineering",
+      "summary": "Local recorder that suggests which vocal take to listen to first"
+    },
+    {
+      "id": "lux-ordo",
+      "name": "LUX ORDO",
+      "programme": "SOPHIAMYTHOS",
+      "dossier": "products/lux-ordo.md",
+      "stage": "Release candidate",
+      "category": "engineering",
+      "summary": "Offline reader that links a knowledge graph to its source passages"
+    },
+    {
+      "id": "open-board",
+      "name": "OPEN BOARD",
+      "programme": "PRODUCTS",
+      "dossier": "products/open-board.md",
+      "stage": "Research",
+      "category": "engineering",
+      "summary": "Board where verifiers vote on work that anyone can recompute"
+    },
+    {
+      "id": "open-circle",
+      "name": "OPEN CIRCLE v2.7.1",
+      "programme": "PRODUCTS",
+      "dossier": "products/open-circle.md",
+      "stage": "Research, fictional users only",
+      "category": "engineering",
+      "summary": "Event-based community app with consent and venue-privacy rules"
+    }
+  ],
+  "not_evidenced": [
+    {
+      "programme": "LABYRINTH",
+      "name": "M006 (UNIVERSALIS INTELLECTUS)",
+      "why": "Located, but the 61 MB archive is over the connector's download limit. Its reported figures are not repeated here as results."
+    },
+    {
+      "programme": "MATHEMATICA",
+      "name": "INVARIANTIA",
+      "why": "No package with this name was found. A handoff note reports results for v0.7; they could not be checked."
+    },
+    {
+      "programme": "MATHEMATICA",
+      "name": "Golay CP007",
+      "why": "Located, 16 MB, over the same limit."
+    },
+    {
+      "programme": "MATHEMATICA",
+      "name": "Lean formalizations",
+      "why": "The Lean projects were not built: that needs a Mathlib toolchain and several gigabytes."
+    },
+    {
+      "programme": "SOPHIAMYTHOS",
+      "name": "PHILOSOPHIA MAGNA",
+      "why": "Scholarly programme. Its software part is covered under METANOIA; the writing needs scholarly review, not a test run."
+    },
+    {
+      "programme": "SOPHIAMYTHOS",
+      "name": "CODEX UNIVERSALIS",
+      "why": "Manuscript work with no runnable artifact found."
+    },
+    {
+      "programme": "SOPHIAMYTHOS",
+      "name": "SOPHIA–LOGOS",
+      "why": "Manuscript work with no runnable artifact found."
+    },
+    {
+      "programme": "PRODUCTS",
+      "name": "Applied domains",
+      "why": "Computational physics, electromagnetic engineering, neurotechnology, energy and marine systems, public-sector systems and social systems research are at concept or feasibility stage. None has been field tested."
+    }
+  ]
+}

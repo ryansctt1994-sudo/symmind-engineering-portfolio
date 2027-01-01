@@ -1,0 +1,65 @@
+{
+  "check": "CHK-WEAVER-OS",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-WEAVER-OS",
+    "pin": "7b939a740c09a57938400bb340f02ce540fb5b3c"
+  },
+  "definition": "22144779790425f1d55cfe11289e7aa692d62ff51bead8f73f974327a65965a2",
+  "date": "2027-01-01T22:25Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "pip install -q -c requirements-ci.lock -e '.[dev]'",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 6.8
+    },
+    {
+      "run": "pytest -q",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 25.2
+    },
+    {
+      "run": "python -m tools.check_verifier_mutations",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 40.7
+    },
+    {
+      "run": "bash demo/run_demo.sh",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.2
+    }
+  ],
+  "metrics": {
+    "tests_passed": 828,
+    "mutations": 55,
+    "mutations_detected": 55
+  },
+  "log_sha256": "bff98f93271a3207a841f2a84b9b1268f74b638744df107512036043c7e94d17",
+  "log_tail": [
+    "  \u001b[94m-> [RECEIPTS] <-- VERTICAL GATE TERMINATION (DEFER)\u001b[0m",
+    "  v [AUTHORITY]",
+    "  v [EXECUTION]",
+    "---------------------------------",
+    "",
+    "TARGET SOURCE : demo/demo_cases/04_cvp_promotion_without_witness.json",
+    "VERDICT       : [DEFER]",
+    "RETURN CODE   : STEWARD_REQUIRED_BEFORE_E3",
+    "COMPUTED DELTA: +0",
+    "AXIOM STATUS  : Conservation Validated. The Throne Remains Empty.",
+    "=================================================================",
+    "[SUITE COMPLETE: EXPLOIT SMUGGLING BLOCKED CONTINUOUSLY]"
+  ]
+}

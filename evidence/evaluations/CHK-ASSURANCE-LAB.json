@@ -1,0 +1,41 @@
+{
+  "check": "CHK-ASSURANCE-LAB",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ASSURANCE-LAB",
+    "pin": "01ccc917e6fe9184e06ea1488983b4a0092d5812"
+  },
+  "definition": "e77d3ad9b20f8755f0039fd0eb6a46c53bd1fa48b49379776eb9897c36b6914f",
+  "date": "2027-01-01T22:29Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "pytest -q",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 95.0
+    }
+  ],
+  "metrics": {
+    "tests_passed": 126
+  },
+  "log_sha256": "3a6517e5585538d40c74217d216715a876c5bb200210edf9ec50e4a05d16d9bf",
+  "log_tail": [
+    "$ pytest -q",
+    "........................................................................ [ 57%]",
+    "......................................................                   [100%]",
+    "126 passed in 94.39s (0:01:34)"
+  ]
+}

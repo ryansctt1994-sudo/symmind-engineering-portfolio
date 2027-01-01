@@ -1,0 +1,59 @@
+{
+  "check": "CHK-LUX-ORDO-BROWSER",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-LUX-ORDO",
+    "pin": "175410177572cdbd8459da43c8388dce836244b91b1ffa61b322cc2a41d044a8"
+  },
+  "definition": "731f3828e591d83e472aa6370513978f31ad631bee2fc5955d980fa1efa15aa1",
+  "date": "2027-01-01T22:35Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9"
+  },
+  "steps": [
+    {
+      "run": "npm ci --ignore-scripts --no-audit --no-fund",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.6
+    },
+    {
+      "run": "node tools/build.mjs",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "node tests/e2e/app.e2e.cjs",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 34.1
+    }
+  ],
+  "metrics": {
+    "passed": 77,
+    "failed": 0
+  },
+  "log_sha256": "9ab206768f57eeef2aee89c0f1bdbed4d51b8fcb69b018f95484e13ebed4c987",
+  "log_tail": [
+    "ok   Thread adaptations identify their scope and their proposal inspector supports keyboard return",
+    "ok   Release review: all visible text meets WCAG AA contrast on every route (computed per element)",
+    "ok   Release review: citation buttons, checkboxes, sliders and disclosure toggles are at least 24 px where they are targets",
+    "ok   Release review: each Choir lens shows each distinct virtue reading once; differing readings stay side by side",
+    "ok   Release review: landmarks and focus: no complementary landmark inside main, no image role around controls, no page-wide focus ring",
+    "ok   Release review: every Cathedral sphere shows a visible keyboard focus ring, including the active one",
+    "ok   Release review: all twelve Atlantis terminal paths play through the interface, end distinctly, and reset to the opening",
+    "ok   Release review: text at 200% causes no horizontal scrolling on any route at 1280 px (1.4.4)",
+    "ok   Release review: the page's own policy refuses every attempt to transmit (fetch, XHR, WebSocket, beacon, image, form, frame)",
+    "ok   Release review (phone): the header scrolls away with the page, and the title stays on one line",
+    "",
+    "77 passed, 0 failed"
+  ]
+}

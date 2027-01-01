@@ -1,0 +1,47 @@
+{
+  "check": "CHK-DISCOVERY-ENGINE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-DISCOVERY-ENGINE",
+    "pin": "7c4c39706ab9c84eb07ab56a9d3f830b107f60c5f571c5bacea42c59f7ffa84e"
+  },
+  "definition": "be6031a6f9cb8b1baa6b131dc32be31e7925f7d5053f8031387a23ba4a9b751b",
+  "date": "2027-01-01T22:32Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "mpmath==1.3.0",
+      "sympy==1.14.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "python reproduce.py",
+      "cwd": "symmind_math_discovery_v0_6",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 27.8
+    }
+  ],
+  "metrics": {
+    "certificates_identical": 2,
+    "claims_rechecked": 32
+  },
+  "log_sha256": "db27dafa5d67934e5241536bcaefcc7444b4f4d8348ba83170b82e108a05db79",
+  "log_tail": [
+    "cyclotomic-field prime 2 minpoly ['-1', '1', '1']",
+    "radical-field prime 3 minpoly ['-1', '-6', '0', '2', '1']",
+    "harmonia-icosahedron rank 3 distances [{'squared_distance': ['4', '0'], 'count': 30}, {'squared_distance': ['4', '4'], 'count': 30}, {'squared_distance': ['8', '4'], 'count': 6}]",
+    "sacra-albert-cubic tensor entries 531 cubic monomials 89 residual []",
+    "certificate_v06.json: IDENTICAL",
+    "PASS: 32 exact claims replayed by separate checker",
+    "PASS: 13 v0.6 claim records via separate SymPy/tensor checker",
+    "PASS: 12 v0.6 claim records via separate SymPy/tensor checker",
+    "PASS: 32 exact claims replayed by separate checker",
+    "PASS: 13 v0.6 claim records via separate SymPy/tensor checker",
+    "PASS: 12 v0.6 claim records via separate SymPy/tensor checker",
+    "FULL REPRODUCTION PASS"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "check": "CHK-BASA-R007",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-BASA-R007",
+    "pin": "697c7ca63fa33bdab80df1c6d770fdcb69010bae105b55e19169b6521b59da5d"
+  },
+  "definition": "690c4cde5a80aabbf4f79888f7f8945716e7f7deffbf4e6a7ff2364e44ae47a6",
+  "date": "2027-01-01T22:34Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python -m unittest",
+      "cwd": "BASA_R007",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.0
+    },
+    {
+      "run": "python benchmark_r007.py",
+      "cwd": "BASA_R007",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 14.7
+    },
+    {
+      "run": "python replay_transfer.py",
+      "cwd": "BASA_R007",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -c \"import json;r=json.load(open('r007_results.json'))['results'];[print('CORRECT',a,d,r[f'0.1/{a}/{d}/8']['correct'],'of',r[f'0.1/{a}/{d}/8']['n']) for a in ('uniform','learned') for d in ('related','shifted')]\"",
+      "cwd": "BASA_R007",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "metrics": {
+    "related_uniform": 59,
+    "related_learned": 78,
+    "shifted_uniform": 59,
+    "shifted_learned": 32,
+    "of": 144,
+    "tests": 110,
+    "priors_reconstructed": 48,
+    "values_compared": 33069,
+    "values_different": 0
+  },
+  "log_sha256": "fb15bc6b55385fab15ff1dca6740ead63f47a41046993d39d22b8714e6075d72",
+  "log_tail": [
+    "$ python replay_transfer.py",
+    "{",
+    "  \"training_priors_reconstructed_exactly\": 48,",
+    "  \"episodes\": 864,",
+    "  \"status\": \"PASS\"",
+    "}",
+    "",
+    "$ python -c \"import json;r=json.load(open('r007_results.json'))['results'];[print('CORRECT',a,d,r[f'0.1/{a}/{d}/8']['correct'],'of',r[f'0.1/{a}/{d}/8']['n']) for a in ('uniform','learned') for d in ('",
+    "CORRECT uniform related 59 of 144",
+    "CORRECT uniform shifted 59 of 144",
+    "CORRECT learned related 78 of 144",
+    "CORRECT learned shifted 32 of 144"
+  ]
+}

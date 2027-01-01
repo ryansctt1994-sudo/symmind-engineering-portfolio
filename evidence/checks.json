@@ -1,0 +1,1127 @@
+{
+  "about": "Each check runs a pinned source with fixed commands. Run them with tools/reproduce.py.",
+  "checks": [
+    {
+      "id": "CHK-ARCHIVUM-TESTS",
+      "source": "SRC-ARCHIVUM-CONSOLE",
+      "about": "Unit tests: tampering, revisions, lineage, conflicts, labels, search",
+      "tools": [
+        "pdftotext"
+      ],
+      "steps": [
+        {
+          "run": "python -m unittest discover -s tests",
+          "cwd": "project"
+        }
+      ],
+      "metrics": {
+        "tests": "^Ran (\\d+) tests?"
+      },
+      "expect": {
+        "tests": 10
+      }
+    },
+    {
+      "id": "CHK-ARCHIVUM-AS-SHIPPED",
+      "source": "SRC-ARCHIVUM-CONSOLE",
+      "about": "The package as shipped, without its documents: records three defects",
+      "tools": [
+        "pdftotext"
+      ],
+      "private_log": true,
+      "steps": [
+        {
+          "run": "python -m archivum build",
+          "cwd": "project",
+          "expect_exit": 1
+        },
+        {
+          "run": "python -m archivum verify",
+          "cwd": "project"
+        },
+        {
+          "run": "python tests/eval/evaluate.py",
+          "cwd": "project"
+        }
+      ],
+      "metrics": {
+        "documents_missing": "count:FileNotFoundError",
+        "objects_verified": "\"objects_ok\": (\\d+)",
+        "verify_says_ok": "count:\"ok\": true",
+        "hit_at_1": "'hit@1': ([\\d.]+)"
+      },
+      "expect": {
+        "documents_missing": 1,
+        "objects_verified": 0,
+        "verify_says_ok": 1,
+        "hit_at_1": 0.0
+      }
+    },
+    {
+      "id": "CHK-ARCHIVUM-RESTORED",
+      "source": "SRC-ARCHIVUM-CONSOLE",
+      "about": "Rebuild the index from the hash-matched documents and rerun the evaluation",
+      "pip": [
+        "python-docx",
+        "openpyxl"
+      ],
+      "tools": [
+        "pdftotext"
+      ],
+      "private_log": true,
+      "steps": [
+        {
+          "run": "python {tools}/restore_archivum_corpus.py . \"{files}\"",
+          "cwd": "project"
+        },
+        {
+          "run": "python -m archivum build",
+          "cwd": "project"
+        },
+        {
+          "run": "python -m archivum verify",
+          "cwd": "project"
+        },
+        {
+          "run": "python tests/eval/evaluate.py",
+          "cwd": "project"
+        },
+        {
+          "run": "python -m archivum snapshot && python -m archivum restore-test",
+          "cwd": "project"
+        }
+      ],
+      "metrics": {
+        "documents_restored": "restored (\\d+) of",
+        "objects_verified": "first:\"objects_ok\": (\\d+)",
+        "queries": "retrieval \\{'n': (\\d+)",
+        "hit_at_1": "'hit@1': ([\\d.]+)",
+        "hit_at_3": "'hit@3': ([\\d.]+)",
+        "mrr": "'MRR': ([\\d.]+)",
+        "label_cases": "claims_heldout.*'n': (\\d+)",
+        "label_exact": "claims_heldout.*'exact_accuracy': ([\\d.]+)",
+        "label_status": "claims_heldout.*'status_accuracy_on_real_claims': ([\\d.]+)"
+      },
+      "expect": {
+        "documents_restored": 16,
+        "objects_verified": 15,
+        "queries": 15,
+        "hit_at_1": 0.933,
+        "hit_at_3": 1.0,
+        "mrr": 0.967,
+        "label_cases": 40,
+        "label_exact": 0.4,
+        "label_status": 0.571
+      }
+    },
+    {
+      "id": "CHK-WEAVER-OS",
+      "source": "SRC-WEAVER-OS",
+      "about": "Verifier, policy, replay and release tests, then the verifier mutation check and demo",
+      "steps": [
+        {
+          "run": "pip install -q -c requirements-ci.lock -e '.[dev]'"
+        },
+        {
+          "run": "pytest -q"
+        },
+        {
+          "run": "python -m tools.check_verifier_mutations"
+        },
+        {
+          "run": "bash demo/run_demo.sh"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed",
+        "mutations": "count:\"mutation\":",
+        "mutations_detected": "count:\"detected\": true"
+      },
+      "expect": {}
+    },
+    {
+      "id": "CHK-DURABLE-LEDGER",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "Crash-consistent ledger: unit and crash tests",
+      "pip": [
+        "pytest"
+      ],
+      "steps": [
+        {
+          "run": "pytest -q",
+          "cwd": "eng-002-durable-ledger"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed",
+        "tests_skipped": "(\\d+) skipped"
+      },
+      "expect": {
+        "tests_passed": 19
+      }
+    },
+    {
+      "id": "CHK-LEDGER-FAULTS",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "Simulated power cuts for the durable ledger and the published Chronicle, real SIGKILLs, injected faults",
+      "pip": [
+        "pytest"
+      ],
+      "tools": [
+        "gcc"
+      ],
+      "extra_sources": [
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "steps": [
+        {
+          "run": "python crashsim/crashsim.py --seeds 40 --chronicle published={SRC-CATHEDRAL-VERIFIED}/chronicle",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python crashsim/killtest.py sqlite 15 || test $? -eq 1",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python mutate.py ../eng-001-chronicle-review/fixed",
+          "cwd": "eng-002-durable-ledger"
+        }
+      ],
+      "metrics": {
+        "ledger_failed_ordered": "SQLite WAL, FULL \\(default\\) +ordered +\\d+ +\\d+ +(\\d+)",
+        "ledger_failed_reordered": "SQLite WAL, FULL \\(default\\) +reorder +\\d+ +\\d+ +(\\d+)",
+        "chronicle_states_ordered": "Chronicle published +ordered +\\d+ +(\\d+) +\\d+",
+        "chronicle_failed_ordered": "Chronicle published +ordered +\\d+ +\\d+ +(\\d+)",
+        "chronicle_states_reordered": "Chronicle published +reorder +\\d+ +(\\d+) +\\d+",
+        "chronicle_failed_reordered": "Chronicle published +reorder +\\d+ +\\d+ +(\\d+)",
+        "chronicle_lost_acknowledged": "count:Chronicle published.*durable=",
+        "kills": "sqlite: (\\d+) kills",
+        "worker_errors": "(\\d+) worker errors",
+        "acknowledged_lost": "acknowledged, (\\d+) lost",
+        "faults_detected": "(\\d+) of 30 faults detected"
+      },
+      "expect": {
+        "ledger_failed_ordered": 0,
+        "ledger_failed_reordered": 0,
+        "acknowledged_lost": 0,
+        "faults_detected": 30
+      }
+    },
+    {
+      "id": "CHK-LEDGER-OPEN-RACE",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "Four processes open the same ledger at once: one that is new, one that exists",
+      "steps": [
+        {
+          "run": "python {tools}/ledger_open_race.py .",
+          "cwd": "eng-002-durable-ledger"
+        }
+      ],
+      "metrics": {
+        "trials": "of (\\d+) trials",
+        "new_ledger_trials_with_error": "new ledger: (\\d+) of",
+        "existing_ledger_trials_with_error": "existing ledger: (\\d+) of",
+        "new_ledger_fault_seen": "count:^new ledger: FAULT SEEN"
+      },
+      "expect": {
+        "existing_ledger_trials_with_error": 0,
+        "new_ledger_fault_seen": 1
+      }
+    },
+    {
+      "id": "CHK-TYPED-EQUIVALENCE",
+      "source": "SRC-TYPED-EQUIVALENCE",
+      "about": "The package's own reproduction: 38 tests from source and wheel, and its audit digest",
+      "steps": [
+        {
+          "run": "python -I -B reproduce.py --output {work}/audit && cat {work}/audit/reproduction-result.json",
+          "cwd": "typed-equivalence-offline-001"
+        }
+      ],
+      "metrics": {
+        "source_tests": "\"source_tests\": \"(\\d+)/38",
+        "wheel_tests": "\"wheel_tests\": \"(\\d+)/38",
+        "programs": "\"programs\": (\\d+)",
+        "pairs": "\"pairs\": (\\d+)",
+        "equivalent": "\"equivalent\": (\\d+)",
+        "distinct": "\"distinct\": (\\d+)",
+        "oracle_disagreements": "\"finite_oracle_disagreements\": (\\d+)",
+        "audit_digest_matches": "count:3ed234fae66648a9a3dd2e40de18fcbe28d8088761164d0f94d21ff69b432817"
+      },
+      "expect": {
+        "source_tests": 38,
+        "wheel_tests": 38,
+        "pairs": 1891,
+        "oracle_disagreements": 0
+      }
+    },
+    {
+      "id": "CHK-VERITAS-STANDALONE",
+      "source": "SRC-VERITAS-STANDALONE",
+      "about": "Patch gate: tests, then three examples whose receipts must match the shipped ones",
+      "steps": [
+        {
+          "run": "pip install -q --no-index dist/*.whl",
+          "cwd": "veritas-standalone-v0.1"
+        },
+        {
+          "run": "python -m unittest discover -s tests",
+          "cwd": "veritas-standalone-v0.1"
+        },
+        {
+          "run": "python -m veritas.cli check --baseline examples/baseline.py --candidate examples/preserve.py --contract examples/contract.json --out {work}/preserve-contract.json && e=0 || e=$?; cmp {work}/preserve-contract.json evidence/preserve.json && echo RECEIPT-IDENTICAL; exit $e",
+          "cwd": "veritas-standalone-v0.1",
+          "expect_exit": 0
+        },
+        {
+          "run": "python -m veritas.cli check --baseline examples/baseline.py --candidate examples/regression.py --contract examples/contract.json --out {work}/regression-contract.json && e=0 || e=$?; cmp {work}/regression-contract.json evidence/regression.json && echo RECEIPT-IDENTICAL; exit $e",
+          "cwd": "veritas-standalone-v0.1",
+          "expect_exit": 1
+        },
+        {
+          "run": "python -m veritas.cli check --baseline examples/baseline.py --candidate examples/preserve.py --contract examples/weak-contract.json --out {work}/preserve-weak-contract.json && e=0 || e=$?; cmp {work}/preserve-weak-contract.json evidence/weak.json && echo RECEIPT-IDENTICAL; exit $e",
+          "cwd": "veritas-standalone-v0.1",
+          "expect_exit": 1
+        }
+      ],
+      "metrics": {
+        "tests": "^Ran (\\d+) tests?",
+        "receipts_identical": "count:^RECEIPT-IDENTICAL"
+      },
+      "expect": {
+        "tests": 14,
+        "receipts_identical": 3
+      }
+    },
+    {
+      "id": "CHK-VERITAS-WORKSPACE",
+      "source": "SRC-VERITAS-WORKSPACE",
+      "about": "Evaluation framework and transfer benchmark tests, with the TECHNE kit supplied",
+      "pip": [
+        "pytest"
+      ],
+      "extra_sources": [
+        "SRC-TECHNE-007"
+      ],
+      "steps": [
+        {
+          "run": "VERITAS_KIT={SRC-TECHNE-007} pytest -q tests",
+          "cwd": "veritas"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed"
+      },
+      "expect": {
+        "tests_passed": 35
+      }
+    },
+    {
+      "id": "CHK-TECHNE-007",
+      "source": "SRC-TECHNE-007",
+      "about": "Benchmark instrument self-check against a second oracle, and scoring of the answer key",
+      "steps": [
+        {
+          "run": "sha256sum -c SHA256SUMS"
+        },
+        {
+          "run": "python reviewer/check.py"
+        },
+        {
+          "run": "python -O reviewer/check.py"
+        },
+        {
+          "run": "python reviewer/benchmark.py score reviewer/expected.json"
+        }
+      ],
+      "metrics": {
+        "frozen_cases": "\"frozen_cases\": (\\d+)",
+        "oracle_agreement": "\"oracle_agreement\": (\\d+)",
+        "answer_key_score": "^  \"correct\": (\\d+)"
+      },
+      "expect": {
+        "frozen_cases": 192,
+        "oracle_agreement": 768,
+        "answer_key_score": 192
+      }
+    },
+    {
+      "id": "CHK-AUTHORITY-SPINE",
+      "source": "SRC-WEAVER-CATHEDRAL",
+      "about": "Authority, grant, replay, gate and protected-commit tests",
+      "steps": [
+        {
+          "run": "pip install -q -e '.[dev]'"
+        },
+        {
+          "run": "pytest -q"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed"
+      },
+      "expect": {
+        "tests_passed": 390
+      }
+    },
+    {
+      "id": "CHK-AUTHORITY-DEMOS",
+      "source": "SRC-WEAVER-CATHEDRAL",
+      "about": "Three demonstrations, each run and then checked by its own verifier",
+      "steps": [
+        {
+          "run": "pip install -q -e '.[dev]'"
+        },
+        {
+          "run": "python forge/demos/authority_spine_001/scripts/bundle.py {work}/a && python forge/demos/authority_spine_001/scripts/verify_bundle.py {work}/a && echo DEMO-VERIFIED"
+        },
+        {
+          "run": "python forge/demos/protected_effect_001/run.py {work}/protected_effect_001 && python forge/demos/protected_effect_001/verify.py {work}/protected_effect_001 && echo DEMO-VERIFIED"
+        },
+        {
+          "run": "python forge/demos/external_effect_001/run.py {work}/external_effect_001 && python forge/demos/external_effect_001/verify.py {work}/external_effect_001 && echo DEMO-VERIFIED"
+        }
+      ],
+      "metrics": {
+        "demos_verified": "count:^DEMO-VERIFIED"
+      },
+      "expect": {
+        "demos_verified": 3
+      }
+    },
+    {
+      "id": "CHK-CATHEDRAL-VERIFIED",
+      "source": "SRC-CATHEDRAL-VERIFIED",
+      "about": "Chronicle ledger checks and the Lucifer Latch RTL simulation",
+      "tools": [
+        "iverilog",
+        "make"
+      ],
+      "steps": [
+        {
+          "run": "make test"
+        }
+      ],
+      "metrics": {
+        "chronicle_passed": "first:PASSED: (\\d+)",
+        "chronicle_failed": "first:FAILED: (\\d+)",
+        "latch_passed": "PASSED: (\\d+)",
+        "latch_failed": "FAILED: (\\d+)"
+      },
+      "expect": {
+        "chronicle_passed": 74,
+        "chronicle_failed": 0,
+        "latch_passed": 8,
+        "latch_failed": 0
+      }
+    },
+    {
+      "id": "CHK-FRI001-COUNTER",
+      "source": "SRC-FRI001-COUNTER",
+      "about": "Protected counter: tests in normal and optimized mode, demo, separate verifier",
+      "pip": [
+        "cryptography==50.0.0"
+      ],
+      "steps": [
+        {
+          "run": "sha256sum -c --quiet SHA256SUMS",
+          "cwd": "FRI-001"
+        },
+        {
+          "run": "python run.py",
+          "cwd": "FRI-001"
+        },
+        {
+          "run": "python -O -m unittest",
+          "cwd": "FRI-001"
+        },
+        {
+          "run": "python demo.py fresh && python verify_state.py fresh/counter.db fresh/issuer.pub fresh/resource.pub",
+          "cwd": "FRI-001"
+        }
+      ],
+      "metrics": {
+        "tests": "first:^Ran (\\d+) tests?",
+        "tests_optimized": "^Ran (\\d+) tests?",
+        "counter": "\"counter\": (\\d+)",
+        "effects": "\"effects\": (\\d+)",
+        "verified": "count:\"status\": \"VERIFIED\""
+      },
+      "expect": {
+        "tests": 23,
+        "tests_optimized": 23,
+        "counter": 3,
+        "effects": 1,
+        "verified": 2
+      }
+    },
+    {
+      "id": "CHK-GIE-KERNEL",
+      "source": "SRC-GIE-KERNEL",
+      "about": "Governed intelligence kernel tests and the finite distributed model",
+      "pip": [
+        "pytest",
+        "cryptography==46.0.4"
+      ],
+      "steps": [
+        {
+          "run": "python -m pytest -q -W ignore::ResourceWarning"
+        },
+        {
+          "run": "python -m gie.model_v04"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed",
+        "model_states_one_honest": "first:\"states\": (\\d+)",
+        "double_release_one_honest": "first:\"double_release_states\": (\\d+)",
+        "double_release_none_honest": "\"double_release_states\": (\\d+)"
+      },
+      "expect": {
+        "tests_passed": 148,
+        "double_release_one_honest": 0
+      }
+    },
+    {
+      "id": "CHK-ASSURANCE-LAB",
+      "source": "SRC-ASSURANCE-LAB",
+      "about": "Evidence-to-authority model checker tests",
+      "pip": [
+        "pytest"
+      ],
+      "steps": [
+        {
+          "run": "pytest -q"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed"
+      },
+      "expect": {
+        "tests_passed": 126
+      }
+    },
+    {
+      "id": "CHK-ZOREL-AEGIS",
+      "source": "SRC-ZOREL-AEGIS",
+      "about": "Unified monorepo assertions",
+      "steps": [
+        {
+          "run": "python tests/test_monorepo.py",
+          "cwd": "zorel-aegis-monorepo"
+        }
+      ],
+      "metrics": {
+        "assertions_passed": "PASSED: (\\d+)",
+        "assertions_failed": "FAILED: (\\d+)"
+      },
+      "expect": {
+        "assertions_passed": 87,
+        "assertions_failed": 0
+      }
+    },
+    {
+      "id": "CHK-ZOREL-717",
+      "source": "SRC-ZOREL-717",
+      "about": "Archive integrity only: the package has no tests",
+      "steps": [
+        {
+          "run": "sha256sum -c MANIFEST.sha256",
+          "cwd": "archive"
+        }
+      ],
+      "metrics": {
+        "files_matching": "count:: OK$"
+      },
+      "expect": {
+        "files_matching": 8
+      }
+    },
+    {
+      "id": "CHK-ZOREL-KERNEL",
+      "source": "SRC-ZOREL-KERNEL",
+      "about": "Provenance receipt tests",
+      "pip": [
+        "pytest"
+      ],
+      "steps": [
+        {
+          "run": "pytest -q"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed"
+      },
+      "expect": {
+        "tests_passed": 27
+      }
+    },
+    {
+      "id": "CHK-FLUMEN-R002",
+      "source": "SRC-FLUMEN-R002",
+      "about": "Full rerun of 3,200 episodes, compared field by field with the shipped results",
+      "pip": [
+        "numpy==2.3.5"
+      ],
+      "compare": [
+        {
+          "file": "results.json",
+          "ignore": [
+            "/python"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "run": "sha256sum -c --quiet MANIFEST.sha256"
+        },
+        {
+          "run": "python r002.py"
+        },
+        {
+          "run": "python audit_results.py"
+        },
+        {
+          "run": "python -m unittest test_r002"
+        }
+      ],
+      "metrics": {
+        "episodes": "\"episode_count\": (\\d+)",
+        "tests": "^Ran (\\d+) tests?",
+        "gate_a_passed": "\"A\": \\{\\s*\"passed\": (\\d+),\\s*\"total\": \\d+",
+        "gate_a_total": "\"A\": \\{\\s*\"passed\": \\d+,\\s*\"total\": (\\d+)",
+        "gate_b_passed": "\"B\": \\{\\s*\"passed\": (\\d+),\\s*\"total\": \\d+",
+        "gate_b_total": "\"B\": \\{\\s*\"passed\": \\d+,\\s*\"total\": (\\d+)",
+        "gate_c_passed": "\"C\": \\{\\s*\"passed\": (\\d+),\\s*\"total\": \\d+",
+        "gate_c_total": "\"C\": \\{\\s*\"passed\": \\d+,\\s*\"total\": (\\d+)",
+        "gate_d_passed": "\"D\": \\{\\s*\"passed\": (\\d+),\\s*\"total\": \\d+",
+        "gate_d_total": "\"D\": \\{\\s*\"passed\": \\d+,\\s*\"total\": (\\d+)"
+      },
+      "expect": {
+        "episodes": 3200,
+        "tests": 6,
+        "values_different": 0
+      }
+    },
+    {
+      "id": "CHK-FRI001-CAUSAL",
+      "source": "SRC-FRI001-CAUSAL",
+      "about": "Extract the benchmark source from the published page and run it",
+      "pip": [
+        "numpy==2.3.5"
+      ],
+      "steps": [
+        {
+          "run": "python {tools}/extract_fri001_source.py source fri001_benchmark.py"
+        },
+        {
+          "run": "mkdir -p 'artifacts/file_generation/ttl=63d/intermediate'"
+        },
+        {
+          "run": "python fri001_benchmark.py"
+        }
+      ],
+      "metrics": {
+        "episodes": "N=(\\d+) balanced",
+        "active": "active_causal +\\| acc=([\\d.]+)",
+        "random": "random_intervention +\\| acc=([\\d.]+)",
+        "passive": "passive_bayes +\\| acc=([\\d.]+)",
+        "shortcut_missed_min": "active_causal +\\| TPR=[\\d.]+ \\| FNR=([\\d.]+)",
+        "shortcut_missed_max": "pattern_matching +\\| TPR=[\\d.]+ \\| FNR=([\\d.]+)",
+        "factorized_recovered_pct": "factorized_revision.*=(\\d+)%",
+        "reset_recovered_pct": "global_reset.*=(\\d+)%"
+      },
+      "expect": {
+        "episodes": 40,
+        "active": 0.925,
+        "random": 0.875,
+        "passive": 0.25,
+        "shortcut_missed_min": 0.85,
+        "shortcut_missed_max": 0.975,
+        "factorized_recovered_pct": 75,
+        "reset_recovered_pct": 0
+      }
+    },
+    {
+      "id": "CHK-BASA-R007",
+      "source": "SRC-BASA-R007",
+      "about": "Tests, full benchmark rerun compared with shipped results, transcript replay",
+      "compare": [
+        {
+          "file": "BASA_R007/r007_results.json",
+          "ignore": [
+            "/elapsed_seconds"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "run": "python -m unittest",
+          "cwd": "BASA_R007"
+        },
+        {
+          "run": "python benchmark_r007.py",
+          "cwd": "BASA_R007"
+        },
+        {
+          "run": "python replay_transfer.py",
+          "cwd": "BASA_R007"
+        },
+        {
+          "run": "python -c \"import json;r=json.load(open('r007_results.json'))['results'];[print('CORRECT',a,d,r[f'0.1/{a}/{d}/8']['correct'],'of',r[f'0.1/{a}/{d}/8']['n']) for a in ('uniform','learned') for d in ('related','shifted')]\"",
+          "cwd": "BASA_R007"
+        }
+      ],
+      "metrics": {
+        "related_uniform": "^CORRECT uniform related (\\d+)",
+        "related_learned": "^CORRECT learned related (\\d+)",
+        "shifted_uniform": "^CORRECT uniform shifted (\\d+)",
+        "shifted_learned": "^CORRECT learned shifted (\\d+)",
+        "of": "^CORRECT .* of (\\d+)",
+        "tests": "^Ran (\\d+) tests?",
+        "priors_reconstructed": "\"training_priors_reconstructed_exactly\": (\\d+)"
+      },
+      "expect": {
+        "tests": 110,
+        "priors_reconstructed": 48,
+        "values_different": 0
+      }
+    },
+    {
+      "id": "CHK-AURORA-R009",
+      "source": "SRC-AURORA-R009",
+      "about": "Full rerun compared with shipped results, then the package verifier and tests",
+      "pip": [
+        "numpy==2.3.5"
+      ],
+      "compare": [
+        {
+          "file": "AURORA_R009/results.json",
+          "ignore": [
+            "/runtime_seconds"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "run": "sha256sum -c --quiet MANIFEST.sha256",
+          "cwd": "AURORA_R009"
+        },
+        {
+          "run": "cp runs_sample.csv {work}/shipped.csv",
+          "cwd": "AURORA_R009"
+        },
+        {
+          "run": "python experiment.py",
+          "cwd": "AURORA_R009"
+        },
+        {
+          "run": "cmp runs_sample.csv {work}/shipped.csv && echo SAMPLE-IDENTICAL",
+          "cwd": "AURORA_R009"
+        },
+        {
+          "run": "python verify.py",
+          "cwd": "AURORA_R009"
+        },
+        {
+          "run": "python -W ignore -m unittest discover -s tests",
+          "cwd": "AURORA_R009"
+        },
+        {
+          "run": "python -c \"import json;r=json.load(open('results.json'));s=r['silent_correlated_bias'];o=r['overall'];print('RECALL hybrid',s['hybrid_eps_plus_disagreement']['bias_recall']);print('RECALL disagreement',s['disagreement_probe']['bias_recall']);print('NET hybrid',o['hybrid_eps_plus_disagreement']['mean_net_value']);print('NET disagreement',o['disagreement_probe']['mean_net_value'])\"",
+          "cwd": "AURORA_R009"
+        }
+      ],
+      "metrics": {
+        "tests": "^Ran (\\d+) tests?",
+        "sample_identical": "count:^SAMPLE-IDENTICAL",
+        "silent_bias_recall_hybrid": "^RECALL hybrid ([\\d.]+)",
+        "silent_bias_recall_disagreement": "^RECALL disagreement ([\\d.]+)",
+        "net_value_hybrid": "^NET hybrid ([\\d.]+)",
+        "net_value_disagreement": "^NET disagreement ([\\d.]+)"
+      },
+      "expect": {
+        "tests": 4,
+        "sample_identical": 1,
+        "values_different": 0
+      }
+    },
+    {
+      "id": "CHK-EGAR-AURORA-003",
+      "source": "SRC-EGAR-AURORA-003",
+      "about": "Equal-information comparison rerun, output hashes, negative controls and adapter tests",
+      "pip": [
+        "numpy==2.3.5"
+      ],
+      "steps": [
+        {
+          "run": "PYTHONPATH=src:. python -B -m unittest discover -s tests",
+          "cwd": "integration"
+        },
+        {
+          "run": "python -B study.py",
+          "cwd": "benchmark"
+        },
+        {
+          "run": "python -B check.py",
+          "cwd": "benchmark"
+        },
+        {
+          "run": "python -B test_negative.py",
+          "cwd": "benchmark"
+        },
+        {
+          "run": "sha256sum -c ../evidence/AURORA_OUTPUTS.sha256",
+          "cwd": "benchmark"
+        }
+      ],
+      "metrics": {
+        "integration_tests": "first:^Ran (\\d+) tests?",
+        "rows": "PASS: (\\d+) rows",
+        "outputs_identical": "count:^(?:runs.csv|results.json|score_samples.json): OK"
+      },
+      "expect": {
+        "integration_tests": 37,
+        "rows": 9216,
+        "outputs_identical": 3
+      }
+    },
+    {
+      "id": "CHK-LUDUS-012",
+      "source": "SRC-LUDUS-012",
+      "about": "Exact replay of the 39 <= m(4) <= 59 computations",
+      "tools": [
+        "g++"
+      ],
+      "steps": [
+        {
+          "run": "python reproduce.py"
+        }
+      ],
+      "metrics": {
+        "certificates": "\"certificate_count\": (\\d+)",
+        "orientations": "\"eligible_labelled_eight_orientations\": (\\d+)",
+        "four_subsets": "\"upper_witness_subsets\": (\\d+)",
+        "byte_identical": "count:\"byte_identical\": true"
+      },
+      "expect": {
+        "certificates": 40,
+        "orientations": 1551360,
+        "four_subsets": 455126,
+        "byte_identical": 1
+      }
+    },
+    {
+      "id": "CHK-LUDUS-014",
+      "source": "SRC-LUDUS-014",
+      "about": "Exact replay of the order-39 symmetry and incidence exclusions",
+      "tools": [
+        "g++"
+      ],
+      "steps": [
+        {
+          "run": "sh reproduce.sh",
+          "cwd": "LUDUS_014"
+        }
+      ],
+      "metrics": {
+        "excluded_types": "'EXCLUDED': (\\d+)",
+        "open_types": "'LP_FEASIBLE': (\\d+)",
+        "negative_controls": "negative controls (\\d+)",
+        "replay_pass": "count:^LUDUS014_EXACT_REPLAY_PASS"
+      },
+      "expect": {
+        "excluded_types": 655,
+        "open_types": 7486,
+        "negative_controls": 1310,
+        "replay_pass": 1
+      }
+    },
+    {
+      "id": "CHK-GOLAY-CP006",
+      "source": "SRC-GOLAY-CP006",
+      "about": "Check the two-star certificate with two checkers, both with a negative control",
+      "tools": [
+        "g++"
+      ],
+      "steps": [
+        {
+          "run": "sh reproduce.sh",
+          "cwd": "GOLAY_CP006"
+        }
+      ],
+      "metrics": {
+        "certificate_steps": "RUP ACCEPT empty clause at step (\\d+)",
+        "second_checker_steps": "Empty clause verified at step (\\d+)",
+        "replay_pass": "count:^CP006 REPLAY PASS"
+      },
+      "expect": {
+        "certificate_steps": 14740,
+        "second_checker_steps": 14740,
+        "replay_pass": 1
+      }
+    },
+    {
+      "id": "CHK-DISCOVERY-ENGINE",
+      "source": "SRC-DISCOVERY-ENGINE",
+      "about": "Full reproduction, including the separate SymPy checker",
+      "pip": [
+        "sympy==1.14.0"
+      ],
+      "steps": [
+        {
+          "run": "python reproduce.py",
+          "cwd": "symmind_math_discovery_v0_6"
+        }
+      ],
+      "metrics": {
+        "certificates_identical": "count:: IDENTICAL$",
+        "claims_rechecked": "PASS: (\\d+) exact claims"
+      },
+      "expect": {}
+    },
+    {
+      "id": "CHK-SACREDGEO",
+      "source": "SRC-SACREDGEO",
+      "about": "Exact kernel, witness and research test suite",
+      "steps": [
+        {
+          "run": "python -m unittest discover -s tests -t ."
+        }
+      ],
+      "metrics": {
+        "tests": "^Ran (\\d+) tests?"
+      },
+      "expect": {
+        "tests": 250
+      }
+    },
+    {
+      "id": "CHK-CMA-KERNEL",
+      "source": "SRC-MATH-BUILD",
+      "about": "CMA receipt contract and adversarial conformance tests",
+      "steps": [
+        {
+          "run": "python -m unittest discover -s tests",
+          "cwd": "CMA"
+        },
+        {
+          "run": "python -m unittest discover -s tests",
+          "cwd": "CMA/adversarial"
+        }
+      ],
+      "metrics": {
+        "tests": "first:^Ran (\\d+) tests?",
+        "adversarial_tests": "^Ran (\\d+) tests?"
+      },
+      "expect": {
+        "tests": 10,
+        "adversarial_tests": 5
+      }
+    },
+    {
+      "id": "CHK-PHILOSOPHIA-METANOIA",
+      "source": "SRC-PHILOSOPHIA-07",
+      "about": "Tests, then the revision benchmark regenerated and compared byte for byte",
+      "steps": [
+        {
+          "run": "python -m unittest discover -s tests",
+          "cwd": "PHILOSOPHIA_v0_7_METANOIA"
+        },
+        {
+          "run": "python -m philosophia metanoia-verify metanoia_evidence/EVALUATION_3692026.json",
+          "cwd": "PHILOSOPHIA_v0_7_METANOIA"
+        },
+        {
+          "run": "python scripts/check_trace_counts.py metanoia_evidence/EVALUATION_3692026.json",
+          "cwd": "PHILOSOPHIA_v0_7_METANOIA"
+        },
+        {
+          "run": "python -m philosophia metanoia-benchmark --out {work}/rerun.json --seed 3692026 --worlds-per-family 16 && cmp {work}/rerun.json metanoia_evidence/EVALUATION_3692026.json && echo BENCHMARK-IDENTICAL",
+          "cwd": "PHILOSOPHIA_v0_7_METANOIA"
+        }
+      ],
+      "metrics": {
+        "tests": "^Ran (\\d+) tests?",
+        "benchmark_identical": "count:^BENCHMARK-IDENTICAL"
+      },
+      "expect": {
+        "tests": 118,
+        "benchmark_identical": 1
+      }
+    },
+    {
+      "id": "CHK-LUX-ORDO",
+      "source": "SRC-LUX-ORDO",
+      "about": "Tests before and after building, and the build compared with the shipped app",
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm test",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+          "expect_exit": 1
+        },
+        {
+          "run": "node tools/build.mjs",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        },
+        {
+          "run": "diff -r dist ../app && echo BUILD-IDENTICAL",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        },
+        {
+          "run": "npm test",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        }
+      ],
+      "metrics": {
+        "passed_before_build": "first:^# pass (\\d+)",
+        "failed_before_build": "first:^# fail (\\d+)",
+        "tests_passed": "^# pass (\\d+)",
+        "build_identical": "count:^BUILD-IDENTICAL"
+      },
+      "expect": {
+        "passed_before_build": 111,
+        "failed_before_build": 1,
+        "tests_passed": 112,
+        "build_identical": 1
+      }
+    },
+    {
+      "id": "CHK-LUX-ORDO-BROWSER",
+      "source": "SRC-LUX-ORDO",
+      "about": "End-to-end suite in Chromium against the built app",
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm ci --ignore-scripts --no-audit --no-fund",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        },
+        {
+          "run": "node tools/build.mjs",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        },
+        {
+          "run": "node tests/e2e/app.e2e.cjs",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        }
+      ],
+      "metrics": {
+        "passed": "^(\\d+) passed",
+        "failed": "passed, (\\d+) failed"
+      },
+      "expect": {
+        "passed": 77,
+        "failed": 0
+      }
+    },
+    {
+      "id": "CHK-OPEN-CIRCLE",
+      "source": "SRC-OPEN-CIRCLE",
+      "about": "Package verification and the application tests with the real dependencies",
+      "steps": [
+        {
+          "run": "python verify_package.py",
+          "cwd": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate"
+        },
+        {
+          "run": "pip install -q -r requirements.txt",
+          "cwd": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate/app"
+        },
+        {
+          "run": "python -W ignore -m unittest discover -s tests",
+          "cwd": "OPEN_CIRCLE_v2.7.1_Consolidated_Candidate/app"
+        }
+      ],
+      "metrics": {
+        "files_verified": "PACKAGE VERIFIED: (\\d+)",
+        "tests": "^Ran (\\d+) tests?"
+      },
+      "expect": {
+        "files_verified": 85,
+        "tests": 82
+      }
+    },
+    {
+      "id": "CHK-OPEN-BOARD",
+      "source": "SRC-OPEN-BOARD",
+      "about": "Board engine, witness and app tests; the lockfile defect is recorded first",
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm ci --ignore-scripts --no-audit --no-fund",
+          "expect_exit": 1
+        },
+        {
+          "run": "npm install --ignore-scripts --no-audit --no-fund"
+        },
+        {
+          "run": "npm test"
+        }
+      ],
+      "metrics": {
+        "script_tests": "first:^# pass (\\d+)",
+        "app_tests": "^# pass (\\d+)",
+        "failed": "^# fail (\\d+)"
+      },
+      "expect": {}
+    },
+    {
+      "id": "CHK-CADENCE",
+      "source": "SRC-CADENCE",
+      "about": "Package verification: 21 Python tests plus profile, UI and syntax checks",
+      "tools": [
+        "node"
+      ],
+      "steps": [
+        {
+          "run": "python verify.py",
+          "cwd": "cadence-brother-mentor-v0.2"
+        }
+      ],
+      "metrics": {
+        "tests": "^Ran (\\d+) tests?",
+        "checks_true": "count:^- .*: True$",
+        "checks_false": "count:^- .*: False$"
+      },
+      "expect": {
+        "checks_false": 0
+      }
+    },
+    {
+      "id": "CHK-PRAXIS-QOPT",
+      "source": "SRC-PRAXIS-QOPT",
+      "about": "Repository verification: exact test identities, syntax and archive checks",
+      "python": "3.13",
+      "steps": [
+        {
+          "run": "python scripts/verify.py"
+        },
+        {
+          "run": "PYTHONPATH=src:tests python scripts/quantum_benchmark.py"
+        }
+      ],
+      "metrics": {
+        "tests": "PASS: (\\d+) exact",
+        "cases": "\"cases\": (\\d+)",
+        "feasible_cases": "\"feasible_cases\": (\\d+)",
+        "uniform_optimal_probability": "first:\"mean_optimal_decision_probability\": ([\\d.]+)",
+        "qaoa_optimal_probability": "\"mean_optimal_decision_probability\": ([\\d.]+)",
+        "qaoa_better_cases": "\"qaoa_optimal_probability_improved_cases\": (\\d+)"
+      },
+      "expect": {
+        "tests": 78,
+        "qaoa_better_cases": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "check": "CHK-FRI001-COUNTER",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-FRI001-COUNTER",
+    "pin": "7a329c554b57a766f66892cc90c81561a0f464e6ae75cdbffcecad8a4c1b5f38"
+  },
+  "definition": "248d1ebeb3a7a22360477f443946aaac1e9d237b2e553f6752ea82d197189450",
+  "date": "2027-01-01T22:27Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "cffi==2.1.1",
+      "cryptography==50.0.0",
+      "pycparser==3.13"
+    ]
+  },
+  "steps": [
+    {
+      "run": "sha256sum -c --quiet SHA256SUMS",
+      "cwd": "FRI-001",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python run.py",
+      "cwd": "FRI-001",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.6
+    },
+    {
+      "run": "python -O -m unittest",
+      "cwd": "FRI-001",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.6
+    },
+    {
+      "run": "python demo.py fresh && python verify_state.py fresh/counter.db fresh/issuer.pub fresh/resource.pub",
+      "cwd": "FRI-001",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.2
+    }
+  ],
+  "metrics": {
+    "tests": 23,
+    "tests_optimized": 23,
+    "counter": 3,
+    "effects": 1,
+    "verified": 2
+  },
+  "log_sha256": "c068e4e6c6115bb00d1c04dbcd8462871c59a288f0f369b9a542a737d74feee5",
+  "log_tail": [
+    "OK",
+    "",
+    "$ python -O -m unittest",
+    ".......................",
+    "----------------------------------------------------------------------",
+    "Ran 23 tests in 0.432s",
+    "",
+    "OK",
+    "",
+    "$ python demo.py fresh && python verify_state.py fresh/counter.db fresh/issuer.pub fresh/resource.pub",
+    "{\"counter\": 3, \"effects\": 1, \"status\": \"VERIFIED\"}",
+    "{\"counter\": 3, \"effects\": 1, \"status\": \"VERIFIED\"}"
+  ]
+}

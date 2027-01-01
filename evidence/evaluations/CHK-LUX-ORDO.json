@@ -1,0 +1,68 @@
+{
+  "check": "CHK-LUX-ORDO",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-LUX-ORDO",
+    "pin": "175410177572cdbd8459da43c8388dce836244b91b1ffa61b322cc2a41d044a8"
+  },
+  "definition": "3f572afc17ba41eb64d8c11093a88758cd764721335a4d1cafedb88fd7811903",
+  "date": "2027-01-01T22:34Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9"
+  },
+  "steps": [
+    {
+      "run": "npm test",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 13.6
+    },
+    {
+      "run": "node tools/build.mjs",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "diff -r dist ../app && echo BUILD-IDENTICAL",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "npm test",
+      "cwd": "3_LUX-ORDO-App_2026-12-28/source",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 13.9
+    }
+  ],
+  "metrics": {
+    "passed_before_build": 111,
+    "failed_before_build": 1,
+    "tests_passed": 112,
+    "build_identical": 1
+  },
+  "log_sha256": "06b19b1649e877f70ec8d62d4104005af73a2a485e67b623d6c8ea967e7a8152",
+  "log_tail": [
+    "  duration_ms: 259.927406",
+    "  type: 'test'",
+    "  ...",
+    "1..112",
+    "# tests 112",
+    "# suites 0",
+    "# pass 112",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 13591.031237"
+  ]
+}

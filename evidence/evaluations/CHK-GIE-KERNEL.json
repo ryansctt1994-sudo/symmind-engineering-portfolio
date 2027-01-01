@@ -1,0 +1,62 @@
+{
+  "check": "CHK-GIE-KERNEL",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-GIE-KERNEL",
+    "pin": "6df387ccfd7dcc924b37353c2895bd0c1fdd6abb"
+  },
+  "definition": "5cd7176b7d990d9941e001d6a54b79d7d844a0714111337508c8c6e1095abac4",
+  "date": "2027-01-01T22:35Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "cffi==2.1.1",
+      "cryptography==46.0.4",
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "pycparser==3.13",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "python -m pytest -q -W ignore::ResourceWarning",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 10.9
+    },
+    {
+      "run": "python -m gie.model_v04",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.2
+    }
+  ],
+  "metrics": {
+    "tests_passed": 148,
+    "model_states_one_honest": 1032,
+    "double_release_one_honest": 0,
+    "double_release_none_honest": 16
+  },
+  "log_sha256": "39edab3f65e71275765f81fc46a4bc09ebb005584b41a63e31e979cd6389d962",
+  "log_tail": [
+    "    \"restart\",",
+    "    \"intent\",",
+    "    \"local commit\",",
+    "    \"witness\",",
+    "    \"inclusion\",",
+    "    \"monitor a\",",
+    "    \"monitor b\",",
+    "    \"final commit\",",
+    "    \"return release\"",
+    "  ]",
+    "}",
+    "MODELED: conditional recoverability is existential under restored services and retained local journal; not unconditional liveness."
+  ]
+}

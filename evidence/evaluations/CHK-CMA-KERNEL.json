@@ -1,0 +1,50 @@
+{
+  "check": "CHK-CMA-KERNEL",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-MATH-BUILD",
+    "pin": "7508f8e11bc5c3890114f112151d11a8b84a5068"
+  },
+  "definition": "bea93c4ab92bbc36218a9654e755c1455432b22b2a2bae278c846470e68486de",
+  "date": "2027-01-01T22:34Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python -m unittest discover -s tests",
+      "cwd": "CMA",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m unittest discover -s tests",
+      "cwd": "CMA/adversarial",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    }
+  ],
+  "metrics": {
+    "tests": 10,
+    "adversarial_tests": 5
+  },
+  "log_sha256": "4a632fe38724d7f651c9ce6303cdd2a0391e9638c20f316fcb1eb9b0e06444cb",
+  "log_tail": [
+    "......",
+    "----------------------------------------------------------------------",
+    "Ran 10 tests in 0.005s",
+    "",
+    "OK",
+    "",
+    "$ python -m unittest discover -s tests",
+    ".....",
+    "----------------------------------------------------------------------",
+    "Ran 5 tests in 0.003s",
+    "",
+    "OK"
+  ]
+}

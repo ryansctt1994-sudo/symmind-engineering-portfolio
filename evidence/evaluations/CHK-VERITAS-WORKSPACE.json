@@ -1,0 +1,40 @@
+{
+  "check": "CHK-VERITAS-WORKSPACE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-VERITAS-WORKSPACE",
+    "pin": "7ed83695842655e1270a23e60291e06241c7dee2ea7d14d2597d47443bf16410"
+  },
+  "definition": "7de96ac4769c11ee4b12ecf0ee5d9bab0ea226160474ccab43d082efdad01811",
+  "date": "2027-01-01T22:26Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.1",
+      "pytest==9.2.0"
+    ]
+  },
+  "steps": [
+    {
+      "run": "VERITAS_KIT={SRC-TECHNE-007} pytest -q tests",
+      "cwd": "veritas",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 15.1
+    }
+  ],
+  "metrics": {
+    "tests_passed": 35
+  },
+  "log_sha256": "7599655e76f46fc2fe5e3b77f968831f1a65aaa4feb708ca94363eceab6c77fe",
+  "log_tail": [
+    "$ VERITAS_KIT={SRC-TECHNE-007} pytest -q tests",
+    "...................................                                [100%]",
+    "35 passed, 6 subtests passed in 14.53s"
+  ]
+}

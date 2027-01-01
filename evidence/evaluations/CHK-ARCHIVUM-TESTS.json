@@ -1,0 +1,37 @@
+{
+  "check": "CHK-ARCHIVUM-TESTS",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ARCHIVUM-CONSOLE",
+    "pin": "4b4655da1837e462a4a56b5dfba4829ca08588be729f7dfbdc640ad2a33ce28a"
+  },
+  "definition": "009cbb0a8b14dde0f492ee5845e0b110ef9fcd2366c6480beab3c1af1ed42c39",
+  "date": "2027-01-01T22:24Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "pdftotext": "I/O Error: Couldn't open file '--version': No such file or directory."
+  },
+  "steps": [
+    {
+      "run": "python -m unittest discover -s tests",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.4
+    }
+  ],
+  "metrics": {
+    "tests": 10
+  },
+  "log_sha256": "05cf35aa014c700ecafc6322c256ada816796429ac3cf2b31d11a79ea06a272a",
+  "log_tail": [
+    "$ python -m unittest discover -s tests",
+    "..........",
+    "----------------------------------------------------------------------",
+    "Ran 10 tests in 0.335s",
+    "",
+    "OK"
+  ]
+}

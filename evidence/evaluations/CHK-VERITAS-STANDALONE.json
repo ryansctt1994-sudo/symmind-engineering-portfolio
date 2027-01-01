@@ -1,0 +1,71 @@
+{
+  "check": "CHK-VERITAS-STANDALONE",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-VERITAS-STANDALONE",
+    "pin": "d3f93ff1c643f340f1d78e5ecbd02ca05a4e9ea4bd6fa30a9b6c1fcc284df599"
+  },
+  "definition": "4b02e1c36c9a6e3475c2955adcdd3163bc9612686dc1d33cfb3201999d0ec1fa",
+  "date": "2027-01-01T22:29Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "pip install -q --no-index dist/*.whl",
+      "cwd": "veritas-standalone-v0.1",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "run": "python -m unittest discover -s tests",
+      "cwd": "veritas-standalone-v0.1",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m veritas.cli check --baseline examples/baseline.py --candidate examples/preserve.py --contract examples/contract.json --out {work}/preserve-contract.json && e=0 || e=$?; cmp {work}/preserve-contract.json evidence/preserve.json && echo RECEIPT-IDENTICAL; exit $e",
+      "cwd": "veritas-standalone-v0.1",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m veritas.cli check --baseline examples/baseline.py --candidate examples/regression.py --contract examples/contract.json --out {work}/regression-contract.json && e=0 || e=$?; cmp {work}/regression-contract.json evidence/regression.json && echo RECEIPT-IDENTICAL; exit $e",
+      "cwd": "veritas-standalone-v0.1",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m veritas.cli check --baseline examples/baseline.py --candidate examples/preserve.py --contract examples/weak-contract.json --out {work}/preserve-weak-contract.json && e=0 || e=$?; cmp {work}/preserve-weak-contract.json evidence/weak.json && echo RECEIPT-IDENTICAL; exit $e",
+      "cwd": "veritas-standalone-v0.1",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 0.1
+    }
+  ],
+  "metrics": {
+    "tests": 14,
+    "receipts_identical": 3
+  },
+  "log_sha256": "f04871ec2b3aa6357eed2d535dc885066b150a77183bb09d1b13fe31d4b59ba8",
+  "log_tail": [
+    "",
+    "$ python -m veritas.cli check --baseline examples/baseline.py --candidate examples/preserve.py --contract examples/contract.json --out {work}/preserve-contract.json && e=0 || e=$?; cmp {work}/preserve",
+    "PASS",
+    "RECEIPT-IDENTICAL",
+    "",
+    "$ python -m veritas.cli check --baseline examples/baseline.py --candidate examples/regression.py --contract examples/contract.json --out {work}/regression-contract.json && e=0 || e=$?; cmp {work}/regr",
+    "FAIL",
+    "RECEIPT-IDENTICAL",
+    "",
+    "$ python -m veritas.cli check --baseline examples/baseline.py --candidate examples/preserve.py --contract examples/weak-contract.json --out {work}/preserve-weak-contract.json && e=0 || e=$?; cmp {work",
+    "FAIL",
+    "RECEIPT-IDENTICAL"
+  ]
+}

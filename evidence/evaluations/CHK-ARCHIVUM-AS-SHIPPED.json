@@ -1,0 +1,47 @@
+{
+  "check": "CHK-ARCHIVUM-AS-SHIPPED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ARCHIVUM-CONSOLE",
+    "pin": "4b4655da1837e462a4a56b5dfba4829ca08588be729f7dfbdc640ad2a33ce28a"
+  },
+  "definition": "9f3c3996320d8d6116d78379491c846481f0cd12e415e2e5cc68a3c0f87eab36",
+  "date": "2027-01-01T22:24Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "pdftotext": "I/O Error: Couldn't open file '--version': No such file or directory."
+  },
+  "steps": [
+    {
+      "run": "python -m archivum build",
+      "cwd": "project",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m archivum verify",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python tests/eval/evaluate.py",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    }
+  ],
+  "metrics": {
+    "documents_missing": 1,
+    "objects_verified": 0,
+    "verify_says_ok": 1,
+    "hit_at_1": 0.0
+  },
+  "log_sha256": "170c23f27ebc47a38893ee965c874d6a8132899f7f40b34acd40e71df8606154",
+  "log_tail": []
+}

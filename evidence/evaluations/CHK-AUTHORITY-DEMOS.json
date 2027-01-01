@@ -1,0 +1,63 @@
+{
+  "check": "CHK-AUTHORITY-DEMOS",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-WEAVER-CATHEDRAL",
+    "pin": "8e420395c1d19e4e3e421efb4f403a16c2dafb0f"
+  },
+  "definition": "eba8fa9a26daa0af0421694c17e4ed5b68e7c6f812c9818e0cb4eede1fdb0a92",
+  "date": "2027-01-01T22:27Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "pip install -q -e '.[dev]'",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 9.3
+    },
+    {
+      "run": "python forge/demos/authority_spine_001/scripts/bundle.py {work}/a && python forge/demos/authority_spine_001/scripts/verify_bundle.py {work}/a && echo DEMO-VERIFIED",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 14.6
+    },
+    {
+      "run": "python forge/demos/protected_effect_001/run.py {work}/protected_effect_001 && python forge/demos/protected_effect_001/verify.py {work}/protected_effect_001 && echo DEMO-VERIFIED",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "run": "python forge/demos/external_effect_001/run.py {work}/external_effect_001 && python forge/demos/external_effect_001/verify.py {work}/external_effect_001 && echo DEMO-VERIFIED",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.4
+    }
+  ],
+  "metrics": {
+    "demos_verified": 3
+  },
+  "log_sha256": "076267864c1bac092f78eef300777ed9bbf39bc3a965a130301377a13659c4b3",
+  "log_tail": [
+    "BUNDLE CHECK PASSED",
+    "DEMO-VERIFIED",
+    "",
+    "$ python forge/demos/protected_effect_001/run.py {work}/protected_effect_001 && python forge/demos/protected_effect_001/verify.py {work}/protected_effect_001 && echo DEMO-VERIFIED",
+    "{\"artifacts\":{\"grant.json\":\"37c0bdf7bfee437e41bb4367ddff8ad43c9c976e9bb3a7c1af7c8176a1e29946\",\"negative_cases.json\":\"3076bea23fafc2ee60dc24003f7c7d4d0401c674738021f9ea8b8874750571ff\",\"proposal.json\":\"",
+    "protected_effect_001 verified",
+    "DEMO-VERIFIED",
+    "",
+    "$ python forge/demos/external_effect_001/run.py {work}/external_effect_001 && python forge/demos/external_effect_001/verify.py {work}/external_effect_001 && echo DEMO-VERIFIED",
+    "{\"artifacts\":{\"grant.json\":\"6be6f9bc4a1831d34f4301c01769fa696f832229be950f1953a7163e8a911879\",\"proposal.json\":\"c5801a5ec81fd20e29e5a587b125ee3bfbe88e2aca904baa2a224c406f629727\",\"result.json\":\"b8804515",
+    "external_effect_001 verified",
+    "DEMO-VERIFIED"
+  ]
+}

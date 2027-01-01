@@ -1,0 +1,73 @@
+{
+  "check": "CHK-ARCHIVUM-RESTORED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ARCHIVUM-CONSOLE",
+    "pin": "4b4655da1837e462a4a56b5dfba4829ca08588be729f7dfbdc640ad2a33ce28a"
+  },
+  "definition": "3a63ba99575b00ae22eae7a05234f3e175498e67ab1343a0f0d2012b1e6150a1",
+  "date": "2027-01-01T22:24Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "packages": [
+      "et_xmlfile==2.0.0",
+      "lxml==6.2.1",
+      "openpyxl==3.1.5",
+      "python-docx==1.2.0",
+      "typing_extensions==4.16.0"
+    ],
+    "pdftotext": "I/O Error: Couldn't open file '--version': No such file or directory."
+  },
+  "steps": [
+    {
+      "run": "python {tools}/restore_archivum_corpus.py . \"{files}\"",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m archivum build",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "run": "python -m archivum verify",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python tests/eval/evaluate.py",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m archivum snapshot && python -m archivum restore-test",
+      "cwd": "project",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.3
+    }
+  ],
+  "metrics": {
+    "documents_restored": 16,
+    "objects_verified": 15,
+    "queries": 15,
+    "hit_at_1": 0.933,
+    "hit_at_3": 1.0,
+    "mrr": 0.967,
+    "label_cases": 40,
+    "label_exact": 0.4,
+    "label_status": 0.571
+  },
+  "log_sha256": "06c97bcb43c7a116479a2acd83d41db1c49c47d17e9922168a657326b6ca862a",
+  "log_tail": []
+}

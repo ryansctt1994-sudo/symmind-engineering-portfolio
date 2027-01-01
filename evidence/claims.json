@@ -1,0 +1,1103 @@
+{
+  "about": "Each claim is classified on its own. Levels are defined in GOVERNANCE.md. Metrics must equal the run records.",
+  "claims": [
+    {
+      "id": "CLM-SPINE-01",
+      "system": "authority-spine",
+      "level": 2,
+      "statement": "The protected counter changes only with a valid, unexpired, single-use grant bound to that exact proposal. The state change, the used grant, the journal entry and the stored result commit in one SQLite transaction.",
+      "limitations": "One counter, one process, one host. Anyone who can write the database file or read the keys is outside the model.",
+      "sources": [
+        "SRC-WEAVER-CATHEDRAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-AUTHORITY-SPINE",
+          "metrics": {
+            "tests_passed": 390
+          }
+        },
+        {
+          "check": "CHK-AUTHORITY-DEMOS",
+          "metrics": {
+            "demos_verified": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-SPINE-02",
+      "system": "authority-spine",
+      "level": 2,
+      "statement": "Retrying an operation does not repeat its effect, and a lost acknowledgement is recorded as unknown until an observation settles it.",
+      "limitations": "The remote service is simulated. Nothing is shown about a real provider.",
+      "sources": [
+        "SRC-WEAVER-CATHEDRAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-AUTHORITY-DEMOS",
+          "metrics": {
+            "demos_verified": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-SPINE-03",
+      "system": "authority-spine",
+      "level": 2,
+      "statement": "The uncertainty gate has no disabled mode: missing, malformed or excessive uncertainty is vetoed, and an operator override works once, for one request.",
+      "limitations": "The caller supplies the uncertainty figure; the gate cannot tell whether it is honest.",
+      "sources": [
+        "SRC-WEAVER-CATHEDRAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-AUTHORITY-SPINE",
+          "metrics": {
+            "tests_passed": 390
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-FRI001C-01",
+      "system": "fri-001-counter",
+      "level": 2,
+      "statement": "A revoked, expired, altered or reused grant cannot move the counter, including when revocation races the request.",
+      "limitations": "Revocation and the effect share one SQLite writer lock on one machine. Distributed revocation is not covered.",
+      "sources": [
+        "SRC-FRI001-COUNTER"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-COUNTER",
+          "metrics": {
+            "tests": 23,
+            "tests_optimized": 23
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-FRI001C-02",
+      "system": "fri-001-counter",
+      "level": 2,
+      "statement": "Effect and receipt commit together, and a separate verifier that shares no code with the counter confirms the state from the receipts.",
+      "limitations": "A consistent rollback of the whole database is not detected without an outside record of the latest state.",
+      "sources": [
+        "SRC-FRI001-COUNTER"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-COUNTER",
+          "metrics": {
+            "verified": 2,
+            "effects": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-01",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "Chronicle detects edited, inserted, removed and reordered entries, and proves that an entry is included.",
+      "limitations": "Tamper-evident, not tamper-proof. Cutting entries off the end is visible only against an anchor kept elsewhere, and external anchoring is not implemented.",
+      "sources": [
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-CATHEDRAL-VERIFIED",
+          "metrics": {
+            "chronicle_passed": 74,
+            "chronicle_failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-02",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "The durable ledger lost no acknowledged entry in any simulated power cut or real process kill, and its tests caught all 30 injected faults.",
+      "limitations": "The disk model is a simulation. It assumes a local file system and a drive that honours flushes.",
+      "sources": [
+        "SRC-PRINCIPAL-ENGINEER",
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LEDGER-FAULTS",
+          "metrics": {
+            "ledger_failed_ordered": 0,
+            "ledger_failed_reordered": 0,
+            "acknowledged_lost": 0,
+            "faults_detected": 30
+          }
+        },
+        {
+          "check": "CHK-DURABLE-LEDGER",
+          "metrics": {
+            "tests_passed": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-03",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "Defect: when a power cut reorders disk writes, the published Chronicle refuses to open in 50 of 109 simulated states. It lost no acknowledged entry in any state.",
+      "limitations": "Refusing to open is the safe failure, but the file needs manual repair.",
+      "sources": [
+        "SRC-PRINCIPAL-ENGINEER",
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LEDGER-FAULTS",
+          "metrics": {
+            "chronicle_failed_reordered": 50,
+            "chronicle_states_reordered": 109,
+            "chronicle_lost_acknowledged": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-04",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "The Lucifer Latch design latches, cannot be cleared by software, and resets only physically, in RTL simulation.",
+      "limitations": "Simulation only. No synthesis, timing closure or hardware test.",
+      "sources": [
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-CATHEDRAL-VERIFIED",
+          "metrics": {
+            "latch_passed": 8,
+            "latch_failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CHRON-05",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "Defect: when several processes open a durable ledger that does not exist yet, some can fail at once with 'database is locked'. With an existing ledger this never happened.",
+      "limitations": "How often depends on timing. No entry is lost: the failing process never starts writing.",
+      "sources": [
+        "SRC-PRINCIPAL-ENGINEER"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LEDGER-OPEN-RACE",
+          "metrics": {
+            "existing_ledger_trials_with_error": 0,
+            "new_ledger_fault_seen": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-GIE-01",
+      "system": "gie-kernel",
+      "level": 2,
+      "statement": "The kernel's tests pass, covering signed checkpoints, witness continuity, replay refusal and recovery.",
+      "limitations": "Same-author tests against synthetic logs. Nothing has been published to a live transparency log.",
+      "sources": [
+        "SRC-GIE-KERNEL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-GIE-KERNEL",
+          "metrics": {
+            "tests_passed": 148
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-GIE-02",
+      "system": "gie-kernel",
+      "level": 2,
+      "statement": "Known limit, tested on purpose: if every freshness store is rolled back together, an approval can be used twice. In the finite model, two compromised monitors also allow a double release; with one honest monitor there are none.",
+      "limitations": "Protection depends on at least one honest monitor, which the software cannot provide by itself.",
+      "sources": [
+        "SRC-GIE-KERNEL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-GIE-KERNEL",
+          "metrics": {
+            "double_release_one_honest": 0,
+            "double_release_none_honest": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ALAB-01",
+      "system": "assurance-lab",
+      "level": 2,
+      "statement": "The model-checker tests pass, including mutants that each remove one guard and must be caught.",
+      "limitations": "Small finite domains only. This is not a proof about unbounded systems or deployed code.",
+      "sources": [
+        "SRC-ASSURANCE-LAB"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ASSURANCE-LAB",
+          "metrics": {
+            "tests_passed": 126
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ALAB-02",
+      "system": "assurance-lab",
+      "level": 1,
+      "statement": "The repository reports an exhaustive check of 1,314,526 reachable states with no safety violation.",
+      "limitations": "Reported from the author's own earlier run. The full campaign was not rerun here.",
+      "sources": [
+        "SRC-ASSURANCE-LAB"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CLM-ZAEG-01",
+      "system": "zorel-aegis",
+      "level": 2,
+      "statement": "The AEGIS software layers pass their own assertions.",
+      "limitations": "Same-author assertions on the software only. The hardware needs synthesis and timing closure, and the gateway was not deployed.",
+      "sources": [
+        "SRC-ZOREL-AEGIS"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ZOREL-AEGIS",
+          "metrics": {
+            "assertions_passed": 87,
+            "assertions_failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ZAEG-02",
+      "system": "zorel-aegis",
+      "level": 1,
+      "statement": "The ZOREL-717 release package is intact against its own manifest.",
+      "limitations": "Integrity only: the package has no tests. It marks its own hardware veto latency as unverified and several layers as specification only.",
+      "sources": [
+        "SRC-ZOREL-717"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ZOREL-717",
+          "metrics": {
+            "files_matching": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ZAEG-03",
+      "system": "zorel-aegis",
+      "level": 2,
+      "statement": "The zorel-kernel receipt generator reproduces a fixed authorship receipt.",
+      "limitations": "The receipt records an authorship claim. Its 'E3' label is historical and does not mean independent reproduction.",
+      "sources": [
+        "SRC-ZOREL-KERNEL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ZOREL-KERNEL",
+          "metrics": {
+            "tests_passed": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-FLUMEN-01",
+      "system": "flumen",
+      "level": 2,
+      "statement": "Under silently inverted feedback, learners that audit and correct polarity beat a learner that only detects the problem, in all 8 prespecified comparisons, and stayed within the prespecified harm limit in stable conditions (8 of 8).",
+      "limitations": "Synthetic worlds. Audits are a fixed 5% budget from a simulated oracle that is wrong at most 10% of the time.",
+      "sources": [
+        "SRC-FLUMEN-R002"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FLUMEN-R002",
+          "metrics": {
+            "episodes": 3200,
+            "gate_b_passed": 8,
+            "gate_c_passed": 8,
+            "values_different": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-FLUMEN-02",
+      "system": "flumen",
+      "level": 2,
+      "statement": "Negative result: two prespecified criteria failed. Shorter memory cut wrong corrections by the required margin in only 2 of 4 conditions, and timing audits by the learner's own doubt beat random timing in only 5 of 8.",
+      "limitations": "The criteria were fixed locally before the run, not registered with a third party.",
+      "sources": [
+        "SRC-FLUMEN-R002"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FLUMEN-R002",
+          "metrics": {
+            "gate_a_passed": 2,
+            "gate_a_total": 4,
+            "gate_d_passed": 5,
+            "gate_d_total": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-01",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "Active intervention selection identified the right causal model in 92.5% of 40 episodes, against 87.5% for random interventions and 25% for passive observation.",
+      "limitations": "37 against 35 correct is a two-episode gap, too small to separate active from random on accuracy. The clear result is that intervening beats watching. Synthetic models, one seed range.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-CAUSAL",
+          "metrics": {
+            "episodes": 40,
+            "active": 0.925,
+            "random": 0.875,
+            "passive": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-02",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "Negative result: when the true mechanism was a shortcut outside the candidate set, the methods failed to notice in 85% to 97.5% of episodes.",
+      "limitations": "So a confident answer from this benchmark does not show that the right model was among the candidates.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-CAUSAL",
+          "metrics": {
+            "shortcut_missed_min": 0.85,
+            "shortcut_missed_max": 0.975
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-03",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "After a mechanism changed, revising only the affected part recovered within 10 steps in 75% of episodes; discarding everything never did.",
+      "limitations": "One designed change in one model family.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-CAUSAL",
+          "metrics": {
+            "factorized_recovered_pct": 75,
+            "reset_recovered_pct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-BASA-01",
+      "system": "basa",
+      "level": 2,
+      "statement": "On new tasks built from familiar parts, learned priors gave 78 of 144 correct after 8 noisy observations, against 59 for uniform priors.",
+      "limitations": "A fixed, hand-written grammar over 32 integers. No invention of new primitives.",
+      "sources": [
+        "SRC-BASA-R007"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-BASA-R007",
+          "metrics": {
+            "related_learned": 78,
+            "related_uniform": 59,
+            "of": 144,
+            "values_different": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-BASA-02",
+      "system": "basa",
+      "level": 2,
+      "statement": "Negative result: on tasks built from unfamiliar parts, the same learned priors did worse than uniform, 32 against 59 of 144.",
+      "limitations": "The method has no reliable way to notice that its past experience does not apply.",
+      "sources": [
+        "SRC-BASA-R007"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-BASA-R007",
+          "metrics": {
+            "shifted_learned": 32,
+            "shifted_uniform": 59,
+            "of": 144
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-AURORA-01",
+      "system": "aurora",
+      "level": 2,
+      "statement": "When all channels shared a silent bias, audits triggered only by disagreement caught 2.1% of it. Adding a small rate of random audits raised that to 6.0%.",
+      "limitations": "Simulated channels and bias. Nothing agrees or disagrees when every source is wrong together, so some outside evidence is always needed.",
+      "sources": [
+        "SRC-AURORA-R009"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-AURORA-R009",
+          "metrics": {
+            "values_different": 0,
+            "sample_identical": 1,
+            "silent_bias_recall_disagreement": 0.0208,
+            "silent_bias_recall_hybrid": 0.0597
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-AURORA-02",
+      "system": "aurora",
+      "level": 2,
+      "statement": "Negative result: the hybrid rule led on net value by less than 0.001, and an ungated baseline beat both earlier gates.",
+      "limitations": "A difference this small has no practical weight. It depends on the chosen audit cost.",
+      "sources": [
+        "SRC-AURORA-R009"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-AURORA-R009",
+          "metrics": {
+            "net_value_hybrid": 0.69898,
+            "net_value_disagreement": 0.69827
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-AURORA-03",
+      "system": "aurora",
+      "level": 2,
+      "statement": "In the equal-information comparison, no method recovered a hidden shift when every channel carried the same bias.",
+      "limitations": "Synthetic study written by the same author.",
+      "sources": [
+        "SRC-EGAR-AURORA-003"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-EGAR-AURORA-003",
+          "metrics": {
+            "integration_tests": 37,
+            "rows": 9216,
+            "outputs_identical": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-WOS-01",
+      "system": "weaver-os",
+      "level": 2,
+      "statement": "The signed-authority verifier, policy, replay and release tests pass, and every one of 55 deliberate weakenings of the verifier was caught.",
+      "limitations": "Mutations were written by the same author. The policy gate and signed-verifier adapter in the policy folder are still stubs.",
+      "sources": [
+        "SRC-WEAVER-OS"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-WEAVER-OS",
+          "metrics": {
+            "tests_passed": 828,
+            "mutations": 55,
+            "mutations_detected": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-META-01",
+      "system": "metanoia",
+      "level": 2,
+      "statement": "In 96 synthetic worlds, evidence-ranked revision updated every dependent belief and recovered from every withdrawn false report. Patching only the corrected fact updated none of the dependents.",
+      "limitations": "Small Boolean graphs by the same author, not blinded. Evidence ranks are supplied, not judged. Nothing is shown about language models or human understanding.",
+      "sources": [
+        "SRC-PHILOSOPHIA-07"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-PHILOSOPHIA-METANOIA",
+          "metrics": {
+            "tests": 118,
+            "benchmark_identical": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-LUDUS-01",
+      "system": "ludus",
+      "level": 2,
+      "statement": "The finite computations behind the bound 39 ≤ m(4) ≤ 59 replay exactly: 40 incidence certificates, 1,551,360 eight-vertex orientations and 455,126 four-subsets.",
+      "limitations": "The computation is checked. The written argument that turns it into the bound has not been reviewed by another mathematician.",
+      "sources": [
+        "SRC-LUDUS-012"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LUDUS-012",
+          "metrics": {
+            "certificates": 40,
+            "orientations": 1551360,
+            "four_subsets": 455126,
+            "byte_identical": 1
+          }
+        }
+      ],
+      "result_type": "certified finite statement"
+    },
+    {
+      "id": "CLM-LUDUS-02",
+      "system": "ludus",
+      "level": 1,
+      "statement": "m(4), the least order of an antisymmetric relation where every four or fewer elements share a target but no target is shared by all, lies between 39 and 59.",
+      "limitations": "Rests on the manuscript's reduction to tournaments as well as the computation. Novelty has not been established.",
+      "sources": [
+        "SRC-LUDUS-012"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LUDUS-012",
+          "metrics": {
+            "byte_identical": 1
+          }
+        }
+      ],
+      "result_type": "conditional argument"
+    },
+    {
+      "id": "CLM-LUDUS-03",
+      "system": "ludus",
+      "level": 2,
+      "statement": "For a possible example of order 39, 655 of 8,141 local types are excluded by exact certificates. The other 7,486 remain open.",
+      "limitations": "The linear programs are relaxations, so 'open' does not mean possible.",
+      "sources": [
+        "SRC-LUDUS-014"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LUDUS-014",
+          "metrics": {
+            "excluded_types": 655,
+            "open_types": 7486,
+            "negative_controls": 1310,
+            "replay_pass": 1
+          }
+        }
+      ],
+      "result_type": "certified finite statement"
+    },
+    {
+      "id": "CLM-LUDUS-04",
+      "system": "ludus",
+      "level": 1,
+      "statement": "Any example of order 39 has a symmetry group whose order is a power of 3.",
+      "limitations": "Conditional on the earlier reduction and on checks by the same author. Whether an example exists is unresolved.",
+      "sources": [
+        "SRC-LUDUS-014"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LUDUS-014",
+          "metrics": {
+            "replay_pass": 1
+          }
+        }
+      ],
+      "result_type": "conditional argument"
+    },
+    {
+      "id": "CLM-GOLAY-01",
+      "system": "golay",
+      "level": 2,
+      "statement": "The 330 octads that avoid two fixed points cannot be 3-coloured so that disjoint octads differ; with an explicit 4-colouring, their chromatic number is 4.",
+      "limitations": "Two checkers accept the 14,740-step certificate, but both were written by the same author.",
+      "sources": [
+        "SRC-GOLAY-CP006"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-GOLAY-CP006",
+          "metrics": {
+            "certificate_steps": 14740,
+            "second_checker_steps": 14740,
+            "replay_pass": 1
+          }
+        }
+      ],
+      "result_type": "certified finite statement"
+    },
+    {
+      "id": "CLM-GOLAY-02",
+      "system": "golay",
+      "level": 1,
+      "statement": "The chromatic number of the full 759-octad graph is 5 or 6.",
+      "limitations": "Comes from the earlier CP005 package, which was not rerun here. CP006 does not close the gap.",
+      "sources": [
+        "SRC-GOLAY-CP006"
+      ],
+      "evidence": [],
+      "result_type": "conditional argument"
+    },
+    {
+      "id": "CLM-ENGINE-01",
+      "system": "discovery-engine",
+      "level": 2,
+      "statement": "The engine's exact claims replay, and its certificates match the shipped ones byte for byte.",
+      "limitations": "Standard algebra computed exactly. Passing shows correct calculation, not new mathematics.",
+      "sources": [
+        "SRC-DISCOVERY-ENGINE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-DISCOVERY-ENGINE",
+          "metrics": {}
+        }
+      ],
+      "result_type": "certified finite statement"
+    },
+    {
+      "id": "CLM-ALG-01",
+      "system": "exceptional-algebra",
+      "level": 2,
+      "statement": "The exact kernel and a second implementation agree on the committed geometric and algebraic objects.",
+      "limitations": "Two implementations by the same author can share a mistaken definition.",
+      "sources": [
+        "SRC-SACREDGEO"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-SACREDGEO",
+          "metrics": {
+            "tests": 250
+          }
+        }
+      ],
+      "result_type": "certified finite statement"
+    },
+    {
+      "id": "CLM-ALG-02",
+      "system": "exceptional-algebra",
+      "level": 2,
+      "statement": "The derivation algebra of the 27-dimensional Albert algebra has dimension 52, by exact computation.",
+      "limitations": "Known mathematics, recomputed. It equals the dimension of f4, but equal dimension alone does not prove the two are isomorphic.",
+      "sources": [
+        "SRC-SACREDGEO"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-SACREDGEO",
+          "metrics": {
+            "tests": 250
+          }
+        }
+      ],
+      "result_type": "certified finite statement"
+    },
+    {
+      "id": "CLM-ALG-03",
+      "system": "exceptional-algebra",
+      "level": 1,
+      "statement": "The square root of 2 is irrational, stated in Lean.",
+      "limitations": "Applies Mathlib's existing theorem. The Lean project was not built here.",
+      "sources": [
+        "SRC-MATH-BUILD"
+      ],
+      "evidence": [],
+      "result_type": "proven theorem"
+    },
+    {
+      "id": "CLM-ALG-04",
+      "system": "exceptional-algebra",
+      "level": 2,
+      "statement": "The CMA receipt checker rejects malformed, resealed and forged receipts in its tests.",
+      "limitations": "Same-author tests of a small contract.",
+      "sources": [
+        "SRC-MATH-BUILD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-CMA-KERNEL",
+          "metrics": {
+            "tests": 10,
+            "adversarial_tests": 5
+          }
+        }
+      ],
+      "result_type": "software"
+    },
+    {
+      "id": "CLM-TECHNE-01",
+      "system": "techne",
+      "level": 2,
+      "statement": "The scoring instrument agrees with a second oracle on all 768 cases and gives its own answer key 192 of 192.",
+      "limitations": "This checks the ruler, not the thing measured.",
+      "sources": [
+        "SRC-TECHNE-007"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-TECHNE-007",
+          "metrics": {
+            "oracle_agreement": 768,
+            "answer_key_score": 192
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-TECHNE-02",
+      "system": "techne",
+      "level": 0,
+      "statement": "Engineering notes written for one task improve performance on a related one.",
+      "limitations": "Open question. No participant or model has been run.",
+      "sources": [
+        "SRC-TECHNE-007"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CLM-PRAXIS-01",
+      "system": "praxis-qopt",
+      "level": 2,
+      "statement": "Negative result: simulated one-layer QAOA found the best decision less often than uniform random sampling, averaged over the 8 feasible cases, and did better in only 2 of them.",
+      "limitations": "Nine tiny synthetic problems on a classical simulator. No hardware, and no case for a quantum advantage.",
+      "sources": [
+        "SRC-PRAXIS-QOPT"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-PRAXIS-QOPT",
+          "metrics": {
+            "tests": 78,
+            "feasible_cases": 8,
+            "qaoa_better_cases": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ARCH-01",
+      "system": "archivum",
+      "level": 2,
+      "statement": "With its source documents restored, ARCHIVUM puts a right passage first for 14 of 15 test questions, and in the top three for all 15.",
+      "limitations": "The questions share words with the passages they look for, so treat this as an upper bound. Fifteen questions is a small sample.",
+      "sources": [
+        "SRC-ARCHIVUM-CONSOLE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ARCHIVUM-RESTORED",
+          "metrics": {
+            "queries": 15,
+            "hit_at_1": 0.933,
+            "hit_at_3": 1.0,
+            "mrr": 0.967
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ARCH-02",
+      "system": "archivum",
+      "level": 2,
+      "statement": "Every restored document matches the SHA-256 the ledger recorded for it, and the rebuilt store verifies.",
+      "limitations": "The documents are private and are not in the package or in this repository.",
+      "sources": [
+        "SRC-ARCHIVUM-CONSOLE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ARCHIVUM-RESTORED",
+          "metrics": {
+            "documents_restored": 16,
+            "objects_verified": 15
+          }
+        },
+        {
+          "check": "CHK-ARCHIVUM-TESTS",
+          "metrics": {
+            "tests": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ARCH-03",
+      "system": "archivum",
+      "level": 2,
+      "statement": "Defects: as shipped, the package cannot rebuild because its documents are missing, yet its integrity check reports success on zero objects and its evaluation scores 0 without failing.",
+      "limitations": "These explain the earlier 'retrieval accuracy 0%' entry. Retrieval itself was not broken.",
+      "sources": [
+        "SRC-ARCHIVUM-CONSOLE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ARCHIVUM-AS-SHIPPED",
+          "metrics": {
+            "documents_missing": 1,
+            "objects_verified": 0,
+            "verify_says_ok": 1,
+            "hit_at_1": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-ARCH-04",
+      "system": "archivum",
+      "level": 2,
+      "statement": "Automatic claim labels are not reliable yet: on 40 held-out lines, 40% matched exactly and status was right for 57.1% of real claims.",
+      "limitations": "A person needs to confirm every label.",
+      "sources": [
+        "SRC-ARCHIVUM-CONSOLE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-ARCHIVUM-RESTORED",
+          "metrics": {
+            "label_cases": 40,
+            "label_exact": 0.4,
+            "label_status": 0.571
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-VER-01",
+      "system": "veritas",
+      "level": 2,
+      "statement": "The patch checker accepts the behaviour-preserving example, rejects the regression, and rejects a contract too weak to catch injected faults. Its receipts match the shipped ones byte for byte.",
+      "limitations": "Only a small integer-arithmetic subset of Python: one function, one argument. Three worked examples and 14 tests.",
+      "sources": [
+        "SRC-VERITAS-STANDALONE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-VERITAS-STANDALONE",
+          "metrics": {
+            "tests": 14,
+            "receipts_identical": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-VER-02",
+      "system": "veritas",
+      "level": 2,
+      "statement": "The typed equivalence engine agreed with exhaustive checking on all 1,891 pairs of its 61 test programs: 65 equivalent, 1,826 different.",
+      "limitations": "Exact built-in integers only. The engine is not itself formally proven.",
+      "sources": [
+        "SRC-TYPED-EQUIVALENCE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-TYPED-EQUIVALENCE",
+          "metrics": {
+            "pairs": 1891,
+            "programs": 61,
+            "equivalent": 65,
+            "distinct": 1826,
+            "oracle_disagreements": 0,
+            "source_tests": 38
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-VER-03",
+      "system": "veritas",
+      "level": 2,
+      "statement": "The evaluation framework and transfer-benchmark tests pass when the TECHNE kit is supplied.",
+      "limitations": "Without the kit, 13 of these tests are skipped. No model has been evaluated.",
+      "sources": [
+        "SRC-VERITAS-WORKSPACE",
+        "SRC-TECHNE-007"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-VERITAS-WORKSPACE",
+          "metrics": {
+            "tests_passed": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-VER-04",
+      "system": "veritas",
+      "level": 0,
+      "statement": "The patch checker, equivalence engine and evaluation framework work together as one system.",
+      "limitations": "Not built. The workspace README says so.",
+      "sources": [
+        "SRC-VERITAS-WORKSPACE"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CLM-CAD-01",
+      "system": "cadence",
+      "level": 2,
+      "statement": "The analyzer finds phrases, repeated motifs, timing and hook candidates deterministically on synthetic takes.",
+      "limitations": "Synthetic signals only.",
+      "sources": [
+        "SRC-CADENCE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-CADENCE",
+          "metrics": {
+            "tests": 21,
+            "checks_false": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAD-02",
+      "system": "cadence",
+      "level": 1,
+      "statement": "The browser studio records three takes and shows suggested sections.",
+      "limitations": "Not tested here with a microphone, a real voice or an audio workstation. Accuracy on real vocals is unknown.",
+      "sources": [
+        "SRC-CADENCE"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CLM-LUX-01",
+      "system": "lux-ordo",
+      "level": 2,
+      "statement": "The application rebuilds to exactly the files that were shipped, and its unit and browser tests pass.",
+      "limitations": "Browser tests ran in Chromium only. One unit test fails until the first build, because it reads the build output.",
+      "sources": [
+        "SRC-LUX-ORDO"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-LUX-ORDO",
+          "metrics": {
+            "tests_passed": 112,
+            "build_identical": 1,
+            "failed_before_build": 1
+          }
+        },
+        {
+          "check": "CHK-LUX-ORDO-BROWSER",
+          "metrics": {
+            "passed": 77,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-LUX-02",
+      "system": "lux-ordo",
+      "level": 1,
+      "statement": "Passages are quoted from identified sources and kept apart from interpretation.",
+      "limitations": "The quotations and editorial choices have not been reviewed by a subject scholar.",
+      "sources": [
+        "SRC-LUX-ORDO"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CLM-OB-01",
+      "system": "open-board",
+      "level": 2,
+      "statement": "The board engine, witness and app tests pass.",
+      "limitations": "Simulated credit, one operator. A witness only helps if someone else runs it.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD",
+          "metrics": {
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-OB-02",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails. `npm install` works.",
+      "limitations": "Builds are not exactly repeatable until the lockfile is regenerated.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD",
+          "metrics": {}
+        }
+      ]
+    },
+    {
+      "id": "CLM-OC-01",
+      "system": "open-circle",
+      "level": 2,
+      "statement": "The application tests pass with the real password-hashing, cryptography and web libraries, which the package itself had not been able to show.",
+      "limitations": "Fictional users on one computer. No real chat, identity or age checks, payments or moderation. Public pilot remains NO-GO.",
+      "sources": [
+        "SRC-OPEN-CIRCLE"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-CIRCLE",
+          "metrics": {
+            "tests": 82,
+            "files_verified": 85
+          }
+        }
+      ]
+    }
+  ]
+}

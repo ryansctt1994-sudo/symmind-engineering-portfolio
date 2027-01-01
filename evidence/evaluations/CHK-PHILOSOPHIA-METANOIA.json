@@ -1,0 +1,64 @@
+{
+  "check": "CHK-PHILOSOPHIA-METANOIA",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PHILOSOPHIA-07",
+    "pin": "0c030391be822cc3f774b9efd539d63792a022eaaa3e718aef5cc26d3288b4e6"
+  },
+  "definition": "8fcca54ce31175d9e3a8eee7c560b489b613d50b79c5142374eea98515db3b50",
+  "date": "2027-01-01T22:34Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python -m unittest discover -s tests",
+      "cwd": "PHILOSOPHIA_v0_7_METANOIA",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.0
+    },
+    {
+      "run": "python -m philosophia metanoia-verify metanoia_evidence/EVALUATION_3692026.json",
+      "cwd": "PHILOSOPHIA_v0_7_METANOIA",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.8
+    },
+    {
+      "run": "python scripts/check_trace_counts.py metanoia_evidence/EVALUATION_3692026.json",
+      "cwd": "PHILOSOPHIA_v0_7_METANOIA",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.1
+    },
+    {
+      "run": "python -m philosophia metanoia-benchmark --out {work}/rerun.json --seed 3692026 --worlds-per-family 16 && cmp {work}/rerun.json metanoia_evidence/EVALUATION_3692026.json && echo BENCHMARK-IDENTICAL",
+      "cwd": "PHILOSOPHIA_v0_7_METANOIA",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.7
+    }
+  ],
+  "metrics": {
+    "tests": 118,
+    "benchmark_identical": 1
+  },
+  "log_sha256": "1da7480001d00aaa3ff592298778c821f0e1f3811d4169b0a687849a906d950e",
+  "log_tail": [
+    "        \"rate\": 1.0",
+    "      },",
+    "      \"unsupported_rejected\": {",
+    "        \"correct\": 192,",
+    "        \"eligible\": 192,",
+    "        \"rate\": 1.0",
+    "      }",
+    "    }",
+    "  },",
+    "  \"independent_validation\": false",
+    "}",
+    "BENCHMARK-IDENTICAL"
+  ]
+}

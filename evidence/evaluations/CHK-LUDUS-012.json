@@ -1,0 +1,46 @@
+{
+  "check": "CHK-LUDUS-012",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-LUDUS-012",
+    "pin": "4ccb2fd7ea14039f3b685d6c0cf0c220bbb3306549ab2fb4eea07b9090652bfa"
+  },
+  "definition": "aa36c35c46008fbcce372df9b19a016a1458ba7bb6f232272e6f0ec3b948faa2",
+  "date": "2027-01-01T22:31Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "steps": [
+    {
+      "run": "python reproduce.py",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 4.5
+    }
+  ],
+  "metrics": {
+    "certificates": 40,
+    "orientations": 1551360,
+    "four_subsets": 455126,
+    "byte_identical": 1
+  },
+  "log_sha256": "deb7e58c649affcab917049d99cb88795095bd640677f2fe1a3b8ee80ef4c66b",
+  "log_tail": [
+    "  \"manifest_entries\": 12,",
+    "  \"result_sha256\": \"c126d430bce1bac71003ce08dfa0915f20755bb4d4c5536416ccaba7e9b91c22\",",
+    "  \"byte_identical\": true,",
+    "  \"python\": \"3.12.3\",",
+    "  \"compiler\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\",",
+    "  \"elapsed_seconds\": 4.430907079000008,",
+    "  \"certificate_count\": 40,",
+    "  \"eligible_labelled_eight_orientations\": 1551360,",
+    "  \"upper_witness_subsets\": 455126,",
+    "  \"stdout\": \"{'case': 'carousel', 'demand': 21, 'capacity': 1, 'max_load': 1, 'columns': 36, 'ratio': '21'} {'33333337': 5760, '33333346': 120960, '33333355': 80640, '33333445': 739200, '33334444': 60",
+    "  \"scope\": \"local computation; not formal proof or independence attestation\"",
+    "}"
+  ]
+}

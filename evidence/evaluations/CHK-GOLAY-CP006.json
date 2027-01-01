@@ -1,0 +1,45 @@
+{
+  "check": "CHK-GOLAY-CP006",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-GOLAY-CP006",
+    "pin": "84363145eadf0efa1b070c549de87ba2ff778ea856e4dcefcfd21e9329073746"
+  },
+  "definition": "5a5e18755d201573cf6582d35ebdf0314a88a04350feb148ace299f09ed6a9d9",
+  "date": "2027-01-01T22:31Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "steps": [
+    {
+      "run": "sh reproduce.sh",
+      "cwd": "GOLAY_CP006",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 5.7
+    }
+  ],
+  "metrics": {
+    "certificate_steps": 14740,
+    "second_checker_steps": 14740,
+    "replay_pass": 1
+  },
+  "log_sha256": "df9fc73d93b0589cabe4b5d61d31a798d0c2295b7f686a00a91a19ed3b98e81a",
+  "log_tail": [
+    "src/prove_two_stars.py: OK",
+    "src/rup_checker.cpp: OK",
+    "src/second_checker.cpp: OK",
+    "src/solve_sat.py: OK",
+    "src/structure.py: OK",
+    "AUDIT PASS: independent octad construction; S(5,8,24); graph, exact CNF and raw trace extraction; witnesses; 21 Petersen isomorphisms; max-cut; all symmetry orbits; 6 heuristic assignments",
+    "RUP ACCEPT empty clause at step 14740",
+    "Empty clause verified at step 14740",
+    "RUP REJECT step 1",
+    "Rejected 1",
+    "unsupported k or budget",
+    "CP006 REPLAY PASS"
+  ]
+}

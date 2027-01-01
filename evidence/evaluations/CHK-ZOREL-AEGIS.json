@@ -1,0 +1,43 @@
+{
+  "check": "CHK-ZOREL-AEGIS",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-ZOREL-AEGIS",
+    "pin": "db626908fe41b1c74ae9972b001b15f145fbd626e2cd94c01e20bc20a8e5142e"
+  },
+  "definition": "75888dcc9c2e038754d5483588ef0e1e0801dc7b83d214d8ac37096f7113e507",
+  "date": "2027-01-01T22:29Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python tests/test_monorepo.py",
+      "cwd": "zorel-aegis-monorepo",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.6
+    }
+  ],
+  "metrics": {
+    "assertions_passed": 87,
+    "assertions_failed": 0
+  },
+  "log_sha256": "68285af871c0a39c902ec29bf6128293dd4dd865006fac126153f1ed66709302",
+  "log_tail": [
+    "── HALO + Flow Monitor ──",
+    "  ✅ Benign flow → ALLOW",
+    "  ✅ Flow anomaly = none",
+    "  ✅ Adversarial flow → FOLD",
+    "  ✅ Flow anomaly reported",
+    "",
+    "==================================================",
+    "  PASSED: 87",
+    "  FAILED: 0",
+    "  TOTAL:  87",
+    "  ✅ ALL CLEAR",
+    "=================================================="
+  ]
+}

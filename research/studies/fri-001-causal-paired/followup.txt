@@ -1,0 +1,47 @@
+outcomes that match outcomes.csv: 8000 of 8000
+pairs with identical passive data: 4000 of 4000
+
+ties go to: first listed
+  A 10.2 points, 7.4 to 12.9, ADVANTAGE SHOWN, AT LEAST 5 POINTS
+  B 10.0 points, 5.5 to 14.4, ADVANTAGE SHOWN, AT LEAST 5 POINTS
+  C 15.8 points, 11.1 to 20.5, ADVANTAGE SHOWN, AT LEAST 5 POINTS
+  D 8.8 points, 3.4 to 14.2, ADVANTAGE SHOWN, SIZE UNDECIDED
+
+ties go to: last listed
+  A 10.4 points, 7.6 to 13.1, ADVANTAGE SHOWN, AT LEAST 5 POINTS
+  B 9.2 points, 4.7 to 13.6, ADVANTAGE SHOWN, SIZE UNDECIDED
+  C 15.7 points, 11.0 to 20.2, ADVANTAGE SHOWN, AT LEAST 5 POINTS
+  D 10.2 points, 4.8 to 15.4, ADVANTAGE SHOWN, SIZE UNDECIDED
+
+ties go to: never for active, always for random
+  A 7.5 points, 4.8 to 10.1, ADVANTAGE SHOWN, SIZE UNDECIDED
+  B 6.8 points, 2.4 to 11.2, ADVANTAGE SHOWN, SIZE UNDECIDED
+  C 7.2 points, 2.6 to 11.7, ADVANTAGE SHOWN, SIZE UNDECIDED
+  D 2.0 points, -3.3 to 7.3, NOT SHOWN, SIZE UNDECIDED
+
+published answers, intervals at 95% for the three tests together
+  B 4.2 to 15.0
+  C 10.1 to 21.5
+  D 2.2 to 15.4
+
+by true model: difference as published, and with the credit for a tie shared
+  A ties: active 7, random 54 of 1000
+    H1 +8.0 (p 0.0066), shared +8.9
+    H2 +15.2 (p 8.1e-06), shared +15.8
+    H3 +8.8 (p 0.0032), shared +8.8
+    H4 +8.4 (p 0.00032), shared +7.8
+  B ties: active 7, random 38 of 600
+    H1 +6.7 (p 0.2), shared +8.3
+    H2 +12.0 (p 0.033), shared +11.3
+    H3 +15.3 (p 0.0014), shared +15.1
+    H4 +4.7 (p 0.23), shared +3.7
+  C ties: active 15, random 106 of 600
+    H1 +1.3 (p 0.89), shared +4.8
+    H2 +22.0 (p 3.8e-05), shared +19.9
+    H3 +22.7 (p 1.7e-05), shared +25.3
+    H4 +17.3 (p 0.00022), shared +12.6
+  D ties: active 29, random 76 of 600
+    H1 -6.0 (p 0.39), shared -2.1
+    H2 +16.0 (p 0.0088), shared +14.1
+    H3 +19.3 (p 0.00077), shared +20.2
+    H4 +6.0 (p 0.22), shared +5.3

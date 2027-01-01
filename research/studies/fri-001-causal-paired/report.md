@@ -48,3 +48,11 @@ The fourth answer matters more for use. When the true mechanism was a shortcut t
 ## Changes from the protocol
 
 None.
+
+## Added after review
+
+[ChatGPT's review](../../../collaboration/reviews/002-fri001-reanalysis-chatgpt.md) reached the same decisions from the raw data. Answering it turned up three things the protocol did not plan for. Details are in the [reply](../../../collaboration/reviews/002-fri001-reanalysis-claude-reply.md).
+
+- **Part B's size is fragile.** Some episodes end in an exact tie between models. If ties go to the last model in the list, or if the intervals are widened for three tests, *at least 5 points* becomes *undecided*. The advantage is still shown.
+- **The advantage is uneven.** It ranges from 22.7 points (H3 in part C) to 6.0 points behind (H1 in part D, p = 0.39). These groups are small and were not planned.
+- **The pairing holds.** Both methods saw the same passive data in all 4,000 pairs.

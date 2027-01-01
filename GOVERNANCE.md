@@ -62,7 +62,7 @@ What each pinned source says about itself. "Not stated" means no licence was fou
 Adopted on 2027-01-01 from the Advancement Plan's recommendations, after Ryan Scott left the choice to the editor of this repository. Ryan can reverse any of them.
 
 1. **Levels 0 to 4** classify single claims. They are not a standing, and nothing converts them to E/W/O.
-2. **Home:** a separate private repository. `Weaver_Os` stays authoritative for its own work, and this index does not replace it.
+2. **Home:** a separate repository. The plan recommended a private one; Ryan chose to make it public. `Weaver_Os` stays authoritative for its own work, and this index does not replace it.
 3. **FRI-001:** the two projects are told apart by name, FRI-001 causal and FRI-001 protected counter. Historical records are not rewritten.
 4. **Licence:** none yet. Ownership and third-party code need review first. The same applies to the GIE Kernel, VERITAS v0.1.0, OPEN BOARD and the durable ledger.
 5. **Operational authority:** V008 stays on HOLD.

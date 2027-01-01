@@ -15,7 +15,7 @@ Failures are collected in [negative results and open defects](research/negative-
 
 **E2 · W0 · O0 · V008 HOLD.** Selected results reproduce locally. Nobody outside the project has confirmed them, and nothing here is authorized for operational use. Every recorded run was made on the author's side.
 
-This is a **draft index**. `Weaver_Os` remains the portfolio's anchor, and the source repositories remain authoritative for their own code.
+This is an index of evidence. `Weaver_Os` remains the portfolio's anchor, and the source repositories remain authoritative for their own code.
 
 ## Run a check
 
@@ -46,10 +46,11 @@ A pass means the documents agree with the evidence files. It does not certify an
 | Path | Contents |
 | --- | --- |
 | [PORTFOLIO.md](PORTFOLIO.md) | Overview, system register, and what is not yet evidenced |
-| [GOVERNANCE.md](GOVERNANCE.md) | Evidence levels, rules for claims, decisions still open |
+| [GOVERNANCE.md](GOVERNANCE.md) | Evidence levels, rules for claims, decisions |
 | `programmes/`, `products/` | One dossier per system |
 | `research/` | Negative results and open defects |
+| [`patches/`](patches/README.md) | Proposed fixes, tested on copies and not merged |
 | `evidence/` | Claims, pinned sources, check definitions, run records, reviews, repositories |
 | `tools/`, `tests/` | Reproduction, table generation, validation |
 
-There is no licence yet, so no reuse rights are granted. See [GOVERNANCE.md](GOVERNANCE.md#open-decisions).
+There is no licence yet, so no reuse rights are granted. See [GOVERNANCE.md](GOVERNANCE.md#decisions).

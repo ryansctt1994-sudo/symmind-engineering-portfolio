@@ -32,6 +32,8 @@ An earlier review (ENG-001) found that opening Chronicle could delete another pr
 
 The kill test sometimes ends with workers reporting `database is locked`. This traces to the switch to WAL mode on a brand-new file, which fails immediately instead of waiting (`CLM-CHRON-05`). Creating the ledger once before starting the writers avoids it.
 
+Both weaknesses have a tested [proposed fix](../../patches/README.md) (`CLM-CHRON-06` and `CLM-CHRON-07`). The published code does not have them yet.
+
 <!-- generated:results -->
 | Check | What ran | Outcome | Measured | When, where |
 | --- | --- | --- | --- | --- |
@@ -39,6 +41,10 @@ The kill test sometimes ends with workers reporting `database is locked`. This t
 | [`CHK-LEDGER-FAULTS`](../../evidence/evaluations/CHK-LEDGER-FAULTS.json) | Simulated power cuts for the durable ledger and the published Chronicle, real SIGKILLs, injected faults | PASS | ledger failed ordered 0; ledger failed reordered 0; chronicle states ordered 33; chronicle failed ordered 0; chronicle states reordered 109; chronicle failed reordered 50; chronicle lost acknowledged 0; kills 86; worker errors 2; acknowledged lost 0; faults detected 30 | 2027-01-01, Python 3.12.3 |
 | [`CHK-DURABLE-LEDGER`](../../evidence/evaluations/CHK-DURABLE-LEDGER.json) | Crash-consistent ledger: unit and crash tests | PASS | tests passed 19; tests skipped 1 | 2027-01-01, Python 3.12.3 |
 | [`CHK-LEDGER-OPEN-RACE`](../../evidence/evaluations/CHK-LEDGER-OPEN-RACE.json) | Four processes open the same ledger at once: one that is new, one that exists | PASS | trials 300; new ledger trials with error 75; existing ledger trials with error 0; new ledger fault seen 1 | 2027-01-01, Python 3.12.3 |
+| [`CHK-LEDGER-INIT-STRESS`](../../evidence/evaluations/CHK-LEDGER-INIT-STRESS.json) | The published ledger under the stress suite: simultaneous first opens, kills while opening, repeated restarts | PASS | first open trials 400; first open failed 174; killed init trials 400; killed init failed 170; restart trials 40; restart failed 20; acknowledged lost 0; stress failed 1 | 2027-01-01, Python 3.12.3 |
+| [`CHK-LEDGER-PATCHED-FAULTS`](../../evidence/evaluations/CHK-LEDGER-PATCHED-FAULTS.json) | Both proposed ledger fixes: simulated power cuts beside the published Chronicle, real SIGKILLs, injected faults | PASS | published states reordered 401; published failed reordered 192; patched states reordered 410; patched failed reordered 0; patched failed ordered 0; ledger failed ordered 0; ledger failed reordered 0; kills 86; worker errors 0; acknowledged lost 0; faults injected 32; faults detected 32 | 2027-01-01, Python 3.12.3 |
+| [`CHK-CHRONICLE-PATCHED`](../../evidence/evaluations/CHK-CHRONICLE-PATCHED.json) | Chronicle with the proposed fix: its own suite, and the unchanged latch simulation | PASS | chronicle passed 78; chronicle failed 0; latch passed 8; latch failed 0 | 2027-01-01, Python 3.12.3 |
+| [`CHK-LEDGER-PATCHED`](../../evidence/evaluations/CHK-LEDGER-PATCHED.json) | The ledger with the proposed fix: unit tests and the same stress suite | PASS | tests passed 22; first open trials 400; first open failed 0; killed init trials 400; killed init failed 0; restart trials 40; restart failed 0 | 2027-01-01, Python 3.12.3 |
 <!-- /generated -->
 
 ## Reproduce it
@@ -86,6 +92,50 @@ python tools/reproduce.py CHK-LEDGER-OPEN-RACE
 # in eng-002-durable-ledger
 python {tools}/ledger_open_race.py .
 ```
+
+**`CHK-LEDGER-INIT-STRESS`**: [principal-engineer-claude.md-mandate](https://github.com/ryansctt1994-sudo/principal-engineer-claude.md-mandate), commit `e72fabf1bc2077cf0869073d376bd6189e822bf7`. Needs Python 3.12.
+
+```sh
+python tools/reproduce.py CHK-LEDGER-INIT-STRESS
+
+# which runs:
+# in eng-002-durable-ledger
+python {tools}/ledger_init_stress.py .    # expected exit 1
+```
+
+**`CHK-LEDGER-PATCHED-FAULTS`**: [principal-engineer-claude.md-mandate](https://github.com/ryansctt1994-sudo/principal-engineer-claude.md-mandate), commit `e72fabf1bc2077cf0869073d376bd6189e822bf7` with [`durable-ledger-first-open.patch`](../../patches/durable-ledger-first-open.patch) and [`chronicle-write-order.patch`](../../patches/chronicle-write-order.patch). Needs Python 3.12, gcc.
+
+```sh
+python tools/reproduce.py CHK-LEDGER-PATCHED-FAULTS
+
+# which runs:
+git -C {SRC-CATHEDRAL-VERIFIED} worktree add -q {work}/published HEAD
+# in eng-002-durable-ledger
+python crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle published={work}/published/chronicle --chronicle patched={SRC-CATHEDRAL-VERIFIED}/chronicle
+python crashsim/crashsim.py --seeds 40 --only default
+python crashsim/killtest.py sqlite 15
+python mutate.py ../eng-001-chronicle-review/fixed
+```
+
+**`CHK-CHRONICLE-PATCHED`**: [cathedral-verified](https://github.com/ryansctt1994-sudo/cathedral-verified), commit `e1aab3a51b30e6a7d5e7d37f0b5ffbae153ff23e` with [`chronicle-write-order.patch`](../../patches/chronicle-write-order.patch). Needs Python 3.12, iverilog, make.
+
+```sh
+python tools/reproduce.py CHK-CHRONICLE-PATCHED
+
+# which runs:
+make test
+```
+
+**`CHK-LEDGER-PATCHED`**: [principal-engineer-claude.md-mandate](https://github.com/ryansctt1994-sudo/principal-engineer-claude.md-mandate), commit `e72fabf1bc2077cf0869073d376bd6189e822bf7` with [`durable-ledger-first-open.patch`](../../patches/durable-ledger-first-open.patch). Needs Python 3.12, pytest.
+
+```sh
+python tools/reproduce.py CHK-LEDGER-PATCHED
+
+# which runs:
+# in eng-002-durable-ledger
+pytest -q
+python {tools}/ledger_init_stress.py .
+```
 <!-- /generated -->
 
 ## Limitations
@@ -106,5 +156,7 @@ Levels are defined in [GOVERNANCE.md](../../GOVERNANCE.md). Each claim stands on
 | `CLM-CHRON-02` | The durable ledger lost no acknowledged entry in any simulated power cut or real process kill, and its tests caught all 30 injected faults. | 2, locally reproduced | `CHK-LEDGER-FAULTS`, `CHK-DURABLE-LEDGER` | The disk model is a simulation. It assumes a local file system and a drive that honours flushes. |
 | `CLM-CHRON-03` | Defect: when a power cut reorders disk writes, the published Chronicle refuses to open in 50 of 109 simulated states. It lost no acknowledged entry in any state. | 2, locally reproduced | `CHK-LEDGER-FAULTS` | Refusing to open is the safe failure, but the file needs manual repair. |
 | `CLM-CHRON-04` | The Lucifer Latch design latches, cannot be cleared by software, and resets only physically, in RTL simulation. | 2, locally reproduced | `CHK-CATHEDRAL-VERIFIED` | Simulation only. No synthesis, timing closure or hardware test. |
-| `CLM-CHRON-05` | Defect: when several processes open a durable ledger that does not exist yet, some can fail at once with 'database is locked'. With an existing ledger this never happened. | 2, locally reproduced | `CHK-LEDGER-OPEN-RACE` | How often depends on timing. No entry is lost: the failing process never starts writing. |
+| `CLM-CHRON-05` | Defect: when several processes open a durable ledger that does not exist yet, some can fail at once with 'database is locked'. With an existing ledger this never happened. | 2, locally reproduced | `CHK-LEDGER-OPEN-RACE`, `CHK-LEDGER-INIT-STRESS` | How often depends on timing. No entry is lost: the failing process never starts writing. |
+| `CLM-CHRON-06` | Proposed fix: with the end-of-line marker written only after the entry is on disk, Chronicle opened in all 410 simulated states with reordered writes. The published version failed in 192 of 401. | 2, locally reproduced | `CHK-LEDGER-PATCHED-FAULTS`, `CHK-CHRONICLE-PATCHED` | A simulation of a local disk that honours flushes. Each append needs a second sync, which took about half as long again on the one machine measured. A file already damaged by the published version still needs manual repair. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
+| `CLM-CHRON-07` | Proposed fix: the durable ledger now waits when another process is creating the same file. It passed all 840 trials of a stress suite whose pass criteria were fixed first: simultaneous first opens, kills while opening, and repeated restarts. | 2, locally reproduced | `CHK-LEDGER-PATCHED`, `CHK-LEDGER-PATCHED-FAULTS` | One machine with one processor core, so other timings were not seen. Processes were killed; the power was not cut. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
 <!-- /generated -->

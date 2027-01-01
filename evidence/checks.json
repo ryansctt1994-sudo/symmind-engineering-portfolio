@@ -1122,6 +1122,360 @@
         "tests": 78,
         "qaoa_better_cases": 2
       }
+    },
+    {
+      "id": "CHK-ARCHIVUM-PATCHED",
+      "source": "SRC-ARCHIVUM-CONSOLE",
+      "about": "With the proposed fix, without the documents: both commands must fail; then the unit tests",
+      "patches": {
+        "SRC-ARCHIVUM-CONSOLE": [
+          "archivum-verify-and-evaluate.patch"
+        ]
+      },
+      "tools": [
+        "pdftotext"
+      ],
+      "private_log": true,
+      "steps": [
+        {
+          "run": "python -m archivum verify",
+          "cwd": "project",
+          "expect_exit": 1
+        },
+        {
+          "run": "python -m archivum build",
+          "cwd": "project",
+          "expect_exit": 1
+        },
+        {
+          "run": "python -m archivum verify",
+          "cwd": "project",
+          "expect_exit": 1
+        },
+        {
+          "run": "python tests/eval/evaluate.py",
+          "cwd": "project",
+          "expect_exit": 2
+        },
+        {
+          "run": "python -m unittest discover -s tests",
+          "cwd": "project"
+        }
+      ],
+      "metrics": {
+        "objects_expected": "\"objects\": (\\d+)",
+        "objects_verified": "\"objects_ok\": (\\d+)",
+        "verify_says_ok": "count:\"ok\": true",
+        "cannot_evaluate": "count:^CANNOT EVALUATE: CannotEvaluate",
+        "tests": "^Ran (\\d+) tests?"
+      },
+      "expect": {
+        "objects_expected": 15,
+        "objects_verified": 0,
+        "verify_says_ok": 0,
+        "cannot_evaluate": 1,
+        "tests": 27
+      }
+    },
+    {
+      "id": "CHK-ARCHIVUM-PATCHED-RESTORED",
+      "source": "SRC-ARCHIVUM-CONSOLE",
+      "about": "With the proposed fix and the documents restored: both commands must pass; then one document is removed and both must fail",
+      "patches": {
+        "SRC-ARCHIVUM-CONSOLE": [
+          "archivum-verify-and-evaluate.patch"
+        ]
+      },
+      "pip": [
+        "python-docx",
+        "openpyxl"
+      ],
+      "tools": [
+        "pdftotext"
+      ],
+      "private_log": true,
+      "steps": [
+        {
+          "run": "python {tools}/restore_archivum_corpus.py . \"{files}\"",
+          "cwd": "project"
+        },
+        {
+          "run": "python -m archivum build",
+          "cwd": "project"
+        },
+        {
+          "run": "python -m archivum verify",
+          "cwd": "project"
+        },
+        {
+          "run": "python tests/eval/evaluate.py",
+          "cwd": "project"
+        },
+        {
+          "run": "python -m archivum snapshot && python -m archivum restore-test",
+          "cwd": "project"
+        },
+        {
+          "run": "rm \"store/objects/$(ls store/objects | head -n 1)\" && python -m archivum verify",
+          "cwd": "project",
+          "expect_exit": 1
+        },
+        {
+          "run": "python tests/eval/evaluate.py",
+          "cwd": "project",
+          "expect_exit": 2
+        }
+      ],
+      "metrics": {
+        "documents_restored": "restored (\\d+) of",
+        "objects_verified": "first:\"objects_ok\": (\\d+)",
+        "texts_verified": "first:\"texts_ok\": (\\d+)",
+        "queries": "retrieval \\{'n': (\\d+)",
+        "hit_at_1": "'hit@1': ([\\d.]+)",
+        "criterion_met": "count:^CRITERION MET",
+        "backup_restored": "count:\"PASS\": true",
+        "objects_after_removal": "\"objects_ok\": (\\d+)",
+        "missing_after_removal": "does not verify: (\\d+) missing"
+      },
+      "expect": {
+        "documents_restored": 16,
+        "objects_verified": 15,
+        "texts_verified": 15,
+        "queries": 15,
+        "hit_at_1": 0.933,
+        "criterion_met": 1,
+        "backup_restored": 1,
+        "objects_after_removal": 14,
+        "missing_after_removal": 1
+      }
+    },
+    {
+      "id": "CHK-LEDGER-INIT-STRESS",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "The published ledger under the stress suite: simultaneous first opens, kills while opening, repeated restarts",
+      "steps": [
+        {
+          "run": "python {tools}/ledger_init_stress.py .",
+          "cwd": "eng-002-durable-ledger",
+          "expect_exit": 1
+        }
+      ],
+      "metrics": {
+        "first_open_trials": "first-open: \\d+ of (\\d+)",
+        "first_open_failed": "first-open: (\\d+) of",
+        "killed_init_trials": "killed-init: \\d+ of (\\d+)",
+        "killed_init_failed": "killed-init: (\\d+) of",
+        "restart_trials": "restart: \\d+ of (\\d+)",
+        "restart_failed": "restart: (\\d+) of",
+        "acknowledged_lost": "count:acknowledged entry lost",
+        "stress_failed": "count:^STRESS FAIL"
+      },
+      "expect": {
+        "stress_failed": 1,
+        "acknowledged_lost": 0
+      }
+    },
+    {
+      "id": "CHK-LEDGER-PATCHED",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "The ledger with the proposed fix: unit tests and the same stress suite",
+      "patches": {
+        "SRC-PRINCIPAL-ENGINEER": [
+          "durable-ledger-first-open.patch"
+        ]
+      },
+      "pip": [
+        "pytest"
+      ],
+      "steps": [
+        {
+          "run": "pytest -q",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python {tools}/ledger_init_stress.py .",
+          "cwd": "eng-002-durable-ledger"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "(\\d+) passed",
+        "first_open_trials": "first-open: \\d+ of (\\d+)",
+        "first_open_failed": "first-open: (\\d+) of",
+        "killed_init_trials": "killed-init: \\d+ of (\\d+)",
+        "killed_init_failed": "killed-init: (\\d+) of",
+        "restart_trials": "restart: \\d+ of (\\d+)",
+        "restart_failed": "restart: (\\d+) of"
+      },
+      "expect": {
+        "tests_passed": 22,
+        "first_open_trials": 400,
+        "first_open_failed": 0,
+        "killed_init_trials": 400,
+        "killed_init_failed": 0,
+        "restart_trials": 40,
+        "restart_failed": 0
+      }
+    },
+    {
+      "id": "CHK-LEDGER-PATCHED-FAULTS",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "Both proposed ledger fixes: simulated power cuts beside the published Chronicle, real SIGKILLs, injected faults",
+      "patches": {
+        "SRC-PRINCIPAL-ENGINEER": [
+          "durable-ledger-first-open.patch"
+        ],
+        "SRC-CATHEDRAL-VERIFIED": [
+          "chronicle-write-order.patch"
+        ]
+      },
+      "tools": [
+        "gcc"
+      ],
+      "extra_sources": [
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "steps": [
+        {
+          "run": "git -C {SRC-CATHEDRAL-VERIFIED} worktree add -q {work}/published HEAD"
+        },
+        {
+          "run": "python crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle published={work}/published/chronicle --chronicle patched={SRC-CATHEDRAL-VERIFIED}/chronicle",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python crashsim/crashsim.py --seeds 40 --only default",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python crashsim/killtest.py sqlite 15",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python mutate.py ../eng-001-chronicle-review/fixed",
+          "cwd": "eng-002-durable-ledger"
+        }
+      ],
+      "metrics": {
+        "published_states_reordered": "Chronicle published +reorder +\\d+ +(\\d+)",
+        "published_failed_reordered": "Chronicle published +reorder +\\d+ +\\d+ +(\\d+)",
+        "patched_states_reordered": "Chronicle patched +reorder +\\d+ +(\\d+)",
+        "patched_failed_reordered": "Chronicle patched +reorder +\\d+ +\\d+ +(\\d+)",
+        "patched_failed_ordered": "Chronicle patched +ordered +\\d+ +\\d+ +(\\d+)",
+        "ledger_failed_ordered": "\\(default\\) +ordered +\\d+ +\\d+ +(\\d+)",
+        "ledger_failed_reordered": "\\(default\\) +reorder +\\d+ +\\d+ +(\\d+)",
+        "kills": "sqlite: (\\d+) kills",
+        "worker_errors": "(\\d+) worker errors",
+        "acknowledged_lost": "acknowledged, (\\d+) lost",
+        "faults_injected": "of (\\d+) faults detected",
+        "faults_detected": "(\\d+) of \\d+ faults detected"
+      },
+      "expect": {
+        "patched_failed_reordered": 0,
+        "patched_failed_ordered": 0,
+        "ledger_failed_ordered": 0,
+        "ledger_failed_reordered": 0,
+        "worker_errors": 0,
+        "acknowledged_lost": 0,
+        "faults_injected": 32,
+        "faults_detected": 32
+      }
+    },
+    {
+      "id": "CHK-CHRONICLE-PATCHED",
+      "source": "SRC-CATHEDRAL-VERIFIED",
+      "about": "Chronicle with the proposed fix: its own suite, and the unchanged latch simulation",
+      "patches": {
+        "SRC-CATHEDRAL-VERIFIED": [
+          "chronicle-write-order.patch"
+        ]
+      },
+      "tools": [
+        "iverilog",
+        "make"
+      ],
+      "steps": [
+        {
+          "run": "make test"
+        }
+      ],
+      "metrics": {
+        "chronicle_passed": "first:PASSED: (\\d+)",
+        "chronicle_failed": "first:FAILED: (\\d+)",
+        "latch_passed": "PASSED: (\\d+)",
+        "latch_failed": "FAILED: (\\d+)"
+      },
+      "expect": {
+        "chronicle_passed": 78,
+        "chronicle_failed": 0,
+        "latch_passed": 8,
+        "latch_failed": 0
+      }
+    },
+    {
+      "id": "CHK-OPEN-BOARD-PATCHED",
+      "source": "SRC-OPEN-BOARD",
+      "about": "With the repaired lockfile: clean install, then the same tests",
+      "patches": {
+        "SRC-OPEN-BOARD": [
+          "open-board-lockfile.patch"
+        ]
+      },
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm ci --ignore-scripts --no-audit --no-fund"
+        },
+        {
+          "run": "npm test"
+        }
+      ],
+      "metrics": {
+        "script_tests": "first:^# pass (\\d+)",
+        "app_tests": "^# pass (\\d+)",
+        "failed": "^# fail (\\d+)"
+      },
+      "expect": {
+        "script_tests": 200,
+        "app_tests": 180,
+        "failed": 0
+      }
+    },
+    {
+      "id": "CHK-LUX-ORDO-PATCHED",
+      "source": "SRC-LUX-ORDO",
+      "about": "With the proposed fix: tests from a fresh copy, and the build compared with the shipped app",
+      "patches": {
+        "SRC-LUX-ORDO": [
+          "lux-ordo-build-before-test.patch"
+        ]
+      },
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm test",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        },
+        {
+          "run": "diff -r dist ../app && echo BUILD-IDENTICAL",
+          "cwd": "3_LUX-ORDO-App_2026-12-28/source"
+        }
+      ],
+      "metrics": {
+        "tests_passed": "^# pass (\\d+)",
+        "failed": "^# fail (\\d+)",
+        "build_identical": "count:^BUILD-IDENTICAL"
+      },
+      "expect": {
+        "tests_passed": 112,
+        "failed": 0,
+        "build_identical": 1
+      }
     }
   ]
 }

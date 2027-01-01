@@ -7,11 +7,13 @@
 
 Each check in evidence/checks.json names one pinned source: a git commit, or a
 file identified by its SHA-256. The source is copied into a new temporary
-directory, so your originals are never modified. Without --record nothing in
-the repository changes; with it, evidence/evaluations/<check>.json is replaced.
+directory, so your originals are never modified. A check can name proposed fixes
+from patches/, which are applied to that copy. Without --record nothing in the
+repository changes; with it, evidence/evaluations/<check>.json is replaced.
 
   --repos DIR   look here for existing clones before cloning from GitHub
   --files DIR   look here for archives; files are matched by SHA-256, not name
+  --logs DIR    write each full log here, except logs that quote private documents
 
 These checks run the code inside the source. Only run sources you trust.
 Exit code: 0 all checks passed, 1 a check failed, 2 a check could not run.
@@ -36,6 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = ROOT / "evidence" / "evaluations"
+PATCHES = ROOT / "patches"
 TAIL_LINES = 12
 
 
@@ -55,11 +58,18 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def definition_digest(check: dict, sources: dict) -> str:
-    """Ties a record to the exact check and source pins that produced it."""
+def patch_digests(check: dict, folder: Path = PATCHES) -> dict[str, str]:
+    names = [n for group in check.get("patches", {}).values() for n in group]
+    return {n: sha256(folder / n) for n in names}
+
+
+def definition_digest(check: dict, sources: dict, folder: Path = PATCHES) -> str:
+    """Ties a record to the exact check, source pins and patches that produced it."""
     used = {i: sources[i] for i in [check["source"], *check.get("extra_sources", [])]}
     pins = {i: s.get("commit") or s.get("sha256") for i, s in used.items()}
     what = {k: check.get(k) for k in ("steps", "metrics", "expect", "compare", "python", "pip")}
+    if check.get("patches"):
+        what["patches"] = {"to": check["patches"], "sha256": patch_digests(check, folder)}
     return hashlib.sha256(json.dumps([what, pins], sort_keys=True).encode()).hexdigest()
 
 
@@ -116,6 +126,13 @@ def fetch(source: dict, dest: Path, files: Files, repos: Path | None) -> None:
             t.extractall(dest, filter="data")
     else:
         shutil.copy(path, dest / "source")
+
+
+def apply_patches(check: dict, source: str, folder: Path) -> None:
+    for name in check.get("patches", {}).get(source, []):
+        r = subprocess.run(["git", "apply", str(PATCHES / name)], cwd=folder, capture_output=True, text=True)
+        if r.returncode:
+            raise CannotRun(f"{name} does not apply to {source}: {r.stderr.strip()[-300:]}")
 
 
 def git(args: list[str]) -> None:
@@ -179,15 +196,18 @@ def number(text: str):
     return int(value) if value.is_integer() and "." not in text else value
 
 
-def run_check(check: dict, sources: dict, files: Files, repos: Path | None, keep: bool) -> dict:
+def run_check(check: dict, sources: dict, files: Files, repos: Path | None, keep: bool,
+              logs: Path | None = None) -> dict:
     work = Path(tempfile.mkdtemp(prefix="portfolio-"))
     try:
         src = work / "src"
         fetch(sources[check["source"]], src, files, repos)
+        apply_patches(check, check["source"], src)
         names = {"tools": str(ROOT / "tools"), "files": str(files.folder or ""), "work": str(work)}
         for extra in check.get("extra_sources", []):
             if sources[extra]["kind"] == "git":
                 fetch(sources[extra], work / extra, files, repos)
+                apply_patches(check, extra, work / extra)
                 names[extra] = str(work / extra)
             else:
                 names[extra] = str(files.find(sources[extra]))
@@ -209,6 +229,9 @@ def run_check(check: dict, sources: dict, files: Files, repos: Path | None, keep
                 break
 
         text = "\n".join(log).replace(str(work), "<work>").replace(str(files.folder or "\0"), "<files>")
+        if logs and not check.get("private_log"):
+            logs.mkdir(parents=True, exist_ok=True)
+            (logs / f"{check['id']}.log").write_text(text, encoding="utf-8")
         metrics = {}
         for name, pattern in check.get("metrics", {}).items():
             # "count:" counts the matches, "first:" reads the first; otherwise the last.
@@ -231,6 +254,7 @@ def run_check(check: dict, sources: dict, files: Files, repos: Path | None, keep
             "outcome": "PASS" if ok else "FAIL",
             "source": {"id": check["source"],
                        "pin": sources[check["source"]].get("commit") or sources[check["source"]]["sha256"]},
+            **({"patches": patch_digests(check)} if check.get("patches") else {}),
             "definition": definition_digest(check, sources),
             "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "performed_by": "author-side",
@@ -255,6 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--list", action="store_true")
     p.add_argument("--repos", type=Path)
     p.add_argument("--files", type=Path)
+    p.add_argument("--logs", type=Path)
     p.add_argument("--record", action="store_true", help="replace the stored run record")
     p.add_argument("--keep", action="store_true", help="keep the temporary directory")
     args = p.parse_args(argv)
@@ -273,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
     files, worst = Files(args.files), 0
     for cid in wanted:
         try:
-            record = run_check(checks[cid], sources, files, args.repos, args.keep)
+            record = run_check(checks[cid], sources, files, args.repos, args.keep, args.logs)
         except CannotRun as e:
             print(f"SKIP {cid}: {e}", flush=True)
             worst = max(worst, 2)

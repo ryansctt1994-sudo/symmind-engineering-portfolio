@@ -100,7 +100,9 @@ def reproduce(ev: Evidence, system: str) -> str:
         name = f"[{src['name']}]({src['url']})" if src["kind"] == "git" else f"`{src['name']}`"
         archives = [s for s in (check["source"], *check.get("extra_sources", [])) if ev.sources[s]["kind"] != "git"]
         needs = [f"Python {check.get('python', '3.12')}", *check.get("pip", []), *check.get("tools", [])]
-        out += [f"**`{cid}`**: {name}, {pin}. Needs {', '.join(needs)}.", "", "```sh",
+        fixes = [n for group in check.get("patches", {}).values() for n in group]
+        patched = " with " + " and ".join(f"[`{n}`]({up(ev, system)}patches/{n})" for n in fixes) if fixes else ""
+        out += [f"**`{cid}`**: {name}, {pin}{patched}. Needs {', '.join(needs)}.", "", "```sh",
                 f"python tools/reproduce.py {cid}" + (" --files DIR" if archives else ""), "", "# which runs:"]
         folder = "."
         for step in check["steps"]:

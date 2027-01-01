@@ -1,0 +1,22 @@
+diff --git a/package-lock.json b/package-lock.json
+index 5054f22..ab2b66a 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -5811,6 +5811,17 @@
+         }
+       }
+     },
++    "node_modules/nitro/node_modules/lru-cache": {
++      "version": "11.6.9",
++      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.9.tgz",
++      "integrity": "sha512-S9Si6keZAP3+JCmr+SK2GnQlSatozVlPCuiZfo5/afBiDKVBfn1f7m5W2VcAk5IgeztzvsfM7Qe8ndF4f5F+jQ==",
++      "license": "BlueOak-1.0.0",
++      "optional": true,
++      "peer": true,
++      "engines": {
++        "node": "20 || >=22"
++      }
++    },
+     "node_modules/nitro/node_modules/srvx": {
+       "version": "0.11.22",
+       "resolved": "https://registry.npmjs.org/srvx/-/srvx-0.11.22.tgz",

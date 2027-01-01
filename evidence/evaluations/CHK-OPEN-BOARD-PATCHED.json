@@ -1,0 +1,56 @@
+{
+  "check": "CHK-OPEN-BOARD-PATCHED",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-OPEN-BOARD",
+    "pin": "c41a7d7ec305588f66705b1c0702b6100f4517db"
+  },
+  "patches": {
+    "open-board-lockfile.patch": "200653fe44b202314809337ce63733dcac3d90128f5880a8df8cc394aed33bea"
+  },
+  "definition": "b8087a6a5a8b851c32f8b43ba94e31174fdbeda666cfcd3e9a3da09fad2d41c1",
+  "date": "2027-01-01T23:00Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9"
+  },
+  "steps": [
+    {
+      "run": "npm ci --ignore-scripts --no-audit --no-fund",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 8.6
+    },
+    {
+      "run": "npm test",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 5.5
+    }
+  ],
+  "metrics": {
+    "script_tests": 200,
+    "app_tests": 180,
+    "failed": 0
+  },
+  "log_sha256": "c2c832f8a43e36aa6711e85cf33c0e0a2d6e35b31500464bd0690a5112dca0bb",
+  "log_tail": [
+    "  duration_ms: 0.588079",
+    "  type: 'suite'",
+    "  ...",
+    "1..39",
+    "# tests 180",
+    "# suites 36",
+    "# pass 180",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+    "# duration_ms 4609.648708"
+  ]
+}

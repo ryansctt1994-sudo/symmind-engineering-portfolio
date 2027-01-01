@@ -33,7 +33,8 @@ SEED = 20270101
 
 
 def work(path, gate, ack, err, rounds):
-    gate.wait()
+    os.close(gate[1])
+    os.read(gate[0], 1)  # returns when the parent closes its end; safe if a sibling is killed
     try:
         for _ in range(rounds):
             led = DurableLedger(path)
@@ -47,19 +48,20 @@ def work(path, gate, ack, err, rounds):
 def trial(processes, rounds, kills, rng):
     """Return the list of things that went wrong."""
     with tempfile.TemporaryDirectory() as folder:
-        path, gate = f"{folder}/ledger.db", mp.Event()
+        path, gate = f"{folder}/ledger.db", os.pipe()
         flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
         ack, err = os.open(f"{folder}/ack", flags), os.open(f"{folder}/err", flags)
         workers = [mp.Process(target=work, args=(path, gate, ack, err, rounds)) for _ in range(processes)]
         for w in workers:
             w.start()
-        gate.set()
+        os.close(gate[1])
         for w in rng.sample(workers, kills):
             time.sleep(rng.uniform(0, 0.005))
             os.kill(w.pid, signal.SIGKILL)
         for w in workers:
             w.join()
-        os.close(ack), os.close(err)
+        for fd in (gate[0], ack, err):
+            os.close(fd)
         wrong = open(f"{folder}/err").read().splitlines()
         acked = set(open(f"{folder}/ack").read().split())
         try:

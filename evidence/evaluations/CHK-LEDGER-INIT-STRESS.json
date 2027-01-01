@@ -1,0 +1,47 @@
+{
+  "check": "CHK-LEDGER-INIT-STRESS",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRINCIPAL-ENGINEER",
+    "pin": "e72fabf1bc2077cf0869073d376bd6189e822bf7"
+  },
+  "definition": "8c2a71f6782aabb54039847eeda2da4f15d62ade009e0c48a7128ffa637a72ba",
+  "date": "2027-01-01T23:01Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3"
+  },
+  "steps": [
+    {
+      "run": "python {tools}/ledger_init_stress.py .",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 1,
+      "expected_exit": 1,
+      "seconds": 24.0
+    }
+  ],
+  "metrics": {
+    "first_open_trials": 400,
+    "first_open_failed": 174,
+    "killed_init_trials": 400,
+    "killed_init_failed": 170,
+    "restart_trials": 40,
+    "restart_failed": 20,
+    "acknowledged_lost": 0,
+    "stress_failed": 1
+  },
+  "log_sha256": "4f2fae438817c26e7091ac88939cb703ecfb73b3daac4a99ff98294353623c1e",
+  "log_tail": [
+    "$ python {tools}/ledger_init_stress.py .",
+    "first-open: 174 of 400 trials failed",
+    "    389 x OperationalError: database is locked",
+    "    174 x expected 6 entries",
+    "killed-init: 170 of 400 trials failed",
+    "    422 x OperationalError: database is locked",
+    "restart: 20 of 40 trials failed",
+    "    40 x OperationalError: database is locked",
+    "    20 x expected 40 entries",
+    "STRESS FAIL"
+  ]
+}

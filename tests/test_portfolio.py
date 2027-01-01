@@ -108,6 +108,28 @@ class BrokenCopy(unittest.TestCase):
         self.edit("sources.json", change)
         self.expect("CHK-LUDUS-012: the check or its source changed")
 
+    # Patches
+    def test_patch_changed_after_its_record(self):
+        self.append("patches/open-board-lockfile.patch", "\n")
+        self.expect("CHK-OPEN-BOARD-PATCHED: the record names other patches")
+        self.expect("CHK-OPEN-BOARD-PATCHED: the check or its source changed")
+
+    def test_patch_that_is_missing_or_unused(self):
+        (self.root / "patches/open-board-lockfile.patch").rename(self.root / "patches/other.patch")
+        self.expect("patches/open-board-lockfile.patch does not exist")
+        self.expect("patches/other.patch: no check uses this patch")
+
+    def test_patch_for_a_source_the_check_does_not_use(self):
+        def change(d):
+            c = next(c for c in d["checks"] if c["id"] == "CHK-OPEN-BOARD-PATCHED")
+            c["patches"]["SRC-WEAVER-OS"] = ["open-board-lockfile.patch"]
+        self.edit("checks.json", change)
+        self.expect("patches SRC-WEAVER-OS, which it does not use")
+
+    def test_private_link_in_a_patch(self):
+        self.append("patches/open-board-lockfile.patch", "+https://drive.google.com/file/d/abc\n")
+        self.expect("open-board-lockfile.patch: contains a private link")
+
     # Sources and systems
     def test_short_commit(self):
         self.edit("sources.json", lambda d: d["sources"][0].update(commit="8e42039"))

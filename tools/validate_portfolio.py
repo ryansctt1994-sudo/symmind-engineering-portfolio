@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render  # noqa: E402
-from reproduce import definition_digest  # noqa: E402
+from reproduce import definition_digest, patch_digests  # noqa: E402
 
 HEADINGS = ["Problem", "Architecture", "Implementation", "Test results", "Reproduce it", "Limitations", "Evidence"]
 RESULT_TYPES = {"proven theorem", "certified finite statement", "conditional argument",
@@ -45,7 +45,7 @@ def validate(root: Path) -> list[str]:
     except (OSError, KeyError, json.JSONDecodeError) as e:
         return [f"evidence files cannot be read: {type(e).__name__}: {e}"]
     try:
-        problems = (sources(ev) + systems(ev) + records(ev) + claims(ev) + reviews(ev))
+        problems = (sources(ev) + patches(ev) + systems(ev) + records(ev) + claims(ev) + reviews(ev))
         if not problems:  # the tables are only meaningful once the JSON is sound
             problems += generated(root)
     except (KeyError, TypeError) as e:
@@ -73,6 +73,18 @@ def sources(ev) -> list[str]:
                 out.append(f"{c['id']}: unknown source {src}")
         if not any(c["id"] == e["check"] for claim in ev.claims for e in claim.get("evidence", [])):
             out.append(f"{c['id']}: no claim uses this check")
+    return out
+
+
+def patches(ev) -> list[str]:
+    out, used, folder = [], set(), ev.root / "patches"
+    for c in ev.checks.values():
+        for src, names in c.get("patches", {}).items():
+            used |= set(names)
+            if src not in [c["source"], *c.get("extra_sources", [])]:
+                out.append(f"{c['id']}: patches {src}, which it does not use")
+            out += [f"{c['id']}: patches/{n} does not exist" for n in names if not (folder / n).is_file()]
+    out += [f"patches/{p.name}: no check uses this patch" for p in sorted(folder.glob("*.patch")) if p.name not in used]
     return out
 
 
@@ -111,7 +123,14 @@ def records(ev) -> list[str]:
         if not check or rec["check"] != cid:
             out.append(f"evaluations/{cid}.json: no such check")
             continue
-        if check["source"] in ev.sources and rec["definition"] != definition_digest(check, ev.sources):
+        folder = ev.root / "patches"
+        try:
+            current = definition_digest(check, ev.sources, folder)
+            if rec.get("patches", {}) != patch_digests(check, folder):
+                out.append(f"{cid}: the record names other patches than the check")
+        except (OSError, KeyError):
+            continue    # a missing patch or source is already reported
+        if rec["definition"] != current:
             out.append(f"{cid}: the check or its source changed after this record; run it again with --record")
         met = (len(rec["steps"]) == len(check["steps"])
                and all(s["exit"] == s["expected_exit"] for s in rec["steps"])
@@ -200,7 +219,7 @@ def text(root: Path, ev) -> list[str]:
             out += [f"{name}: {p}" for p in overclaims(body)]
     for path in sorted((root / "evidence").rglob("*.json")):
         out += [f"{path.relative_to(root)}: {p}" for p in private(path.read_text(encoding="utf-8"))]
-    for path in render.markdown(root):
+    for path in [*render.markdown(root), *sorted((root / "patches").glob("*.patch"))]:
         out += [f"{path.relative_to(root)}: {p}" for p in private(path.read_text(encoding="utf-8"))]
     return out
 

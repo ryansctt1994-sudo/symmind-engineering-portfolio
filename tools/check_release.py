@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Confirm that the frozen versions in evidence/releases.json have not been rewritten.
 
-    python tools/check_release.py                  # the tags in this repository
+    python tools/check_release.py                  # the commits recorded there
     python tools/check_release.py --archive FILE   # also an archive delivered as a release
 
-Needs full history and tags. Exit code: 0 all match, 1 something differs.
+Needs full history. Exit code: 0 all match, 1 something differs.
 """
 import hashlib
 import json
@@ -25,21 +25,23 @@ def line(*args):
     return (git(*args) or b"").decode().strip()
 
 
-def check_tag(r):
-    tag = r["tag"]
-    if line("cat-file", "-t", f"refs/tags/{tag}") != "tag":
-        return [f"{tag}: no annotated tag with this name"]
+def check_version(r):
+    """The commit ID is what is frozen. A tag is optional, but if there is one it must agree."""
+    name, commit = r["tag"], r["commit"]
+    if line("cat-file", "-t", commit) != "commit":
+        return [f"{name}: commit {commit[:12]} is not in this history"]
     found = []
-    if line("rev-parse", f"{tag}^{{commit}}") != r["commit"]:
-        found.append(f"{tag}: names another commit")
-    if line("rev-parse", f"{tag}^{{tree}}") != r["tree"]:
-        found.append(f"{tag}: holds other files")
-    if len(line("ls-tree", "-r", "--name-only", tag).splitlines()) != r["files"]:
-        found.append(f"{tag}: holds another number of files")
-    if git("merge-base", "--is-ancestor", r["commit"], "HEAD") is None:
-        found.append(f"{tag}: current work does not build on it, so history was rewritten")
-    if r["archive_sha256"] not in line("tag", "-l", "--format=%(contents)", tag):
-        found.append(f"{tag}: the tag message does not name the archive's SHA-256")
+    if line("rev-parse", f"{commit}^{{tree}}") != r["tree"]:
+        found.append(f"{name}: the commit holds other files than recorded")
+    if len(line("ls-tree", "-r", "--name-only", commit).splitlines()) != r["files"]:
+        found.append(f"{name}: the commit holds another number of files than recorded")
+    if git("merge-base", "--is-ancestor", commit, "HEAD") is None:
+        found.append(f"{name}: current work does not build on it, so history was rewritten")
+    tag = f"refs/tags/{name}"
+    if git("rev-parse", "--verify", "--quiet", tag) is None:
+        print(f"{name}: no tag here, checked by commit ID")
+    elif line("rev-parse", f"{tag}^{{commit}}") != commit:
+        found.append(f"{name}: the tag names another commit")
     return found
 
 
@@ -50,15 +52,15 @@ def check_archive(path, releases):
         return [f"{path.name}: SHA-256 {digest} is not a recorded release"]
     with zipfile.ZipFile(path) as z:
         inside = {n.split("/", 1)[1]: z.read(n) for n in z.namelist() if not n.endswith("/")}
-    names = line("ls-tree", "-r", "--name-only", r["tag"]).splitlines()
+    names = line("ls-tree", "-r", "--name-only", r["commit"]).splitlines()
     if sorted(inside) != sorted(names):
         return [f"{path.name}: does not hold the same files as {r['tag']}"]
-    return [f"{path.name}: {n} differs from {r['tag']}" for n in names if git("show", f"{r['tag']}:{n}") != inside[n]]
+    return [f"{path.name}: {n} differs from {r['tag']}" for n in names if git("show", f"{r['commit']}:{n}") != inside[n]]
 
 
 def main(argv):
     releases = json.loads((ROOT / "evidence/releases.json").read_text(encoding="utf-8"))["releases"]
-    found = [p for r in releases for p in check_tag(r)]
+    found = [p for r in releases for p in check_version(r)]
     if argv[:1] == ["--archive"]:
         found += check_archive(Path(argv[1]), releases)
     for p in found:

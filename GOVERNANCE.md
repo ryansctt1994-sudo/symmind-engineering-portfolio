@@ -37,7 +37,7 @@ Add an entry to `evidence/review-register.json` with `id`, `reviewer`, `relation
 
 ## Frozen versions
 
-`v0.1.0-baseline` is the first version, exactly as it was delivered. `evidence/releases.json` records its commit, its files and the SHA-256 of the archive, and `tools/check_release.py` confirms they still match. Do not force-push to `main` or move a tag.
+`v0.1.0-baseline` is the first version, exactly as it was delivered. `evidence/releases.json` records its commit, its files and the SHA-256 of the archive, and `tools/check_release.py` confirms they still match. The commit ID is what counts. A tag of the same name is optional, and must name that commit. Do not force-push to `main` or move a tag.
 
 ## Before publishing anything
 

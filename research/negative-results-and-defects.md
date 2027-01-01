@@ -7,7 +7,7 @@ Results that went against the hypothesis, and faults found while rerunning the c
 | System | What happened | Claim |
 | --- | --- | --- |
 | [FLUMEN](../programmes/labyrinth/flumen.md) | Two of four prespecified criteria failed: shorter memory, and timing audits by doubt | `CLM-FLUMEN-02` |
-| [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Missed a true mechanism outside its candidate set in 85% to 97.5% of episodes | `CLM-CAUSAL-02` |
+| [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Missed a true mechanism outside its candidate set in 85% to 97.5% of episodes; 90% in a larger study | `CLM-CAUSAL-02`, `CLM-CAUSAL-05` |
 | [BASA](../programmes/labyrinth/basa.md) | Learned priors did worse than none on unfamiliar tasks | `CLM-BASA-02` |
 | [AURORA](../programmes/labyrinth/aurora.md) | The best policy led by less than 0.001; the two earlier gates lost to having no gate | `CLM-AURORA-02` |
 | [EGAR](../programmes/labyrinth/aurora.md) | No method recovered a shift when every channel shared the bias | `CLM-AURORA-03` |

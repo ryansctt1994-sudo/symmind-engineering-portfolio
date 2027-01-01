@@ -35,9 +35,27 @@ The portfolio already uses a separate scale: E (evidence), W (outside witness) a
 
 Add an entry to `evidence/review-register.json` with `id`, `reviewer`, `relationship` (`independent` or a description), `date`, `kind` (`independent-reproduction` or `qualification`), `result` (`confirmed` or `not-confirmed`), `claims` and `report`. Keep entries that did not confirm a claim.
 
+## Frozen versions
+
+`v0.1.0-baseline` is the first version, exactly as it was delivered. `evidence/releases.json` records its commit, its files and the SHA-256 of the archive, and `tools/check_release.py` confirms they still match. Do not force-push to `main` or move a tag.
+
 ## Before publishing anything
 
 Check licensing, private data, attribution and security for each artifact. Reviewer kits can contain answer keys or private paths. This repository records file names and hashes only, never links to private storage.
+
+## Licences of the sources
+
+What each pinned source says about itself. "Not stated" means no licence was found, so nobody else may reuse that work yet.
+
+<!-- generated:licences -->
+| Licence | Sources |
+| --- | --- |
+| MIT | `Weaver--Cathedral-`, `cathedral-verified`, `Assurance-Lab`, `Weaver_Os`, `SacredGeoCore`, `Math_Build1994`, `zorel-kernel` |
+| none assigned (stated in README) | `VERITAS_v0.1.0_Standalone_Candidate.zip` |
+| none at repository root | `principal-engineer-claude.md-mandate`, `grok-workspace-archive` |
+| none found | `V.-G.-I-` |
+| not stated | `ARCHIVUM research console.zip`, `typed-equivalence-v0.1-offline.zip`, `veritas_workspace_r3_runner_fix.zip`, `TECHNE_SYNTHESIS_007_TRANSFER_REVIEWER_KIT_2026-12-30.zip`, `FRI-001_Protected_Counter_v0.1.0.zip`, `zorel-aegis-monorepo.tar.gz (73,203-byte version)`, `zorel-717-e3-release.zip`, `FLUMEN_R002_ADAPTIVE_CORRECTION_STANDALONE_2026-12-30.zip`, `FRI-001 (v1)_ Causal Discovery Benchmark.html`, `BASA_R007_Compositional_Transfer.zip`, `AURORA_R009_research_package.zip`, `LABYRINTH_EGAR_AURORA_CONTINUATION_003.zip`, `LUDUS_012_STANDALONE_REPRODUCTION_KIT_2026-12-30.zip`, `MATHOS_PRIME_R005_LUDUS_014_ORBITA_ET_INCIDENCIA.zip`, `GOLAY_CP006_Star_Obstruction_and_Petersen_Certificates.zip`, `SYMMIND_MATHEMATICAL_DISCOVERY_ENGINE_v0.6.zip`, `PHILOSOPHIA_v0.7_METANOIA.zip`, `3_LUX-ORDO-App_2026-12-28.zip`, `OPEN_CIRCLE_v2.7.1_Consolidated_Candidate.zip`, `cadence-brother-mentor-v0.2.zip`, `PRAXIS_QOPT_Repository_R002.bundle`, `LABRYNTH_MASTER_FIVE_PASS_SYNTHESIS_2026-12-31.md.txt` |
+<!-- /generated -->
 
 ## Decisions
 

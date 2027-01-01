@@ -1476,6 +1476,51 @@
         "failed": 0,
         "build_identical": 1
       }
+    },
+    {
+      "id": "CHK-FRI001-PAIRED",
+      "source": "SRC-FRI001-CAUSAL",
+      "about": "Paired study on new seeds, following a protocol committed before the run; outcomes compared with the stored file",
+      "pip": [
+        "numpy==2.3.5"
+      ],
+      "steps": [
+        {
+          "run": "python {tools}/extract_fri001_source.py source fri001_benchmark.py"
+        },
+        {
+          "run": "python {tools}/fri001_paired_study.py fri001_benchmark.py out"
+        },
+        {
+          "run": "cmp out/outcomes.csv {tools}/../research/studies/fri-001-causal-paired/outcomes.csv && echo OUTCOMES-IDENTICAL"
+        }
+      ],
+      "metrics": {
+        "pairs": "^part A: (\\d+) pairs",
+        "active": "^  A accuracy: active ([\\d.]+)",
+        "random": "^  A accuracy: active [\\d.]+, random ([\\d.]+)",
+        "only_active": "^  A both right \\d+, only active (\\d+)",
+        "only_random": "^  A both right .*only random (\\d+)",
+        "difference": "^  A difference ([-\\d.]+)",
+        "interval_low": "^  A difference .*interval ([-\\d.]+) to",
+        "interval_high": "^  A difference .* to ([-\\d.]+), McNemar",
+        "settings_with_advantage": "count:DECISION: ADVANTAGE SHOWN",
+        "settings_at_least_5_points": "count:DECISION: ADVANTAGE SHOWN, AT LEAST 5 POINTS",
+        "calibration_error": "^calibration error, part A: active ([\\d.]+)",
+        "false_alarms": "^false alarms, part A: active ([\\d.]+)",
+        "xor_noticed": "^XOR noticed, part E: active ([\\d.]+)",
+        "shortcut_noticed": "^shortcut noticed, part F: active ([\\d.]+)",
+        "outcomes_identical": "count:^OUTCOMES-IDENTICAL"
+      },
+      "expect": {
+        "pairs": 1000,
+        "active": 0.934,
+        "random": 0.833,
+        "settings_with_advantage": 4,
+        "settings_at_least_5_points": 3,
+        "shortcut_noticed": 0.1017,
+        "outcomes_identical": 1
+      }
     }
   ]
 }

@@ -445,7 +445,7 @@
       "system": "fri-001-causal",
       "level": 2,
       "statement": "Active intervention selection identified the right causal model in 92.5% of 40 episodes, against 87.5% for random interventions and 25% for passive observation.",
-      "limitations": "37 against 35 correct is a two-episode gap, too small to separate active from random on accuracy. The clear result is that intervening beats watching. Synthetic models, one seed range.",
+      "limitations": "37 against 35 correct is a two-episode gap, too small on its own to separate active from random. CLM-CAUSAL-04 settles that with 1,000 new pairs. Synthetic models, one seed range.",
       "sources": [
         "SRC-FRI001-CAUSAL"
       ],
@@ -495,6 +495,69 @@
           "metrics": {
             "factorized_recovered_pct": 75,
             "reset_recovered_pct": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-04",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "Choosing interventions beats picking them at random: 93.4% against 83.3% correct on 1,000 new paired episodes, a difference of 10.1 points (95% interval 7.3 to 12.8). The advantage also held in three harder settings.",
+      "limitations": "One family of four graphs with binary variables and exactly known noise. With more noise and half the budget, an advantage below 5 points is not ruled out. The protocol was committed before the run, but only the author's side saw that.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-PAIRED",
+          "metrics": {
+            "pairs": 1000,
+            "active": 0.934,
+            "random": 0.833,
+            "interval_low": 0.0733,
+            "interval_high": 0.1283,
+            "settings_with_advantage": 4,
+            "settings_at_least_5_points": 3,
+            "outcomes_identical": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-05",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "Negative result: on 600 new episodes whose true mechanism was a shortcut outside the candidate set, the active method raised the alarm in only 10.2%. The protocol needed 80%.",
+      "limitations": "The same alarm caught every XOR mechanism, so it misses subtle departures, not all of them.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-PAIRED",
+          "metrics": {
+            "shortcut_noticed": 0.1017,
+            "xor_noticed": 1.0,
+            "false_alarms": 0.006
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-CAUSAL-06",
+      "system": "fri-001-causal",
+      "level": 2,
+      "statement": "When the true model is among the candidates, the active method's confidence is well calibrated: an expected calibration error of 1.1 points at the published setting.",
+      "limitations": "The method knows the exact noise level, which a real problem would not give it.",
+      "sources": [
+        "SRC-FRI001-CAUSAL"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-FRI001-PAIRED",
+          "metrics": {
+            "calibration_error": 0.0113
           }
         }
       ]

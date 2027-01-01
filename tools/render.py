@@ -143,12 +143,20 @@ def repositories(ev: Evidence) -> str:
             f"people's projects. Forks are not presented here as original work.\n")
 
 
+def licences(ev: Evidence) -> str:
+    groups: dict[str, list[str]] = {}
+    for s in ev.sources.values():
+        groups.setdefault(s["licence"], []).append(f"`{s['name']}`")
+    return table(["Licence", "Sources"], [[k, ", ".join(dict.fromkeys(v))] for k, v in sorted(groups.items())])
+
+
 def render(root: Path) -> dict[Path, str]:
     """Return the full text every Markdown file with generated blocks should have."""
     ev = Evidence(root)
     by_path = {s["dossier"]: s["id"] for s in ev.systems.values()}
     local = {"status": status, "results": results, "reproduce": reproduce, "claims": claims}
-    wide = {"systems": systems, "not-evidenced": unevidenced, "repositories": repositories}
+    wide = {"systems": systems, "not-evidenced": unevidenced, "repositories": repositories,
+            "licences": licences}
     out = {}
     for path in markdown(root):
         text = path.read_text(encoding="utf-8")

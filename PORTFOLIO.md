@@ -39,7 +39,7 @@ SYMMIND organizes the programmes. It does not merge them: each system is version
 | CATHEDRAL | [Assurance Lab](programmes/cathedral/assurance-lab.md) | Exhaustive finite models of how evidence becomes authority | Research prototype | 1 at Level 2, 1 at Level 1 |
 | CATHEDRAL | [ZOREL-717 and AEGIS](programmes/cathedral/zorel-aegis.md) | Hardware veto specification and layered software guard | Partly specified | 2 at Level 2, 1 at Level 1 |
 | LABYRINTH | [FLUMEN R002](programmes/labyrinth/flumen.md) (flagship) | Correcting a learner whose feedback has silently inverted | Research experiment | 2 at Level 2 |
-| LABYRINTH | [FRI-001 Causal Discovery Benchmark](programmes/labyrinth/fri-001-causal.md) | Choosing interventions that tell causal models apart | Research experiment | 3 at Level 2 |
+| LABYRINTH | [FRI-001 Causal Discovery Benchmark](programmes/labyrinth/fri-001-causal.md) | Choosing interventions that tell causal models apart | Research experiment | 6 at Level 2 |
 | LABYRINTH | [BASA R007](programmes/labyrinth/basa.md) | Carrying learned priors over to new combined tasks | Research experiment | 2 at Level 2 |
 | LABYRINTH | [AURORA R009 and EGAR](programmes/labyrinth/aurora.md) | Deciding when to audit evidence that may share a hidden bias | Research experiment | 3 at Level 2 |
 | WEAVER | [WEAVER OS](programmes/weaver/weaver-os.md) | The canonical repository: signed-authority verifier, policy and release checks | Research prototype | 1 at Level 2 |

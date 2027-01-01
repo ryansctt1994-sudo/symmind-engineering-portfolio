@@ -1,0 +1,14 @@
+{
+  "about": "Frozen versions. tools/check_release.py confirms that each tag still names this commit and these files, and that later work builds on it.",
+  "releases": [
+    {
+      "tag": "v0.1.0-baseline",
+      "commit": "f0eb8fb9669f1b9d1137bc561cd3ac104aa26874",
+      "tree": "66c2bbb6183498860a06ebbc10b0c68ff1b97753",
+      "files": 82,
+      "archive": "symmind-portfolio-draft.zip",
+      "archive_bytes": 133043,
+      "archive_sha256": "abe373127a0b441e31567e6a1852b182717d9d004bd8062b9452d1c332daaa4c"
+    }
+  ]
+}

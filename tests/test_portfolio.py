@@ -1,5 +1,6 @@
 """Each test breaks one rule in a copy of the portfolio and expects the validator to say so."""
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -16,6 +17,13 @@ from validate_portfolio import overclaims, validate  # noqa: E402
 class PortfolioTest(unittest.TestCase):
     def test_the_portfolio_itself_is_consistent(self):
         self.assertEqual(validate(ROOT), [])
+
+    def test_reproduction_workflow_lists_exactly_the_checks_with_public_sources(self):
+        ev = render.Evidence(ROOT)
+        public = {c["id"] for c in ev.checks.values()
+                  if all(ev.sources[s]["kind"] == "git" for s in [c["source"], *c.get("extra_sources", [])])}
+        listed = re.findall(r"^ +- (CHK-\S+)$", (ROOT / ".github/workflows/reproduce.yml").read_text(), re.M)
+        self.assertEqual(sorted(listed), sorted(public))
 
 
 class BrokenCopy(unittest.TestCase):

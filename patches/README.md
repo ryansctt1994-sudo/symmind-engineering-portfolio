@@ -15,4 +15,6 @@ To apply one, run `git apply PATCH` at the root of the source, at the commit or 
 
 To repeat the portfolio's test of a patch, run the check that names it, for example `python tools/reproduce.py CHK-CHRONICLE-PATCHED`. Each record stores the patch's SHA-256, so editing a patch makes its record out of date.
 
+`python tools/reproduce.py CHK-CHRONICLE-READER-VISIBILITY` applies both Chronicle patches in order against the pinned Cathedral source and reruns the Chronicle suite, the reader regression tests and the ledger fault campaign. The original write-order check remains available for comparison.
+
 When a patch is merged, pin the new commit in `evidence/sources.json`, rerun the checks and remove the patch.

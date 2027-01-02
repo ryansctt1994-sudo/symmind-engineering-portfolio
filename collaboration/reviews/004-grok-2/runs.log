@@ -1,0 +1,26 @@
+# Reproduction runs
+PASS CHK-OPEN-BOARD-RULES (84s) {"script_tests": 200, "app_tests": 204, "failed": 0, "problems_closed": 7, "findings_closed": 12, "random_games": 120, "tasks_settled": 206, "violations": 0}
+PASS CHK-OPEN-BOARD-SETTLEMENT (17s) {"control_holds": 1, "problems_confirmed": 7, "problems_not_found": 0}
+EXIT 0
+FAIL CHK-OPEN-BOARD-PAGES (300s) {"script_tests": 200, "app_tests": 214, "failed": 0, "live_board_checks": 24, "second_rules_checks": 18, "demo_checks": 30, "browser_checks_failed": 7}
+EXIT 1
+# Failing lines from that run
+FAIL  a stale tab cannot overwrite a newer log
+FAIL  witness  — TimeoutError: locator.innerText: Timeout 15000ms exceeded.
+FAIL  unprotected copies  — TimeoutError: page.goto: Timeout 30000ms exceeded.
+FAIL  a board on the first rules  — TimeoutError: locator.click: Timeout 15000ms exceeded.
+FAIL  on a phone  — TimeoutError: locator.click: Timeout 15000ms exceeded.
+FAIL  log survives a refresh  — CHAIN INTACT · seq 12 · not money
+FAIL  an edited saved log shows a break and why  — CHAIN INTACT · seq 14 · not money
+# Same build, one journey at a time
+live-settlement-e2e: 20 passed, 0 failed
+live-board-e2e: 29 passed, 0 failed
+open-board-e2e: 31 passed, 1 failed
+FAIL  log survives a refresh  — CHAIN INTACT · seq 12 · not money
+open-board-e2e again: 32 passed, 0 failed
+open-board-e2e on the PR 7 tree: 32 passed, 0 failed
+# G1 sanity check: the tie-break gate removed from the engine, 10 games
+VIOLATION decide settle
+VIOLATION decide settle
+VIOLATION decide settle
+FOUND G1  10 games, 434 accepted moves, 46 settlements {"DECIDE":11,"VERDICT":9,"CANCEL":15,"RELEASE":8,"AGREE":3}: 3 violations

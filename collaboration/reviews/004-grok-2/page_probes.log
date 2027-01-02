@@ -1,0 +1,52 @@
+
+## Offered against accepted
+HELD  P1  1810 seat views over 24 random games, 1903 accepted acts: 0 views where offered and accepted differ, apart from P1b
+FOUND P1b  views where a locked-out seat is still offered a takeover the engine refuses: 17
+HELD  P2  the page says the tie-breaker can decide exactly when it can: 0 mismatches
+NOTE  P3  random views naming joint agreement as the only way out: 22, of which one side could not agree: 17
+HELD  P4  judges offered when funding: 0 disagreements with the engine
+
+## What the page says
+FOUND W1  tie-breaker and worker locked out: page still names joint agreement as the way out
+FOUND W2  claimed, tie-breaker locked out: the payer is still offered asking that tie-breaker
+NOTE  W2b  after that request the card has 1 line(s) and the payer 0 controls
+FOUND W3  a task whose tie-breaker is already locked out can still be claimed
+FOUND W4  a panel of two with one verifier locked out says nothing before the claim
+FOUND W5  a payout signature for a since-locked-out payee is still shown as standing
+FOUND W6  no eligible payee exists: no form, and the page still says to sign
+FOUND W7  after filing, the page does not say which side asked
+FOUND W8  the surviving side can post an offer nobody can accept
+NOTE  W9  a task cancelled after a claim was given up is described as never claimed: true
+
+## One press, no warning
+FOUND Q1  asking the tie-breaker to decide is one press, though it is open at once and cannot be withdrawn
+FOUND Q2  asking to end a claim is one press and does not mention that it leads to a final refund
+FOUND Q3  a worker offering to give the credit back is one press
+HELD  Q4  accepting the other side's offer skips the confirmation
+NOTE  Q5  the decision form opens with zero votes cast after an immediate call of time: true
+
+## In a real browser
+FOUND U1  2 identical takeover boxes; the stranger's earlier request is on top
+FOUND U2  the box does not tell the owner to compare the key with the other device
+FOUND U3  buttons in a takeover box: 1 (nothing refuses a stranger's request)
+FOUND U4  the new device names the button to press and says nothing about comparing keys
+FOUND U5  with only the stranger's request in the copy, neither step asks for a comparison
+NOTE  U6  following those steps moves the payer's 40 to the stranger: true
+FOUND U7  one press on the ask button, right after filing, records a permanent request
+NOTE  U8  controls left to withdraw that request: 0
+FOUND U9  one press revokes one's own key; the text omits stranded credit, dropped offers and the tie-breaker's new power
+FOUND U10  the list headed as the owner's new key holds 4 unrelated seats
+FOUND U11  a confirmation opened for one payee stays open after switching to another
+FOUND U12  a confirmation opened as a first signature stays open and pays at once after the other signature arrives
+FOUND U13  the decision choices do not say the credit will be kept aside for a locked-out worker
+FOUND U14  the tie-breaker is offered ending a fresh claim, unasked, once the payer is locked out
+FOUND U15  the card names joint agreement as the way out; the payer can post an offer that nobody can accept
+FOUND U16  claiming is one press on a task with a locked-out payer; only the card further down says so
+FOUND U17  the first waiting person is preselected and admitted with one press; admission cannot be undone
+FOUND U18  a request whose old key is locked out is still told to go and confirm, with no way forward
+FOUND U19  a stored old log holding a re-spelled key still takes entries here, but no other device will accept it
+FOUND U20  a locked-out seat is offered the takeover, and confirming it only logs a refusal
+HELD  U21  control: a normal decision through the page fails
+HELD  U22  uncaught page errors: 0
+
+held: 6  found: 30  notes: 6

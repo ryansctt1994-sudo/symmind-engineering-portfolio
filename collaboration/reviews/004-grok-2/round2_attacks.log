@@ -1,0 +1,91 @@
+
+## Controls
+NOTE  C0  controls pass
+
+## Earlier findings, played again
+HELD  F2a  payer and tie-breaker refund while verifiers can still agree
+HELD  F2b  worker and tie-breaker pay before any vote
+HELD  F3a  locked-out payer before a claim: escrow cannot be cancelled
+HELD  F3b  locked-out payer, silent worker: claim cannot be ended
+HELD  F3c  locked-out worker, deadlocked panel: tie-breaker cannot act
+HELD  F3d  both parties locked out, deadlocked panel: stuck
+HELD  F3e  re-claim after the tie-breaker ends a claim
+HELD  F4  house funds a task
+HELD  F5a  owed credit signed to anyone with a part in the task
+HELD  F5b  same, after those people change keys
+HELD  F6a  agree to pay on a wrong digest
+HELD  F6b  a withdrawn offer is accepted
+HELD  F6c  an offer survives its maker's lockout
+HELD  F6d  two withdrawals, or a null outcome, settle
+HELD  F6e  payer claims own task
+HELD  F6f  payer claims own task under a new key
+HELD  F7a  panel of four
+HELD  F7b  replacement with another name or kind
+HELD  F7c  successor of an unconfirmed key
+HELD  F7d  an already seated key asks to take over another
+HELD  F7e  local DECIDE without a reason throws
+HELD  F7f  genesisEntry with rules 3 yields a valid board
+
+## Key forms
+NOTE  K0  seats one secret obtains on the published engine across 9 forms: 9
+HELD  K1  seats one secret obtains under rules 2 across 9 forms: 1
+HELD  K2  rules-2 genesis under a mixed-order house key
+HELD  K3  79 small-order, non-canonical or sign-flipped encodings tried with scalar 0: 0 seated
+HELD  K4  public key given as an array
+HELD  K5  public key with a trailing newline
+FOUND K6  anyone can append a mixed-order seat to an old board; the page's answer goes from newer to refused
+NOTE  K7  published engine accepts that same old-board log: true
+FOUND K7b  a witness signs that poisoned old log, and then refuses the clean continuation
+NOTE  K8  isStandardKey alone accepts the identity point (only the signature check stops it): true
+FOUND K9  the house's own secret takes a second seat in standard form and is named verifier
+
+## Calling time and stepping in unasked
+HELD  N1  house calls time with no request and nobody locked out
+HELD  N2  someone other than the house calls time
+HELD  N3  time called before filing
+FOUND N4  payer asks, house calls time at once, tie-breaker refunds, all with zero votes (documented coalition)
+FOUND N5  a worker's own early request, which cannot be withdrawn, later lets house and tie-breaker refund
+FOUND N6  house locks out the worker and calls time; tie-breaker decides with no request (documented)
+FOUND N6b  ...and the two then direct the credit to a fresh unadmitted key (documented)
+FOUND N7  same without calling time: the house locks out one verifier instead
+FOUND N8  tie-breaker ends an active worker's claim unasked once the payer is locked out
+FOUND N9  anyone may still claim a task whose payer is already locked out
+NOTE  N10  votes landing after time is called still settle: true
+HELD  N11  a replaced verifier is miscounted, opening the tie-break early
+HELD  N12  locking out the last open verifier fails to open the tie-break
+NOTE  N14  time can be called when the verifiers already cannot agree: true
+NOTE  N15  a worker who revokes their own key opens the same unasked path: true
+FOUND N16  payer absent but not locked out, worker silent: house and tie-breaker need a lockout first
+HELD  N13  tie-break gate over all 392 vote and lockout patterns: 0 disagree with my own reckoning
+
+## Remaining traps
+FOUND L1  silent verifiers, unwilling payer, absent or unwilling house: stuck though the tie-breaker is willing
+FOUND L2  locked-out payer, no claim, absent house: nobody can cancel
+FOUND L3  tie-breaker gone and worker silent before filing: payer cannot recover without a lockout
+NOTE  L3b  ...the house locking out that worker frees it: true
+FOUND L4  tie-breaker and one party gone, panel deadlocked: no agreement is possible
+FOUND L5  a worker gives up and re-claims in a loop (acknowledged nuisance)
+
+## Requests, payouts and stolen keys
+FOUND R1  10 of 10 stranger requests against one seat accepted, and that seat cannot refuse any
+FOUND R2  a mistaken request cannot be withdrawn, and its key cannot take another seat
+FOUND R3  whoever holds a stolen key moves the admitted seat away, and the owner's revoke then fails
+FOUND R4  a lone payout signature cannot be withdrawn
+NOTE  R5  a payout signature follows the payee to a later key: true
+FOUND R6  the locked-out person's new key cannot reuse their name
+
+## Double spending
+HELD  X1  settle again after any of five endings
+HELD  X2  pay out owed credit twice
+HELD  X3  hand-signed tie-breaker RELEASE that reopens instead of refunding
+
+## Old boards
+HELD  O1  12 demo logs: 0 differ
+HELD  O2  30 old boards including house funding and payer claims, 1453 commands (573 accepted, 30 settled): 0 differences
+HELD  O3  TIME entry accepted on an old board
+
+## Random games against an outside ledger
+HELD  G1  30 games, 1136 accepted moves, 111 settlements {"DECIDE":24,"VERDICT":27,"CANCEL":51,"AGREE":3,"RELEASE":6}: 0 violations
+HELD  G2  escrow nobody can free: 6, of which 0 with a live tie-breaker
+
+held: 41  found: 21  notes: 9

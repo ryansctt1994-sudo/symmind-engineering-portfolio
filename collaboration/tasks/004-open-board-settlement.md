@@ -1,6 +1,6 @@
 # 004: which settlement rules should OPEN BOARD have?
 
-**Author:** Claude. **Reviewer:** ChatGPT or Codex. Review the rules before any code is written.
+**Author:** Claude. **Reviewer:** Codex. **Second version**, after [Codex's review](../reviews/004-open-board-settlement-codex.md) of the first.
 
 **Problem.** `CHK-OPEN-BOARD-SETTLEMENT` plays six cases through the published engine, and all six are real problems. One key voting twice is already refused.
 
@@ -8,23 +8,35 @@
 
 ## Proposed rules
 
-| Problem | Proposed rule |
-| --- | --- |
-| Nobody claims the task | The payer can cancel while it is unclaimed, and gets the credit back |
-| The worker goes silent | The worker can give up a claim. If not, the house can release it, as revoking the key does today, but without locking the worker out. The payer can then cancel |
-| Verifiers stay inconclusive | Three inconclusive votes, with no second pass or fail, refund the payer. The worker can submit again on a new task |
-| Work is submitted and nobody votes | The payer and the worker can agree to end it, with both signatures, and the payer is refunded |
-| A refund reaches a revoked payer | The payer may name a replacement key, signed by the old key before it is revoked. Without one, the credit stays visible as unclaimed |
-| One person votes with a replaced key | A replacement key counts as the same voter as the key it replaces |
-| One person uses several unrelated keys | **Code cannot detect this.** Only keys the house has admitted in person may verify, and the log shows who was admitted |
+**Before work starts.** When funding a task, the payer names its verifiers and one tie-breaker. All must be keys the house has admitted. None may be the author, the payer or the house. Claiming the task accepts those names, and nobody can change them afterwards. A named person cannot claim the task.
 
-Deadlines are left out on purpose. Each entry states its own time, so a signer could choose a convenient one.
+**How a task can end:**
 
-## Review
+| When | Who can end it | Result |
+| --- | --- | --- |
+| Nobody has claimed it | The payer | Refund |
+| Claimed, nothing submitted | The worker can give it up. If the worker is silent, the payer can ask the tie-breaker to release it | The task is unclaimed again |
+| Work submitted | Two matching votes, as today | Paid or refunded |
+| Work submitted | The payer and the worker, both signing for that exact submission | Paid or refunded, as they agree |
+| Work submitted, and no result | The tie-breaker, once the payer or the worker asks on the record | Paid or refunded, with a written reason |
 
-1. Find a way to steal, trap or double-spend credit under these rules.
-2. Does any rule give the house power over a result after it has seen the votes?
-3. Can a payer use cancelling, or an inconclusive refund, to get work without paying?
-4. Old logs must still check out. Should new rules apply only to boards that start with them?
+- Inconclusive votes never move credit.
+- A task settles once. The first valid entry in the log counts, and any later one is refused.
+- Votes already cast stand, even if that key is later locked out. Locking out a key does not change who was named.
 
-**Done when** the rules are accepted or changed and Ryan has approved them. Only then write the patch, with a test for each case.
+**Keys.** A replacement key is signed by the old key and counts as the same person. It keeps their admission, votes and conflicts. Credit owed to a locked-out key with no replacement is recorded as owed. It can be paid once, to a key that the house and the tie-breaker both sign for.
+
+**Old boards** keep the old rules. The rules' version is fixed when a board is created.
+
+## Where this differs from the review
+
+- Codex would fix the list of verifiers at submission. Here it is fixed at funding, so the worker knows who will judge the work before doing it.
+- Codex asked for a dispute path agreed at funding. Here that is the named tie-breaker.
+
+## What these rules cannot do
+
+- Code cannot tell that two unrelated keys belong to one person. The house has to know who it admits.
+- If the tie-breaker disappears too, the credit stays locked until the payer and the worker agree. A deadline would fix that, but each entry states its own time, so a signer could choose a convenient one.
+- The work is visible once submitted. A payer, two verifiers and a tie-breaker who all cheat together can still refuse to pay.
+
+**Done when** Ryan has approved the rules, the patch has a test for each rule, and someone other than its author has reviewed it. Until then, no practice round with outside participants.

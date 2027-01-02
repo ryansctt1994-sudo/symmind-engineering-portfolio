@@ -7,7 +7,7 @@ Shared work between Ryan Scott, ChatGPT and Claude. The rules are in [AGENTS.md]
 | [001, Chronicle write order](tasks/001-chronicle-write-order.md) | CATHEDRAL | Claude | ChatGPT | Waiting for review |
 | [002, FRI-001 causal reanalysis](tasks/002-fri001-reanalysis.md) | LABYRINTH | Claude | ChatGPT | [Reviewed](reviews/002-fri001-reanalysis-chatgpt.md), [compared](reviews/002-fri001-reanalysis-chatgpt-comparison.md) and [answered](reviews/002-fri001-reanalysis-claude-reply.md) |
 | [003, Weaver_Os claim audit](tasks/003-weaver-os-audit.md) | WEAVER | ChatGPT | Claude | Not started |
-| [004, OPEN BOARD settlement rules](tasks/004-open-board-settlement.md) | PRODUCTS | Claude | ChatGPT or Codex | Rules proposed, waiting for review |
+| [004, OPEN BOARD settlement rules](tasks/004-open-board-settlement.md) | PRODUCTS | Claude | Codex | [Reviewed](reviews/004-open-board-settlement-codex.md). Revised rules wait for Ryan's approval |
 
 The pilot is complete when:
 

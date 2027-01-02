@@ -12,52 +12,88 @@ index c4c3fb2..b7db479 100644
  - It cannot protect a key on a device that is already compromised.
 diff --git a/SETTLEMENT.md b/SETTLEMENT.md
 new file mode 100644
-index 0000000..ef3a214
+index 0000000..27b6d0c
 --- /dev/null
 +++ b/SETTLEMENT.md
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,65 @@
 +# Settlement rules, second version
 +
-+A board plays by the rules named in its first entry, for good. Boards without that entry keep the first rules, so old logs still check out. Start one on these rules with `genesisEntry(secret, at, 2)`. The pages do not use them yet.
++A board plays by the rules named in its first entry, for good. Boards without that entry keep the first rules, so old logs still check out. Start one on these rules with `genesisEntry(secret, at, 2)`, and give each board its own start time. The pages do not use these rules yet, and refuse a board that does.
 +
 +## Before the work
 +
 +- The house **admits** people it knows. Only they can judge.
-+- When **funding** a task, the payer names two to nine verifiers and one tie-breaker. The author, the payer and the house cannot be named, and nobody can be named twice.
-+- Claiming the task accepts those names. Nobody can change them, and nobody named can claim.
++- When **funding** a task, the payer names two or three verifiers and one tie-breaker. The author, the payer and the house cannot be named, and nobody can be named twice. The house cannot fund a task.
++- Claiming the task accepts those names. Nobody can change them. Nobody named can claim, and neither can the author or the payer.
 +
 +## How a task ends
 +
-+| When                   | Who                                                                        | Result                                  |
-+| ---------------------- | -------------------------------------------------------------------------- | --------------------------------------- |
-+| Not claimed            | The payer cancels                                                          | Refund                                  |
-+| Claimed, nothing filed | The worker gives it up, or the tie-breaker releases it once the payer asks | Open again                              |
-+| Filed                  | Two matching votes                                                         | Paid or refunded                        |
-+| Filed                  | The payer and the worker sign for the same work and the same result        | Paid or refunded                        |
-+| Filed, no result       | The tie-breaker, once the payer or the worker asks                         | Paid or refunded, with a written reason |
++| When                   | Who                                                                 | Result                                  |
++| ---------------------- | ------------------------------------------------------------------- | --------------------------------------- |
++| Not claimed            | The payer cancels                                                   | Refund                                  |
++| Claimed, nothing filed | The worker gives it up                                              | Open again                              |
++| Claimed, nothing filed | The tie-breaker ends it, once the payer asks                        | Refund                                  |
++| Filed                  | Two matching votes                                                  | Paid or refunded                        |
++| Filed                  | The payer and the worker sign for the same work and the same result | Paid or refunded                        |
++| Filed, no result       | The tie-breaker, once the payer or the worker asks                  | Paid or refunded, with a written reason |
 +
++- **No result** means that the named verifiers can no longer reach two matching votes. If they are only silent, the house can **call time**, and then the tie-breaker can decide. Votes still count until the decision.
++- Nobody can end a task alone after the work is filed.
 +- Inconclusive votes never move credit.
++- Nobody can pay for work whose digest does not match, not even by agreement.
++- An offer to agree can be taken back. It is dropped if its maker is locked out.
 +- A task settles once. Each entry signs the one before it, so if two people act at the same moment, only one entry can go on.
-+- The tie-breaker cannot pay for work whose digest does not match.
++
++## When someone is locked out
++
++- If the payer is locked out before anyone claims, the house can cancel.
++- If the payer or the worker is locked out, the tie-breaker can act without being asked.
 +- A worker who is locked out before filing loses the claim, as under the first rules. Votes already cast stand.
++- Credit owed to someone locked out is kept aside. It is paid once, to a key that the house and the tie-breaker both sign for. Nobody with a part in the task can receive it.
 +
 +## Keys
 +
-+- To change keys, register the new one naming the old one, then confirm with the old one. The new key can do nothing until then. After that it is the same person: same credit, votes, admission and conflicts.
++- One secret can hold one seat. The signature check accepts nine ways of writing its public key, and these rules accept only the standard one.
++- To change keys, register the new one naming the old one, then confirm with the old one. The new key can do nothing until then. After that it is the same person: same name, kind, credit, votes, admission and conflicts.
 +- A locked-out key cannot be replaced.
-+- Credit owed to someone locked out is kept aside. It is paid once, to a key that the house and the tie-breaker both sign for. Neither can receive it.
 +
 +## What these rules cannot do
 +
-+- They cannot tell that two unrelated keys belong to one person. The house has to know who it admits.
-+- If the tie-breaker disappears too, credit stays locked until the payer and the worker agree. Entries state their own time, so a deadline could be cheated.
-+- A payer, two verifiers and a tie-breaker who cheat together can refuse to pay for work they have seen.
-+- A worker whose claim was released can claim the task again. The payer can cancel first.
++**Know who is who.** They cannot tell that two unrelated keys belong to one person. The house has to know who it admits, and who it pays owed credit to.
++
++**Stop people who cheat together.** A payer can refuse to pay for work they have seen with the help of:
++
++- two verifiers;
++- the tie-breaker and the house;
++- the tie-breaker and enough verifiers to block a result. That is one of two, or two of three, so name three if you can.
++
++**Hold back the house.** It can take no part in a task, but by locking keys it can:
++
++- leave the verifiers unable to agree, or remove the tie-breaker;
++- take a claim away before anything is filed;
++- with the tie-breaker's help, end a task and choose who gets the credit owed to someone it locked out.
++
++Every one of these is a signed entry that anyone can see.
++
++**Save everything.**
++
++- If the tie-breaker is gone and there is no result, filed work stays unsettled until the payer and the worker agree. Credit owed on a task also needs the tie-breaker, so it stays aside for good.
++- Credit that a person already held when they were locked out stays on that key. The house can grant new test credit, and everyone can see that it did.
++- There are no deadlines, because entries state their own time and a signer could choose a convenient one.
++- Anyone can claim a task, so someone could claim only to waste time. The payer still gets the credit back.
 diff --git a/src/lib/board/engine.test.ts b/src/lib/board/engine.test.ts
-index 56c7099..e07897c 100644
+index 56c7099..f355fa1 100644
 --- a/src/lib/board/engine.test.ts
 +++ b/src/lib/board/engine.test.ts
-@@ -579,3 +579,394 @@ describe("engine surface", () => {
+@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
+ import { createHash, createPublicKey, verify as verifyBytes } from "node:crypto";
+ import { readFileSync } from "node:fs";
+ import { describe, it } from "node:test";
++import { ed25519 } from "@noble/curves/ed25519.js";
+ import { DEFECTS, FAIL_REASON, HOUSE_PUBLIC_KEY, IDS, NAMES, PIN, SECRETS, STAGES, TITLE } from "./demo.ts";
+ import * as engine from "./engine.ts";
+ import {
+@@ -579,3 +580,586 @@ describe("engine surface", () => {
      assert.equal(source.includes("proto-v0-house-key"), false);
    });
  });
@@ -104,10 +140,12 @@ index 56c7099..e07897c 100644
 +    assert.equal(result.ok, false);
 +    assert.deepEqual({ ...result.state }, { ...before });
 +  }
-+  register(name: string, replaces?: string) {
++  register(name: string, replaces?: string, changes: { name?: string; kind?: "agent" } = {}) {
 +    const secret = madeUp(name);
-+    const cmd = { type: "REGISTER", name: `Person ${name}`, kind: "human", secret, replaces } as const;
-+    const result = apply(this.log, { ...cmd, at: AT }, this.vault);
++    const old = this.state.principals.find((item) => item.id === replaces);
++    const person = { name: old?.name ?? `Person ${name}`, kind: "human", ...changes } as const;
++    const cmd = { type: "REGISTER", ...person, secret, replaces, at: AT } as const;
++    const result = apply(this.log, cmd, this.vault);
 +    this.log = result.log;
 +    if (result.storeSecret) {
 +      this.vault[result.storeSecret.id] = secret;
@@ -148,6 +186,45 @@ index 56c7099..e07897c 100644
 +  }
 +}
 +const REASON = { type: "DECIDE", reason: FAIL_REASON };
++
++/** A public point of order 8. Adding it to a key gives a related key for the same secret. */
++const ORDER_8 = "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a";
++const seedOf = (secret: string) =>
++  Buffer.from(sha256(JSON.stringify(["openboard-ed25519-seed-v1", secret])), "hex");
++
++/** All eight lowercase keys that one secret can sign for. The first is the standard one. */
++function relatedKeys(secret: string): string[] {
++  let point = ed25519.Point.fromHex(publicKeyOf(secret));
++  return Array.from({ length: 8 }, () => {
++    const key = point.toHex();
++    point = point.add(ed25519.Point.fromHex(ORDER_8));
++    return key;
++  });
++}
++
++/** Sign an entry so that it verifies under any form of this secret's key. */
++function signAs(secret: string, publicKey: string, entry: Omit<LogEntry, "sig" | "hash">): LogEntry {
++  const { seq, prev, kind, actorId, at, body } = entry;
++  const text = Buffer.from(JSON.stringify(["sig-v3", seq, prev, kind, actorId, at, engine.stableBody(body)]));
++  const order = ed25519.Point.Fn.ORDER;
++  const number = (...parts: Uint8Array[]) => {
++    const digest = createHash("sha512").update(Buffer.concat(parts)).digest().reverse();
++    return BigInt(`0x${digest.toString("hex")}`) % order;
++  };
++  const { prefix, scalar } = ed25519.utils.getExtendedPublicKey(seedOf(secret));
++  const r = number(prefix, text);
++  const head = ed25519.Point.BASE.multiply(r).toBytes();
++  const s = (r + number(head, Buffer.from(publicKey, "hex"), text) * scalar) % order;
++  const tail = Buffer.from(s.toString(16).padStart(64, "0"), "hex").reverse();
++  const signed = { ...entry, sig: Buffer.concat([head, tail]).toString("hex") };
++  return { ...signed, hash: engine.entryHash(signed) };
++}
++
++function registerAs(log: LogEntry[], secret: string, publicKey: string): LogEntry {
++  const id = engine.principalId(publicKey);
++  const body = { id, name: "One person", kind: "human", publicKey };
++  return signAs(secret, publicKey, { seq: log.length, prev: log.at(-1)!.hash, kind: "REGISTER", actorId: id, at: AT, body });
++}
 +
 +describe("open board, second rules", () => {
 +  it("fixes the rules in the first entry", () => {
@@ -211,9 +288,11 @@ index 56c7099..e07897c 100644
 +
 +  it("needs a full panel of admitted outsiders at funding", () => {
 +    const b = new Board2("xyzta");
-+    b.no("p", { type: "FUND" }, "name two to nine verifiers");
-+    b.no("p", b.panel("x"), "name two to nine verifiers");
-+    b.no("p", b.panel("xyzxyzxyzx"), "name two to nine verifiers");
++    b.no("p", { type: "FUND" }, "name two or three verifiers");
++    b.no("p", b.panel("x"), "name two or three verifiers");
++    b.no("p", b.panel("xyzt"), "name two or three verifiers");
++    b.ok("house", { type: "MINT", toId: HOUSE_ID, amount: 50 });
++    b.no("house", b.panel(), "house operator cannot pay for a task");
 +    b.no("p", b.panel("xx"), "each person can be named once");
 +    b.no("p", b.panel("xy", "y"), "each person can be named once");
 +    const admit = "the house has to admit everyone you name, tie-breaker included";
@@ -235,14 +314,16 @@ index 56c7099..e07897c 100644
 +    const b = new Board2().to("funded");
 +    for (const name of "xt") b.no(name, { type: "CLAIM" }, "anyone named to judge this task cannot claim it");
 +    b.no("a", { type: "CLAIM" }, "author cannot claim");
++    b.no("p", { type: "CLAIM" }, "the payer cannot claim");
 +    b.ok("w", { type: "CLAIM" });
 +  });
 +
 +  it("lets the payer cancel only while nobody has claimed", () => {
 +    const b = new Board2();
-+    b.no("p", { type: "CANCEL" }, "only the payer can cancel");
++    const only = "only the payer can cancel, or the house if the payer is locked out";
++    b.no("p", { type: "CANCEL" }, only);
 +    b.to("funded");
-+    b.no("house", { type: "CANCEL" }, "only the payer can cancel");
++    b.no("house", { type: "CANCEL" }, only);
 +    const forked = b.log;
 +    b.ok("p", { type: "CANCEL" });
 +    b.settled("REFUNDED", "p", 50);
@@ -253,6 +334,12 @@ index 56c7099..e07897c 100644
 +    breaksWith([...claim.log, b.log[forked.length]!], claim.log.length, "sequence gap");
 +    const c = new Board2().to("claimed");
 +    c.no("p", { type: "CANCEL" }, "the task is claimed, so it cannot be cancelled");
++    const d = new Board2().to("funded");
++    d.lock("p");
++    for (const name of "tw") d.no(name, { type: "CANCEL" }, only);
++    d.ok("house", { type: "CANCEL" });
++    d.settled("REFUNDED", "p", 30);
++    assert.equal(d.task.owed, 20);
 +  });
 +
 +  it("frees a claim when the worker gives it up, or the payer asks the tie-breaker", () => {
@@ -267,13 +354,77 @@ index 56c7099..e07897c 100644
 +    b.no("p", { type: "ASK" }, "already asked");
 +    for (const name of ["p", "house"]) b.no(name, { type: "RELEASE" }, only);
 +    b.no("t", { ...REASON, outcome: "REFUNDED" }, "no evidence package on the record");
-+    b.ok("t", { type: "RELEASE" });
++    b.ok("w", { type: "RELEASE" });
 +    assert.equal(b.task.status, "FUNDED");
 +    b.ok("w", { type: "CLAIM" });
 +    b.no("t", { type: "RELEASE" }, only);
-+    b.ok("w", { type: "RELEASE" });
-+    b.ok("p", { type: "CANCEL" });
++    b.ok("p", { type: "ASK" });
++    b.ok("t", { type: "RELEASE" });
 +    b.settled("REFUNDED", "p", 50);
++    b.no("w", { type: "CLAIM" }, "already settled");
++    const c = new Board2().to("claimed");
++    c.lock("p");
++    c.ok("t", { type: "RELEASE" });
++    c.settled("REFUNDED", "p", 30);
++    assert.equal(c.task.owed, 20);
++  });
++
++  it("holds the tie-breaker back while the verifiers can still agree, unless the house calls time", () => {
++    const early = "the verifiers can still agree — if they are silent, the house can call time";
++    const time = { type: "TIME" };
++    const b = new Board2();
++    b.no("house", { type: "ASK" }, "there is nothing to decide yet");
++    b.to("claimed");
++    b.ok("p", { type: "ASK" });
++    b.no("house", time, "no evidence package on the record");
++    b.ok("w", { type: "SUBMIT", transcript: "ran it", manifestHash: sha256(PIN) });
++    b.no("house", time, "neither the payer nor the worker has asked");
++    b.ok("p", { type: "ASK" });
++    for (const name of "ptx") b.no(name, time, "only the house operator calls time");
++    b.no("t", { ...REASON, outcome: "REFUNDED" }, early);
++    b.ok("x", b.vote("x", "PASS"));
++    b.no("t", { ...REASON, outcome: "REFUNDED" }, early);
++    b.ok("house", time);
++    b.no("house", time, "time is already called");
++    const waiting = b.log;
++    b.ok("t", { ...REASON, outcome: "PAID" });
++    b.settled("PAID", "w", 20);
++    b.log = waiting;
++    b.ok("y", b.vote("y", "PASS"));
++    b.settled("PAID", "w", 20);
++    // One pass, one fail, one undecided: no two votes can match any more.
++    const c = new Board2().to("filed");
++    c.ok("w", { type: "ASK" });
++    c.ok("x", c.vote("x", "PASS"));
++    c.ok("y", c.vote("y", "FAIL"));
++    c.no("t", { ...REASON, outcome: "PAID" }, early);
++    c.ok("z", c.vote("z", "INCONCLUSIVE"));
++    c.ok("t", { ...REASON, outcome: "PAID" });
++    c.settled("PAID", "w", 20);
++    // Two fails are as good as two passes, so one fail leaves the same wait.
++    const d = new Board2().to("filed");
++    d.ok("p", { type: "ASK" });
++    d.ok("x", d.vote("x", "FAIL"));
++    d.ok("y", d.vote("y", "INCONCLUSIVE"));
++    d.no("t", { ...REASON, outcome: "REFUNDED" }, early);
++    d.lock("z");
++    d.ok("t", { ...REASON, outcome: "REFUNDED" });
++  });
++
++  it("does not make the tie-breaker wait for a locked-out person to ask", () => {
++    for (const [locked, outcome, owed] of [
++      ["p", "REFUNDED", 20],
++      ["w", "PAID", 20],
++      ["w", "REFUNDED", 0],
++      ["pw", "REFUNDED", 20],
++    ] as const) {
++      const b = new Board2().to("filed");
++      for (const name of "xyz") b.ok(name, b.vote(name, "INCONCLUSIVE"));
++      b.no("t", { ...REASON, outcome }, "neither the payer nor the worker has asked");
++      for (const name of locked) b.lock(name);
++      b.ok("t", { ...REASON, outcome });
++      assert.equal(b.task.owed, owed);
++    }
 +  });
 +
 +  it("lets the tie-breaker decide filed work, only when asked about it", () => {
@@ -293,6 +444,7 @@ index 56c7099..e07897c 100644
 +      for (const name of ["house", "p", "w", "x"]) b.no(name, decide, "only the tie-breaker decides");
 +      b.no("t", { ...decide, outcome: "MINE" }, "outcome must be paid or refunded");
 +      b.no("t", { ...decide, reason: "  short  " }, "a decision needs a written reason");
++      b.no("t", { ...decide, reason: undefined }, "a decision needs a written reason");
 +      b.no("t", { ...decide, reason: "x".repeat(241) }, "reason exceeds sandbox cap");
 +      b.ok("t", decide);
 +      b.settled(outcome, holder, amount);
@@ -300,6 +452,7 @@ index 56c7099..e07897c 100644
 +    }
 +    const bad = new Board2().to("filed", sha256(`${PIN}\n`));
 +    bad.ok("w", { type: "ASK" });
++    bad.ok("house", { type: "TIME" });
 +    assert.match(bad.act("t", { ...REASON, outcome: "PAID" }).reason, /not a pass/);
 +    bad.ok("t", { ...REASON, outcome: "REFUNDED" });
 +  });
@@ -335,6 +488,67 @@ index 56c7099..e07897c 100644
 +    c.ok("p", pay);
 +    c.ok("w", pay);
 +    c.settled("PAID", "w", 20);
++  });
++
++  it("lets an offer be taken back, and drops it when its maker is locked out", () => {
++    const b = new Board2().to("filed");
++    const agree = (outcome: string) => ({ type: "AGREE", submission: b.task.submission, outcome });
++    for (const name of "pw") b.no(name, agree("NONE"), "there is no offer to take back");
++    b.ok("w", agree("REFUNDED"));
++    b.ok("w", agree("NONE"));
++    assert.deepEqual(b.task.offers, { payer: null, worker: null });
++    b.ok("p", agree("REFUNDED"));
++    assert.equal(b.task.escrow, 20);
++    b.lock("b");
++    assert.deepEqual(b.task.offers, { payer: "REFUNDED", worker: null });
++    b.lock("p");
++    assert.deepEqual(b.task.offers, { payer: null, worker: null });
++    b.ok("w", agree("REFUNDED"));
++    assert.equal(b.task.escrow, 20);
++    b.lock("w");
++    assert.deepEqual(b.task.offers, { payer: null, worker: null });
++    // What was signed for a finished task stays on the record.
++    const c = new Board2().to("filed");
++    const pay = { type: "AGREE", submission: c.task.submission, outcome: "PAID" };
++    c.ok("w", pay);
++    c.ok("p", pay);
++    for (const name of "pw") c.lock(name);
++    assert.deepEqual(c.task.offers, { payer: "PAID", worker: "PAID" });
++  });
++
++  it("does not let an agreement pay for work whose digest is wrong", () => {
++    const b = new Board2().to("filed", sha256(`${PIN}\n`));
++    const agree = (outcome: string) => ({ type: "AGREE", submission: b.task.submission, outcome });
++    for (const name of "pw") assert.match(b.act(name, agree("PAID")).reason, /not a pass/);
++    b.ok("p", agree("REFUNDED"));
++    b.ok("w", agree("REFUNDED"));
++    b.settled("REFUNDED", "p", 50);
++  });
++
++  it("gives one secret one seat, however its key is written", () => {
++    const secret = madeUp("one person");
++    const forms = [publicKeyOf(secret).toUpperCase(), ...relatedKeys(secret)];
++    assert.equal(new Set(forms).size, 9);
++    const old = [genesisEntry(madeUp("house"), AT)];
++    const odd = "breaks a rule: that key is not in its standard form";
++    for (const [index, publicKey] of forms.entries()) {
++      // The first rules take all nine, which is why the second rules look.
++      const seat = registerAs(old, secret, publicKey);
++      assert.deepEqual(verifyChain([...old, seat]), { ok: true });
++      const b = new Board2();
++      const entry = registerAs(b.log, secret, publicKey);
++      if (index === 1) assert.deepEqual(verifyChain([...b.log, entry]), { ok: true });
++      else breaksWith([...b.log, entry], b.log.length, odd);
++    }
++    const house = madeUp("house");
++    for (const publicKey of [publicKeyOf(house).toUpperCase(), relatedKeys(house)[1]!]) {
++      const body: LogEntry["body"] = { ...engine.genesisEntry(house, AT, 2).body, publicKey };
++      const first = signAs(house, publicKey, { seq: 0, prev: "GENESIS", kind: "GENESIS", actorId: HOUSE_ID, at: AT, body });
++      breaksWith([first], 0, "the house key is not in its standard form");
++      const { rules: _rules, ...plain } = body;
++      const oldFirst = signAs(house, publicKey, { seq: 0, prev: "GENESIS", kind: "GENESIS", actorId: HOUSE_ID, at: AT, body: plain });
++      assert.deepEqual(verifyChain([oldFirst]), { ok: true });
++    }
 +  });
 +
 +  it("treats a replacement key as the same person", () => {
@@ -376,6 +590,13 @@ index 56c7099..e07897c 100644
 +    b.no("p", { type: "REPLACE", targetId: b.ids.p2 }, "the new key is locked out");
 +    assert.equal(b.register("h2", HOUSE_ID).reason, "no such key to replace");
 +    assert.equal(b.register("n2", "p-nobody").reason, "no such key to replace");
++    const keeps = "a replacement keeps the same name and kind";
++    assert.equal(b.register("y2", b.ids.y, { name: "Someone new" }).reason, keeps);
++    assert.equal(b.register("y2", b.ids.y, { kind: "agent" }).reason, keeps);
++    b.join("y2", b.ids.y);
++    assert.equal(b.register("y3", b.ids.y2).reason, "that key is not confirmed yet");
++    assert.equal(b.register("z", b.ids.y).reason, "that key is already registered");
++    b.ok("y", { type: "REPLACE", targetId: b.ids.y2 });
 +    b.lock("x");
 +    assert.equal(b.register("x2", b.ids.x).reason, "a locked-out key cannot be replaced");
 +    const ask = forge(b.log, "ASK", b.ids.b!, { taskId: "t-none" }, b.vault[b.ids.b!]!);
@@ -397,7 +618,8 @@ index 56c7099..e07897c 100644
 +    for (const name of ["p2", "w", "x"]) b.no(name, payout("p2"), "only the house and the tie-breaker sign for what is owed");
 +    for (const name of ["p", "w2"]) b.no("t", payout(name), "that key cannot receive credit");
 +    b.no("t", { type: "PAYOUT", toId: "p-nobody" }, "that key cannot receive credit");
-+    for (const name of ["house", "t"]) b.no("house", payout(name), "whoever signs for what is owed cannot receive it");
++    const part = "nobody with a part in this task can receive what is owed";
++    for (const name of ["house", "t", "a", "w", "x", "z"]) b.no("house", payout(name), part);
 +    b.ok("house", payout("p2"));
 +    b.no("house", payout("p2"), "already signed");
 +    b.ok("t", payout("p3"));
@@ -406,6 +628,11 @@ index 56c7099..e07897c 100644
 +    b.swap("t", "t2");
 +    b.ok("t2", payout("p4"));
 +    b.settled("REFUNDED", "p4", 20);
++    const c = new Board2().to("filed");
++    c.lock("w");
++    for (const name of "xy") c.ok(name, c.vote(name, "PASS"));
++    assert.equal(c.task.owed, 20);
++    c.no("t", { type: "PAYOUT", toId: c.ids.p }, part);
 +    b.no("house", payout("p3"), "nothing is owed on this task");
 +  });
 +
@@ -445,6 +672,7 @@ index 56c7099..e07897c 100644
 +      "breaks a rule: neither the payer nor the worker has asked",
 +    );
 +    b.ok("w", { type: "ASK" });
++    b.ok("house", { type: "TIME" });
 +    breaksWith(
 +      forge(b.log, "DECIDE", b.ids.t!, { ...body, toId: b.ids.t! }, secret),
 +      b.log.length,
@@ -453,9 +681,16 @@ index 56c7099..e07897c 100644
 +  });
 +});
 diff --git a/src/lib/board/engine.ts b/src/lib/board/engine.ts
-index c41cba8..ecaf10a 100644
+index c41cba8..6be990f 100644
 --- a/src/lib/board/engine.ts
 +++ b/src/lib/board/engine.ts
+@@ -1,5 +1,5 @@
+ import { sha256 } from "./sha256.ts";
+-import { publicKeyOf, signText, verifyText } from "./sign.ts";
++import { isStandardKey, publicKeyOf, signText, verifyText } from "./sign.ts";
+ 
+ export const HOUSE_ID = "op-house";
+ /** Actor on a refusal that no registered key could sign. It can never change state. */
 @@ -10,6 +10,13 @@ export const REASON_MAX = 240;
  export const CRITERIA =
    "PASS only if the worker manifest equals SHA-256 of the pinned input, the raw-log hash equals SHA-256 of the transcript, and two verifiers who are not the author, the payer, the worker, or the house operator agree. A fail on evidence that recomputes must give a written reason. Known defects are excluded from credit. A mismatch is not a pass.";
@@ -481,7 +716,7 @@ index c41cba8..ecaf10a 100644
  };
  
  export type Verdict = {
-@@ -61,11 +72,25 @@ export type Task = {
+@@ -61,11 +72,27 @@ export type Task = {
    transcript: string | null;
    verdicts: Verdict[];
    settlementSeq: number | null;
@@ -492,6 +727,8 @@ index c41cba8..ecaf10a 100644
 +  submission: string | null;
 +  /** The payer or the worker has asked the tie-breaker to step in. */
 +  asked: boolean;
++  /** The house has called time on verifiers who have not voted. */
++  timeCalled: boolean;
 +  /** What the payer and the worker have each signed for. Two that match settle the task. */
 +  offers: { payer: Outcome | null; worker: Outcome | null };
 +  /** Credit that could not be delivered because its owner is locked out. */
@@ -507,7 +744,7 @@ index c41cba8..ecaf10a 100644
    principals: Principal[];
    balances: Record<string, number>;
    tasks: Task[];
-@@ -73,7 +98,14 @@ export type BoardState = {
+@@ -73,7 +100,14 @@ export type BoardState = {
  };
  
  export type Command =
@@ -523,7 +760,7 @@ index c41cba8..ecaf10a 100644
    | { type: "MINT"; actorId: string; toId: string; amount: number; at?: string }
    | {
        type: "POST";
-@@ -84,7 +116,14 @@ export type Command =
+@@ -84,7 +118,14 @@ export type Command =
        bounty: number;
        at?: string;
      }
@@ -539,7 +776,7 @@ index c41cba8..ecaf10a 100644
    | { type: "CLAIM"; actorId: string; taskId: string; at?: string }
    | {
        type: "SUBMIT";
-@@ -95,7 +134,33 @@ export type Command =
+@@ -95,7 +136,35 @@ export type Command =
        at?: string;
      }
    | { type: "VERDICT"; actorId: string; taskId: string; vote: Vote; reason?: string; at?: string }
@@ -554,6 +791,7 @@ index c41cba8..ecaf10a 100644
 +  | { type: "CANCEL"; actorId: string; taskId: string; at?: string }
 +  | { type: "RELEASE"; actorId: string; taskId: string; at?: string }
 +  | { type: "ASK"; actorId: string; taskId: string; at?: string }
++  | { type: "TIME"; actorId: string; taskId: string; at?: string }
 +  | {
 +      type: "DECIDE";
 +      actorId: string;
@@ -567,14 +805,15 @@ index c41cba8..ecaf10a 100644
 +      actorId: string;
 +      taskId: string;
 +      submission: string;
-+      outcome: Outcome;
++      /** NONE takes an offer back. */
++      outcome: Outcome | "NONE";
 +      at?: string;
 +    }
 +  | { type: "PAYOUT"; actorId: string; taskId: string; toId: string; at?: string };
  
  export type ApplyResult = {
    ok: boolean;
-@@ -110,7 +175,14 @@ type Decision = { ok: true; reason: string; body: EntryBody } | { ok: false; rea
+@@ -110,7 +179,14 @@ type Decision = { ok: true; reason: string; body: EntryBody } | { ok: false; rea
  /** A command as the public log can show it: a registration carries its public key, not its secret. */
  type Act =
    | Exclude<Command, { type: "REGISTER" }>
@@ -590,18 +829,18 @@ index c41cba8..ecaf10a 100644
  
  export function principalId(publicKey: string): string {
    return `p-${sha256(publicKey).slice(0, 16)}`;
-@@ -166,8 +238,9 @@ export function seal(
+@@ -166,8 +242,9 @@ export function seal(
    return { ...signed, hash: entryHash(signed) };
  }
  
 -function genesisBody(publicKey: string): EntryBody {
 +function genesisBody(publicKey: string, rules: Rules): EntryBody {
    return {
-+    ...(rules === 2 ? { rules } : {}),
++    ...(rules === 1 ? {} : { rules }),
      id: HOUSE_ID,
      name: "House operator",
      kind: "house",
-@@ -176,11 +249,18 @@ function genesisBody(publicKey: string): EntryBody {
+@@ -176,11 +253,18 @@ function genesisBody(publicKey: string): EntryBody {
    };
  }
  
@@ -622,7 +861,7 @@ index c41cba8..ecaf10a 100644
  const checkedSignatures = new Map<string, boolean>();
  
  /** The entry hash covers the text and the signature, so it is a safe cache key. */
-@@ -213,6 +293,9 @@ function actOf(entry: LogEntry): Act | null {
+@@ -213,6 +297,9 @@ function actOf(entry: LogEntry): Act | null {
    const { body, actorId } = entry;
    const text = (key: string) => String(body[key]);
    const taskId = text("taskId");
@@ -632,7 +871,7 @@ index c41cba8..ecaf10a 100644
    switch (entry.kind) {
      case "REGISTER":
        return {
-@@ -220,6 +303,7 @@ function actOf(entry: LogEntry): Act | null {
+@@ -220,6 +307,7 @@ function actOf(entry: LogEntry): Act | null {
          name: text("name"),
          kind: text("kind") as "human" | "agent",
          publicKey: text("publicKey"),
@@ -640,7 +879,7 @@ index c41cba8..ecaf10a 100644
        };
      case "MINT":
        return { type: "MINT", actorId, toId: text("toId"), amount: Number(body.amount) };
-@@ -233,8 +317,24 @@ function actOf(entry: LogEntry): Act | null {
+@@ -233,8 +321,25 @@ function actOf(entry: LogEntry): Act | null {
          bounty: Number(body.bounty),
        };
      case "FUND":
@@ -655,6 +894,7 @@ index c41cba8..ecaf10a 100644
 +    case "CANCEL":
 +    case "RELEASE":
 +    case "ASK":
++    case "TIME":
        return { type: entry.kind, actorId, taskId };
 +    case "DECIDE":
 +      return { type: "DECIDE", actorId, taskId, outcome, reason: text("reason") };
@@ -665,7 +905,7 @@ index c41cba8..ecaf10a 100644
      case "SUBMIT":
        return {
          type: "SUBMIT",
-@@ -251,8 +351,10 @@ function actOf(entry: LogEntry): Act | null {
+@@ -251,8 +356,10 @@ function actOf(entry: LogEntry): Act | null {
          vote: text("vote") as Vote,
          reason: body.reason === undefined ? undefined : text("reason"),
        };
@@ -677,7 +917,7 @@ index c41cba8..ecaf10a 100644
      default:
        return null;
    }
-@@ -272,7 +374,7 @@ function auditEntry(state: BoardState, entry: LogEntry, seq: number, prev: strin
+@@ -272,9 +379,12 @@ function auditEntry(state: BoardState, entry: LogEntry, seq: number, prev: strin
    if (seq === 0) {
      const publicKey = String(entry.body.publicKey);
      const genesis = entry.kind === "GENESIS" && entry.actorId === HOUSE_ID;
@@ -685,8 +925,13 @@ index c41cba8..ecaf10a 100644
 +    if (!genesis || stableBody(entry.body) !== stableBody(genesisBody(publicKey, rulesOf(entry)))) {
        return broken(seq, "first entry is not a genesis");
      }
++    if (rulesOf(entry) === 2 && !isStandardKey(publicKey)) {
++      return broken(seq, "the house key is not in its standard form");
++    }
      if (!signatureHolds(entry, publicKey)) return broken(seq, "signature does not verify");
-@@ -291,7 +393,7 @@ function auditEntry(state: BoardState, entry: LogEntry, seq: number, prev: strin
+     return { ok: true };
+   }
+@@ -291,7 +401,7 @@ function auditEntry(state: BoardState, entry: LogEntry, seq: number, prev: strin
    const act = actOf(entry);
    if (!act) return broken(seq, "unknown kind of entry");
    if (actorOf(act) !== entry.actorId) return broken(seq, "key does not match its id");
@@ -695,7 +940,7 @@ index c41cba8..ecaf10a 100644
    if (!ruling.ok) return broken(seq, `breaks a rule: ${ruling.reason}`);
    if (stableBody(ruling.body) !== stableBody(entry.body)) {
      return broken(seq, "body is not what the rules produce");
-@@ -312,8 +414,21 @@ function advance(state: BoardState, entry: LogEntry): void {
+@@ -312,8 +422,21 @@ function advance(state: BoardState, entry: LogEntry): void {
    const credit = (id: string, amount: number) => {
      balances[id] = (balances[id] ?? 0) + amount;
    };
@@ -717,7 +962,7 @@ index c41cba8..ecaf10a 100644
      const id = String(body.id);
      const publicKey = String(body.publicKey);
      principals.push({
-@@ -323,6 +438,8 @@ function advance(state: BoardState, entry: LogEntry): void {
+@@ -323,6 +446,8 @@ function advance(state: BoardState, entry: LogEntry): void {
        publicKey,
        fingerprint: fingerprint(publicKey),
        revoked: false,
@@ -726,7 +971,7 @@ index c41cba8..ecaf10a 100644
      });
      balances[id] = 0;
    } else if (entry.kind === "MINT") {
-@@ -346,12 +463,23 @@ function advance(state: BoardState, entry: LogEntry): void {
+@@ -346,12 +471,24 @@ function advance(state: BoardState, entry: LogEntry): void {
        transcript: null,
        verdicts: [],
        settlementSeq: null,
@@ -734,6 +979,7 @@ index c41cba8..ecaf10a 100644
 +      tiebreakerId: null,
 +      submission: null,
 +      asked: false,
++      timeCalled: false,
 +      offers: { payer: null, worker: null },
 +      owed: 0,
 +      payout: { house: null, tiebreaker: null },
@@ -750,7 +996,7 @@ index c41cba8..ecaf10a 100644
    } else if (entry.kind === "CLAIM" && task) {
      task.claimerId = entry.actorId;
      task.status = "CLAIMED";
-@@ -360,6 +488,8 @@ function advance(state: BoardState, entry: LogEntry): void {
+@@ -360,6 +497,8 @@ function advance(state: BoardState, entry: LogEntry): void {
      task.rawLogHash = String(body.rawLogHash);
      task.transcript = String(body.transcript);
      task.status = "SUBMITTED";
@@ -759,7 +1005,7 @@ index c41cba8..ecaf10a 100644
    } else if (entry.kind === "VERDICT" && task) {
      task.verdicts.push({
        verifierId: entry.actorId,
-@@ -368,10 +498,7 @@ function advance(state: BoardState, entry: LogEntry): void {
+@@ -368,10 +507,7 @@ function advance(state: BoardState, entry: LogEntry): void {
        reason: body.reason === undefined ? null : String(body.reason),
      });
      if (body.settlement === "PAID" || body.settlement === "REFUNDED") {
@@ -771,7 +1017,7 @@ index c41cba8..ecaf10a 100644
      } else {
        const { pass, fail } = tally(task);
        task.status = pass >= 1 && fail >= 1 ? "SPLIT" : "SUBMITTED";
-@@ -383,16 +510,63 @@ function advance(state: BoardState, entry: LogEntry): void {
+@@ -383,16 +519,71 @@ function advance(state: BoardState, entry: LogEntry): void {
      // locking out a verifier after seeing how they voted.
      for (const item of tasks) {
        if (item.status === "CLAIMED" && item.claimerId === body.targetId) {
@@ -779,30 +1025,38 @@ index c41cba8..ecaf10a 100644
 -        item.status = "FUNDED";
 +        release(item);
        }
-     }
++      // They can no longer take an offer back, so nobody may take it up.
++      if (item.settlementSeq === null) {
++        if (item.funderId === body.targetId) item.offers.payer = null;
++        if (item.claimerId === body.targetId) item.offers.worker = null;
++      }
++    }
 +  } else if (entry.kind === "ADMIT") {
 +    principals.find((item) => item.id === body.targetId)!.admitted = true;
 +  } else if (entry.kind === "REPLACE") {
 +    replaceKey(state, entry.actorId, String(body.targetId));
 +  } else if (entry.kind === "RELEASE" && task) {
-+    release(task);
++    if (body.settlement === undefined) release(task);
++    else settle(task, body.settlement as Outcome);
 +  } else if (entry.kind === "ASK" && task) {
 +    task.asked = true;
++  } else if (entry.kind === "TIME" && task) {
++    task.timeCalled = true;
 +  } else if ((entry.kind === "CANCEL" || entry.kind === "DECIDE") && task) {
 +    settle(task, body.settlement as Outcome);
 +  } else if (entry.kind === "AGREE" && task) {
-+    if (entry.actorId === task.funderId) task.offers.payer = body.outcome as Outcome;
-+    if (entry.actorId === task.claimerId) task.offers.worker = body.outcome as Outcome;
++    const offer = body.outcome === "NONE" ? null : (body.outcome as Outcome);
++    task.offers[entry.actorId === task.funderId ? "payer" : "worker"] = offer;
 +    if (body.settlement !== undefined) settle(task, body.settlement as Outcome);
 +  } else if (entry.kind === "PAYOUT" && task) {
 +    task.payout[entry.actorId === HOUSE_ID ? "house" : "tiebreaker"] = String(body.toId);
 +    if (body.amount !== undefined) {
 +      credit(String(body.toId), task.owed);
 +      task.owed = 0;
-+    }
-+  }
-+}
-+
+     }
+   }
+ }
+ 
 +/** The new key takes the old one's place everywhere, so to every rule it is the same person. */
 +function replaceKey(state: BoardState, oldId: string, newId: string): void {
 +  const old = state.principals.find((item) => item.id === oldId)!;
@@ -822,9 +1076,9 @@ index c41cba8..ecaf10a 100644
 +    for (const verdict of task.verdicts) verdict.verifierId = swap(verdict.verifierId);
 +    task.payout.house = swap(task.payout.house);
 +    task.payout.tiebreaker = swap(task.payout.tiebreaker);
-   }
- }
- 
++  }
++}
++
  /** State from the entries that check out. It stops at the first break. */
  export function fold(log: LogEntry[]): BoardState {
 -  const state: BoardState = { principals: [], balances: {}, tasks: [], chain: { ok: true } };
@@ -838,20 +1092,21 @@ index c41cba8..ecaf10a 100644
    let prev = "GENESIS";
    for (const [seq, entry] of log.entries()) {
      state.chain = auditEntry(state, entry, seq, prev);
-@@ -426,6 +600,12 @@ function taskRef(cmd: Command): string | null {
+@@ -426,6 +617,13 @@ function taskRef(cmd: Command): string | null {
      case "CLAIM":
      case "SUBMIT":
      case "VERDICT":
 +    case "CANCEL":
 +    case "RELEASE":
 +    case "ASK":
++    case "TIME":
 +    case "DECIDE":
 +    case "AGREE":
 +    case "PAYOUT":
        return cmd.taskId;
      default:
        return null;
-@@ -448,8 +628,23 @@ function fail(reason: string): Decision {
+@@ -448,8 +646,22 @@ function fail(reason: string): Decision {
    return { ok: false, reason };
  }
  
@@ -860,9 +1115,8 @@ index c41cba8..ecaf10a 100644
 +function forNewBoards(act: Act): act is Extract<Act, NewCommand> {
 +  if (act.type === "REGISTER") return act.replaces !== undefined;
 +  if (act.type === "FUND") return act.verifiers !== undefined || act.tiebreakerId !== undefined;
-+  return ["ADMIT", "REPLACE", "CANCEL", "RELEASE", "ASK", "DECIDE", "AGREE", "PAYOUT"].includes(
-+    act.type,
-+  );
++  const kinds = "ADMIT REPLACE CANCEL RELEASE ASK TIME DECIDE AGREE PAYOUT";
++  return kinds.split(" ").includes(act.type);
 +}
 +
 +/** Put an act to the rules this board started with. */
@@ -877,7 +1131,7 @@ index c41cba8..ecaf10a 100644
    const actorId = actorOf(cmd);
    const known = (id: string) => state.principals.some((item) => item.id === id);
    const revoked = (id: string) => state.principals.find((item) => item.id === id)?.revoked ?? false;
-@@ -662,17 +857,221 @@ function judge(state: BoardState, seq: number, cmd: Act): Decision {
+@@ -662,17 +874,272 @@ function judge(state: BoardState, seq: number, cmd: Act): Decision {
    }
  }
  
@@ -890,6 +1144,17 @@ index c41cba8..ecaf10a 100644
 +    amount: task.escrow,
 +    ...(lockedOut ? { owedTo: id } : { toId: id }),
 +  };
++}
++
++/** Could the named verifiers still reach two matching votes? */
++function canStillAgree(state: BoardState, task: Task): boolean {
++  const votes = tally(task);
++  const waiting = task.verifiers.filter(
++    (id) =>
++      !task.verdicts.some((item) => item.verifierId === id) &&
++      !state.principals.find((item) => item.id === id)!.revoked,
++  );
++  return Math.max(votes.pass, votes.fail) + waiting.length >= 2;
 +}
 +
 +const settledReason = (outcome: Outcome) =>
@@ -909,15 +1174,21 @@ index c41cba8..ecaf10a 100644
 +
 +  switch (cmd.type) {
 +    case "REGISTER": {
-+      const ruling = judge(state, seq, cmd);
-+      if (!ruling.ok || cmd.replaces === undefined) return ruling;
++      if (!isStandardKey(cmd.publicKey)) return fail("that key is not in its standard form");
++      if (cmd.replaces === undefined) return judge(state, seq, cmd);
 +      const old = seat(cmd.replaces);
 +      if (!old || old.kind === "house") return fail("no such key to replace");
 +      if (old.revoked) return fail("a locked-out key cannot be replaced");
++      if (old.replaces) return fail("that key is not confirmed yet");
++      if (me) return fail("that key is already registered");
++      const { id, name, kind } = old;
++      if (cmd.name !== name || cmd.kind !== kind) {
++        return fail("a replacement keeps the same name and kind");
++      }
 +      return {
 +        ok: true,
 +        reason: "key registered — it can act once the old key confirms it",
-+        body: { ...ruling.body, replaces: old.id },
++        body: { id: actorId, name, kind, publicKey: cmd.publicKey, replaces: id },
 +      };
 +    }
 +    case "REPLACE": {
@@ -967,8 +1238,9 @@ index c41cba8..ecaf10a 100644
 +    }
 +    const to = seat(cmd.toId);
 +    if (!to || to.revoked || to.replaces) return fail("that key cannot receive credit");
-+    if (to.id === HOUSE_ID || to.id === task.tiebreakerId) {
-+      return fail("whoever signs for what is owed cannot receive it");
++    const { authorId, funderId, claimerId, tiebreakerId, verifiers } = task;
++    if ([HOUSE_ID, authorId, funderId, claimerId, tiebreakerId, ...verifiers].includes(to.id)) {
++      return fail("nobody with a part in this task can receive what is owed");
 +    }
 +    if (task.payout[isHouse ? "house" : "tiebreaker"] === to.id) return fail("already signed");
 +    const both = task.payout[isHouse ? "tiebreaker" : "house"] === to.id;
@@ -983,14 +1255,20 @@ index c41cba8..ecaf10a 100644
 +  const filed = task.status === "SUBMITTED" || task.status === "SPLIT";
 +  const isPayer = actorId === task.funderId;
 +  const isWorker = actorId === task.claimerId;
++  const isTiebreaker = actorId === task.tiebreakerId;
++  const lockedOut = (id: string | null) => id !== null && seat(id)!.revoked;
++  const payerOut = lockedOut(task.funderId);
++  /** Someone locked out cannot ask, so the tie-breaker does not have to wait for it. */
++  const mayStepIn = task.asked || payerOut || lockedOut(task.claimerId);
 +  switch (cmd.type) {
 +    case "FUND": {
++      if (actorId === HOUSE_ID) return fail("house operator cannot pay for a task");
 +      const ruling = judge(state, seq, cmd);
 +      if (!ruling.ok) return ruling;
 +      const verifiers = cmd.verifiers ?? [];
 +      const tiebreakerId = cmd.tiebreakerId ?? "";
 +      const named = [...verifiers, tiebreakerId];
-+      if (verifiers.length < 2 || verifiers.length > 9) return fail("name two to nine verifiers");
++      if (verifiers.length < 2 || verifiers.length > 3) return fail("name two or three verifiers");
 +      if (new Set(named).size !== named.length) return fail("each person can be named once");
 +      if (named.some((id) => !seat(id)?.admitted)) {
 +        return fail("the house has to admit everyone you name, tie-breaker included");
@@ -1005,9 +1283,10 @@ index c41cba8..ecaf10a 100644
 +      };
 +    }
 +    case "CLAIM": {
-+      if (task.verifiers.includes(actorId) || actorId === task.tiebreakerId) {
++      if (task.verifiers.includes(actorId) || isTiebreaker) {
 +        return fail("anyone named to judge this task cannot claim it");
 +      }
++      if (isPayer) return fail("the payer cannot claim");
 +      return judge(state, seq, cmd);
 +    }
 +    case "VERDICT": {
@@ -1019,7 +1298,9 @@ index c41cba8..ecaf10a 100644
 +      return { ...ruling, body: { ...vote, ...payment(state, task, settlement as Outcome) } };
 +    }
 +    case "CANCEL": {
-+      if (!isPayer) return fail("only the payer can cancel");
++      if (!isPayer && !(payerOut && actorId === HOUSE_ID)) {
++        return fail("only the payer can cancel, or the house if the payer is locked out");
++      }
 +      if (task.status !== "FUNDED") return fail("the task is claimed, so it cannot be cancelled");
 +      return {
 +        ok: true,
@@ -1029,10 +1310,16 @@ index c41cba8..ecaf10a 100644
 +    }
 +    case "RELEASE": {
 +      if (task.status !== "CLAIMED") return fail("there is no open claim");
-+      if (!isWorker && !(actorId === task.tiebreakerId && task.asked)) {
++      if (isWorker) return { ok: true, reason: "claim released — the task is open again", body };
++      if (!isTiebreaker || !mayStepIn) {
 +        return fail("only the worker can give up a claim, or the tie-breaker once the payer asks");
 +      }
-+      return { ok: true, reason: "claim released — the task is open again", body };
++      // Reopening it would let the same person claim it again before the payer could cancel.
++      return {
++        ok: true,
++        reason: settledReason("REFUNDED"),
++        body: { ...body, ...payment(state, task, "REFUNDED") },
++      };
 +    }
 +    case "ASK": {
 +      if (!filed && task.status !== "CLAIMED") return fail("there is nothing to decide yet");
@@ -1040,11 +1327,25 @@ index c41cba8..ecaf10a 100644
 +      if (task.asked) return fail("already asked");
 +      return { ok: true, reason: "the tie-breaker has been asked to step in", body };
 +    }
-+    case "DECIDE": {
-+      const reason = cmd.reason.trim();
-+      if (actorId !== task.tiebreakerId) return fail("only the tie-breaker decides");
++    case "TIME": {
++      if (actorId !== HOUSE_ID) return fail("only the house operator calls time");
 +      if (!filed) return fail("no evidence package on the record");
-+      if (!task.asked) return fail("neither the payer nor the worker has asked");
++      if (!mayStepIn) return fail("neither the payer nor the worker has asked");
++      if (task.timeCalled) return fail("time is already called");
++      return {
++        ok: true,
++        reason: "time called — the tie-breaker can decide without the missing votes",
++        body,
++      };
++    }
++    case "DECIDE": {
++      const reason = (cmd.reason ?? "").trim();
++      if (!isTiebreaker) return fail("only the tie-breaker decides");
++      if (!filed) return fail("no evidence package on the record");
++      if (!mayStepIn) return fail("neither the payer nor the worker has asked");
++      if (!task.timeCalled && canStillAgree(state, task)) {
++        return fail("the verifiers can still agree — if they are silent, the house can call time");
++      }
 +      if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
 +      if (reason.length < REASON_MIN) return fail("a decision needs a written reason");
 +      if (reason.length > REASON_MAX) return fail("reason exceeds sandbox cap");
@@ -1060,19 +1361,23 @@ index c41cba8..ecaf10a 100644
 +      if (!isPayer && !isWorker) return fail("only the payer and the worker can agree");
 +      if (!filed) return fail("no evidence package on the record");
 +      if (cmd.submission !== task.submission) return fail("that is not the work on the record");
-+      if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
-+      const payer = isPayer ? cmd.outcome : task.offers.payer;
-+      const worker = isWorker ? cmd.outcome : task.offers.worker;
-+      if (payer === task.offers.payer && worker === task.offers.worker) {
-+        return fail("already signed");
++      const offer = cmd.outcome === "NONE" ? null : cmd.outcome;
++      if (offer !== null && !isOutcome(offer)) return fail("outcome must be paid or refunded");
++      const mismatch = mismatchReason(task.pinnedInput, task.manifestHash ?? "");
++      if (offer === "PAID" && mismatch) return fail(mismatch);
++      const { payer, worker } = task.offers;
++      if (offer === (isPayer ? payer : worker)) {
++        return fail(offer === null ? "there is no offer to take back" : "already signed");
 +      }
 +      const signed = { ...body, submission: cmd.submission, outcome: cmd.outcome };
-+      if (payer !== worker)
++      if (offer === null) return { ok: true, reason: "offer taken back", body: signed };
++      if (offer !== (isPayer ? worker : payer)) {
 +        return { ok: true, reason: "signed — waiting for the other", body: signed };
++      }
 +      return {
 +        ok: true,
-+        reason: settledReason(cmd.outcome),
-+        body: { ...signed, ...payment(state, task, cmd.outcome) },
++        reason: settledReason(offer),
++        body: { ...signed, ...payment(state, task, offer) },
 +      };
 +    }
 +    default: {
@@ -1101,7 +1406,7 @@ index c41cba8..ecaf10a 100644
    }
    const { actorId } = cmd;
    const secret = Object.hasOwn(vault, actorId) ? vault[actorId]! : null;
-@@ -681,7 +1080,7 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
+@@ -681,7 +1148,7 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
    if (seat && seat.publicKey !== publicKeyOf(secret)) {
      return { ...fail("local key does not match this seat"), actorId, secret: null };
    }
@@ -1110,7 +1415,7 @@ index c41cba8..ecaf10a 100644
  }
  
  const brokenReason = (at: number) => `log is broken at seq ${at} — nothing can be added to it`;
-@@ -766,7 +1165,8 @@ export function roster(
+@@ -766,7 +1233,8 @@ export function roster(
          item.kind !== "house" &&
          item.id !== task.authorId &&
          item.id !== task.claimerId &&
@@ -1121,17 +1426,17 @@ index c41cba8..ecaf10a 100644
      .map((item) => {
        const verdict = task.verdicts.find((entry) => entry.verifierId === item.id);
 diff --git a/src/lib/board/mutants.transcript.txt b/src/lib/board/mutants.transcript.txt
-index b486a57..92e30c1 100644
+index b486a57..bd2bcc0 100644
 --- a/src/lib/board/mutants.transcript.txt
 +++ b/src/lib/board/mutants.transcript.txt
 @@ -1,5 +1,5 @@
  # Open Board mutation transcript
 -Ran: 2027-01-01T21:32:48.504Z
-+Ran: 2027-01-02T01:14:12.861Z
++Ran: 2027-01-02T01:55:05.741Z
  Node: v22.24.0
  Live sources were not modified. Each row is a copied source with one change.
  
-@@ -29,73 +29,120 @@ M6  lockout cancels votes  exit=1  KILLED
+@@ -29,73 +29,133 @@ M6  lockout cancels votes  exit=1  KILLED
  named test present in failure: yes
  reading: cancelling a cast vote lets the house undo a verdict it does not like.
  
@@ -1202,126 +1507,264 @@ index b486a57..92e30c1 100644
 -KILLED    engine.ts:681  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
 -KILLED    engine.ts:695  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
 -KILLED    engine.ts:702  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
-+GUARD SWEEP  113 engine, 11 witness, 6 keyfile, 6 sync, 2 device refusals, one deleted per run
-+KILLED    engine.ts:369  if (!wellFormed(entry)) return broken(seq, "malformed entry");
-+KILLED    engine.ts:370  if (entry.seq !== seq) return broken(seq, "sequence gap");
-+KILLED    engine.ts:371  if (entry.prev !== prev) return broken(seq, "prev link broken");
-+KILLED    engine.ts:372  if (entryHash(entry) !== entry.hash) return broken(seq, "hash mismatch");
-+KILLED    engine.ts:377  if (!genesis || stableBody(entry.body) !== stableBody(genesisBody(publicKey, rulesOf(entry)))) { return broken(seq, "first entry is not a genesis"); }
-+KILLED    engine.ts:380  if (!signatureHolds(entry, publicKey)) return broken(seq, "signature does not verify");
-+KILLED    engine.ts:389  if (!publicKey) return broken(seq, "signed by an unknown key");
-+KILLED    engine.ts:390  if (!signatureHolds(entry, publicKey)) return broken(seq, "signature does not verify");
-+KILLED    engine.ts:394  if (!act) return broken(seq, "unknown kind of entry");
-+KILLED    engine.ts:395  if (actorOf(act) !== entry.actorId) return broken(seq, "key does not match its id");
-+KILLED    engine.ts:397  if (!ruling.ok) return broken(seq, `breaks a rule: ${ruling.reason}`);
-+KILLED    engine.ts:398  if (stableBody(ruling.body) !== stableBody(entry.body)) { return broken(seq, "body is not what the rules produce"); }
-+KILLED    engine.ts:585  if (log.length === 0) return broken(0, "log is empty");
-+KILLED    engine.ts:587  if (houseKey !== undefined && principals[0]?.publicKey !== houseKey) { return broken(0, "not the expected house key"); }
-+KILLED    engine.ts:642  if (forNewBoards(act)) return fail("this board started under the first rules, which lack that");
-+KILLED    engine.ts:654  if (!known(actorId)) return fail("unknown key");
-+KILLED    engine.ts:655  if (revoked(actorId)) return fail("revoked key is locked out");
-+KILLED    engine.ts:661  if (name.length < 2 || name.length > 32) return fail("name must be 2–32 characters");
-+KILLED    engine.ts:662  if (!/^[A-Za-z0-9 .'-]+$/.test(name)) return fail("name uses letters, numbers, and spaces");
-+KILLED    engine.ts:663  if (cmd.kind !== "human" && cmd.kind !== "agent") return fail("kind must be human or agent");
-+KILLED    engine.ts:664  if ( known(actorId) || state.principals.some((item) => item.name.toLowerCase() === name.toLowerCase()) ) { return fail("that key is already registered"); }
-+KILLED    engine.ts:677  if (actorId !== HOUSE_ID) return fail("only the house operator mints test credit");
-+KILLED    engine.ts:678  if (!known(cmd.toId)) return fail("unknown key");
-+KILLED    engine.ts:679  if (revoked(cmd.toId)) return fail("revoked key is locked out");
-+KILLED    engine.ts:680  if (!Number.isInteger(cmd.amount) || cmd.amount < 1 || cmd.amount > 100) { return fail("mint must be 1–100 test credit"); }
-+KILLED    engine.ts:690  if (actorId === HOUSE_ID) return fail("house operator cannot claim, author, or verify");
-+KILLED    engine.ts:692  if (cmd.pinnedInput.length === 0) return fail("criteria required — pinned input is empty");
-+KILLED    engine.ts:693  if (cmd.knownDefects.trim().length === 0) { return fail("known defects must be disclosed, even if none"); }
-+KILLED    engine.ts:696  if (title.length < 3 || title.length > 80) return fail("title required");
-+KILLED    engine.ts:697  if (cmd.pinnedInput.length > 200) return fail("pinned input exceeds sandbox cap");
-+KILLED    engine.ts:698  if (cmd.knownDefects.trim().length > 240) return fail("known defects exceed sandbox cap");
-+KILLED    engine.ts:699  if (!Number.isInteger(cmd.bounty) || cmd.bounty < 1 || cmd.bounty > 100) { return fail("bounty must be 1–100 test credit"); }
-+KILLED    engine.ts:719  if (!task) return fail("no such task");
-+KILLED    engine.ts:720  if (task.status !== "OPEN") return fail("escrow already locked");
-+KILLED    engine.ts:721  if ((state.balances[actorId] ?? 0) < task.bounty) return fail("insufficient test credit to fund escrow");
-+KILLED    engine.ts:730  if (actorId === HOUSE_ID) return fail("house operator cannot claim, author, or verify");
-+KILLED    engine.ts:732  if (!task) return fail("no such task");
-+KILLED    engine.ts:733  if (task.status === "PAID" || task.status === "REFUNDED") return fail("already settled");
-+KILLED    engine.ts:734  if (task.status !== "FUNDED") { return fail( task.status === "OPEN" ? "escrow must be funded before claim" : "task is not open for claim", ); }
-+KILLED    engine.ts:741  if (actorId === task.authorId) return fail("author cannot claim");
-+KILLED    engine.ts:750  if (!task) return fail("no such task");
-+KILLED    engine.ts:751  if (task.status === "PAID" || task.status === "REFUNDED") return fail("already settled");
-+KILLED    engine.ts:752  if (actorId !== task.claimerId) return fail("not the claimant");
-+KILLED    engine.ts:753  if (task.status !== "CLAIMED") return fail("task is not awaiting evidence");
-+KILLED    engine.ts:754  if (cmd.transcript.trim().length === 0 || cmd.manifestHash.trim().length === 0) { return fail("evidence manifest and raw-log hash required — absence is not a pass"); }
-+KILLED    engine.ts:757  if (cmd.transcript.length > 500) return fail("transcript exceeds sandbox cap");
-+KILLED    engine.ts:758  if (!isSha256Hex(cmd.manifestHash)) return fail("manifest hash must be a SHA-256 hex digest");
-+KILLED    engine.ts:771  if (actorId === HOUSE_ID) return fail("house operator cannot claim, author, or verify");
-+KILLED    engine.ts:773  if (!task) return fail("no such task");
-+KILLED    engine.ts:774  if (task.status === "PAID" || task.status === "REFUNDED") return fail("already settled");
-+KILLED    engine.ts:775  if (task.status !== "SUBMITTED" && task.status !== "SPLIT") { return fail( cmd.vote === "PASS" ? "absence is not a pass" : "no evidence package on the record", ); }
-+KILLED    engine.ts:780  if (actorId === task.authorId || actorId === task.claimerId) { return fail("verifier must not be author, worker, or operator"); }
-+KILLED    engine.ts:783  if (actorId === task.funderId) return fail("verifier must not be the payer");
-+KILLED    engine.ts:784  if (task.verdicts.some((item) => item.verifierId === actorId)) return fail("duplicate verifier");
-+KILLED    engine.ts:786  if (cmd.vote !== "PASS" && cmd.vote !== "FAIL" && cmd.vote !== "INCONCLUSIVE") { return fail("vote must be pass, fail, or inconclusive"); }
-+KILLED    engine.ts:791  if (mismatch) return fail(mismatch);
-+KILLED    engine.ts:794  if (cmd.vote === "FAIL" && !mismatch && why.length < REASON_MIN) { return fail("evidence recomputes — a fail needs a written reason"); }
-+KILLED    engine.ts:797  if (why.length > REASON_MAX) return fail("reason exceeds sandbox cap");
-+KILLED    engine.ts:838  if (actorId !== HOUSE_ID && actorId !== cmd.targetId) { return fail("only the house operator or the key itself can revoke"); }
-+KILLED    engine.ts:842  if (!target) return fail("unknown key");
-+KILLED    engine.ts:843  if (target.kind === "house") return fail("house operator is labelled, not deleted, in this sandbox");
-+KILLED    engine.ts:845  if (target.revoked) return fail("key already revoked");
-+KILLED    engine.ts:882  if (cmd.type !== "REGISTER" && !me) return fail("unknown key");
-+KILLED    engine.ts:883  if (me?.revoked) return fail("revoked key is locked out");
-+KILLED    engine.ts:884  if (me?.replaces) return fail("the old key has to confirm this one before it can act");
-+KILLED    engine.ts:891  if (!old || old.kind === "house") return fail("no such key to replace");
-+KILLED    engine.ts:892  if (old.revoked) return fail("a locked-out key cannot be replaced");
-+KILLED    engine.ts:901  if (target?.replaces !== actorId) return fail("that key has not asked to replace this one");
-+KILLED    engine.ts:902  if (target.revoked) return fail("the new key is locked out");
-+KILLED    engine.ts:911  if (actorId !== HOUSE_ID) return fail("only the house operator admits people");
-+KILLED    engine.ts:912  if (!target || target.kind === "house") return fail("unknown key");
-+KILLED    engine.ts:913  if (target.revoked) return fail("revoked key is locked out");
-+KILLED    engine.ts:914  if (target.replaces) return fail("that key is not confirmed yet");
-+KILLED    engine.ts:915  if (target.admitted) return fail("already admitted");
-+KILLED    engine.ts:923  if (seat(cmd.toId)?.replaces) return fail("that key is not confirmed yet");
-+KILLED    engine.ts:936  if (!task) return fail("no such task");
-+KILLED    engine.ts:940  if (task.owed === 0) return fail("nothing is owed on this task");
-+KILLED    engine.ts:941  if (!isHouse && actorId !== task.tiebreakerId) { return fail("only the house and the tie-breaker sign for what is owed"); }
-+KILLED    engine.ts:945  if (!to || to.revoked || to.replaces) return fail("that key cannot receive credit");
-+KILLED    engine.ts:946  if (to.id === HOUSE_ID || to.id === task.tiebreakerId) { return fail("whoever signs for what is owed cannot receive it"); }
-+KILLED    engine.ts:949  if (task.payout[isHouse ? "house" : "tiebreaker"] === to.id) return fail("already signed");
-+KILLED    engine.ts:957  if (task.settlementSeq !== null) return fail("already settled");
-+KILLED    engine.ts:969  if (verifiers.length < 2 || verifiers.length > 9) return fail("name two to nine verifiers");
-+KILLED    engine.ts:970  if (new Set(named).size !== named.length) return fail("each person can be named once");
-+KILLED    engine.ts:971  if (named.some((id) => !seat(id)?.admitted)) { return fail("the house has to admit everyone you name, tie-breaker included"); }
-+KILLED    engine.ts:974  if (named.some((id) => seat(id)?.revoked)) return fail("a locked-out key cannot be named");
-+KILLED    engine.ts:975  if (named.includes(actorId) || named.includes(task.authorId)) { return fail("the author and the payer cannot be named"); }
-+KILLED    engine.ts:984  if (task.verifiers.includes(actorId) || actorId === task.tiebreakerId) { return fail("anyone named to judge this task cannot claim it"); }
-+KILLED    engine.ts:992  if (!task.verifiers.includes(actorId)) return fail("not a verifier named for this task");
-+KILLED    engine.ts:998  if (!isPayer) return fail("only the payer can cancel");
-+KILLED    engine.ts:999  if (task.status !== "FUNDED") return fail("the task is claimed, so it cannot be cancelled");
-+KILLED    engine.ts:1007  if (task.status !== "CLAIMED") return fail("there is no open claim");
-+KILLED    engine.ts:1008  if (!isWorker && !(actorId === task.tiebreakerId && task.asked)) { return fail("only the worker can give up a claim, or the tie-breaker once the payer asks"); }
-+KILLED    engine.ts:1014  if (!filed && task.status !== "CLAIMED") return fail("there is nothing to decide yet");
-+KILLED    engine.ts:1015  if (!isPayer && !(isWorker && filed)) return fail("not yours to ask about");
-+KILLED    engine.ts:1016  if (task.asked) return fail("already asked");
-+KILLED    engine.ts:1021  if (actorId !== task.tiebreakerId) return fail("only the tie-breaker decides");
-+KILLED    engine.ts:1022  if (!filed) return fail("no evidence package on the record");
-+KILLED    engine.ts:1023  if (!task.asked) return fail("neither the payer nor the worker has asked");
-+KILLED    engine.ts:1024  if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
-+KILLED    engine.ts:1025  if (reason.length < REASON_MIN) return fail("a decision needs a written reason");
-+KILLED    engine.ts:1026  if (reason.length > REASON_MAX) return fail("reason exceeds sandbox cap");
-+KILLED    engine.ts:1028  if (cmd.outcome === "PAID" && mismatch) return fail(mismatch);
-+KILLED    engine.ts:1036  if (!isPayer && !isWorker) return fail("only the payer and the worker can agree");
-+KILLED    engine.ts:1037  if (!filed) return fail("no evidence package on the record");
-+KILLED    engine.ts:1038  if (cmd.submission !== task.submission) return fail("that is not the work on the record");
-+KILLED    engine.ts:1039  if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
-+KILLED    engine.ts:1042  if (payer === task.offers.payer && worker === task.offers.worker) { return fail("already signed"); }
-+KILLED    engine.ts:1072  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
-+KILLED    engine.ts:1078  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
-+KILLED    engine.ts:1080  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
-+KILLED    engine.ts:1094  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
-+KILLED    engine.ts:1101  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
++GUARD SWEEP  126 engine, 11 witness, 6 keyfile, 8 sync, 2 device refusals, one deleted per run
++KILLED    engine.ts:374  if (!wellFormed(entry)) return broken(seq, "malformed entry");
++KILLED    engine.ts:375  if (entry.seq !== seq) return broken(seq, "sequence gap");
++KILLED    engine.ts:376  if (entry.prev !== prev) return broken(seq, "prev link broken");
++KILLED    engine.ts:377  if (entryHash(entry) !== entry.hash) return broken(seq, "hash mismatch");
++KILLED    engine.ts:382  if (!genesis || stableBody(entry.body) !== stableBody(genesisBody(publicKey, rulesOf(entry)))) { return broken(seq, "first entry is not a genesis"); }
++KILLED    engine.ts:385  if (rulesOf(entry) === 2 && !isStandardKey(publicKey)) { return broken(seq, "the house key is not in its standard form"); }
++KILLED    engine.ts:388  if (!signatureHolds(entry, publicKey)) return broken(seq, "signature does not verify");
++KILLED    engine.ts:397  if (!publicKey) return broken(seq, "signed by an unknown key");
++KILLED    engine.ts:398  if (!signatureHolds(entry, publicKey)) return broken(seq, "signature does not verify");
++KILLED    engine.ts:402  if (!act) return broken(seq, "unknown kind of entry");
++KILLED    engine.ts:403  if (actorOf(act) !== entry.actorId) return broken(seq, "key does not match its id");
++KILLED    engine.ts:405  if (!ruling.ok) return broken(seq, `breaks a rule: ${ruling.reason}`);
++KILLED    engine.ts:406  if (stableBody(ruling.body) !== stableBody(entry.body)) { return broken(seq, "body is not what the rules produce"); }
++KILLED    engine.ts:602  if (log.length === 0) return broken(0, "log is empty");
++KILLED    engine.ts:604  if (houseKey !== undefined && principals[0]?.publicKey !== houseKey) { return broken(0, "not the expected house key"); }
++KILLED    engine.ts:659  if (forNewBoards(act)) return fail("this board started under the first rules, which lack that");
++KILLED    engine.ts:671  if (!known(actorId)) return fail("unknown key");
++KILLED    engine.ts:672  if (revoked(actorId)) return fail("revoked key is locked out");
++KILLED    engine.ts:678  if (name.length < 2 || name.length > 32) return fail("name must be 2–32 characters");
++KILLED    engine.ts:679  if (!/^[A-Za-z0-9 .'-]+$/.test(name)) return fail("name uses letters, numbers, and spaces");
++KILLED    engine.ts:680  if (cmd.kind !== "human" && cmd.kind !== "agent") return fail("kind must be human or agent");
++KILLED    engine.ts:681  if ( known(actorId) || state.principals.some((item) => item.name.toLowerCase() === name.toLowerCase()) ) { return fail("that key is already registered"); }
++KILLED    engine.ts:694  if (actorId !== HOUSE_ID) return fail("only the house operator mints test credit");
++KILLED    engine.ts:695  if (!known(cmd.toId)) return fail("unknown key");
++KILLED    engine.ts:696  if (revoked(cmd.toId)) return fail("revoked key is locked out");
++KILLED    engine.ts:697  if (!Number.isInteger(cmd.amount) || cmd.amount < 1 || cmd.amount > 100) { return fail("mint must be 1–100 test credit"); }
++KILLED    engine.ts:707  if (actorId === HOUSE_ID) return fail("house operator cannot claim, author, or verify");
++KILLED    engine.ts:709  if (cmd.pinnedInput.length === 0) return fail("criteria required — pinned input is empty");
++KILLED    engine.ts:710  if (cmd.knownDefects.trim().length === 0) { return fail("known defects must be disclosed, even if none"); }
++KILLED    engine.ts:713  if (title.length < 3 || title.length > 80) return fail("title required");
++KILLED    engine.ts:714  if (cmd.pinnedInput.length > 200) return fail("pinned input exceeds sandbox cap");
++KILLED    engine.ts:715  if (cmd.knownDefects.trim().length > 240) return fail("known defects exceed sandbox cap");
++KILLED    engine.ts:716  if (!Number.isInteger(cmd.bounty) || cmd.bounty < 1 || cmd.bounty > 100) { return fail("bounty must be 1–100 test credit"); }
++KILLED    engine.ts:736  if (!task) return fail("no such task");
++KILLED    engine.ts:737  if (task.status !== "OPEN") return fail("escrow already locked");
++KILLED    engine.ts:738  if ((state.balances[actorId] ?? 0) < task.bounty) return fail("insufficient test credit to fund escrow");
++KILLED    engine.ts:747  if (actorId === HOUSE_ID) return fail("house operator cannot claim, author, or verify");
++KILLED    engine.ts:749  if (!task) return fail("no such task");
++KILLED    engine.ts:750  if (task.status === "PAID" || task.status === "REFUNDED") return fail("already settled");
++KILLED    engine.ts:751  if (task.status !== "FUNDED") { return fail( task.status === "OPEN" ? "escrow must be funded before claim" : "task is not open for claim", ); }
++KILLED    engine.ts:758  if (actorId === task.authorId) return fail("author cannot claim");
++KILLED    engine.ts:767  if (!task) return fail("no such task");
++KILLED    engine.ts:768  if (task.status === "PAID" || task.status === "REFUNDED") return fail("already settled");
++KILLED    engine.ts:769  if (actorId !== task.claimerId) return fail("not the claimant");
++KILLED    engine.ts:770  if (task.status !== "CLAIMED") return fail("task is not awaiting evidence");
++KILLED    engine.ts:771  if (cmd.transcript.trim().length === 0 || cmd.manifestHash.trim().length === 0) { return fail("evidence manifest and raw-log hash required — absence is not a pass"); }
++KILLED    engine.ts:774  if (cmd.transcript.length > 500) return fail("transcript exceeds sandbox cap");
++KILLED    engine.ts:775  if (!isSha256Hex(cmd.manifestHash)) return fail("manifest hash must be a SHA-256 hex digest");
++KILLED    engine.ts:788  if (actorId === HOUSE_ID) return fail("house operator cannot claim, author, or verify");
++KILLED    engine.ts:790  if (!task) return fail("no such task");
++KILLED    engine.ts:791  if (task.status === "PAID" || task.status === "REFUNDED") return fail("already settled");
++KILLED    engine.ts:792  if (task.status !== "SUBMITTED" && task.status !== "SPLIT") { return fail( cmd.vote === "PASS" ? "absence is not a pass" : "no evidence package on the record", ); }
++KILLED    engine.ts:797  if (actorId === task.authorId || actorId === task.claimerId) { return fail("verifier must not be author, worker, or operator"); }
++KILLED    engine.ts:800  if (actorId === task.funderId) return fail("verifier must not be the payer");
++KILLED    engine.ts:801  if (task.verdicts.some((item) => item.verifierId === actorId)) return fail("duplicate verifier");
++KILLED    engine.ts:803  if (cmd.vote !== "PASS" && cmd.vote !== "FAIL" && cmd.vote !== "INCONCLUSIVE") { return fail("vote must be pass, fail, or inconclusive"); }
++KILLED    engine.ts:808  if (mismatch) return fail(mismatch);
++KILLED    engine.ts:811  if (cmd.vote === "FAIL" && !mismatch && why.length < REASON_MIN) { return fail("evidence recomputes — a fail needs a written reason"); }
++KILLED    engine.ts:814  if (why.length > REASON_MAX) return fail("reason exceeds sandbox cap");
++KILLED    engine.ts:855  if (actorId !== HOUSE_ID && actorId !== cmd.targetId) { return fail("only the house operator or the key itself can revoke"); }
++KILLED    engine.ts:859  if (!target) return fail("unknown key");
++KILLED    engine.ts:860  if (target.kind === "house") return fail("house operator is labelled, not deleted, in this sandbox");
++KILLED    engine.ts:862  if (target.revoked) return fail("key already revoked");
++KILLED    engine.ts:910  if (cmd.type !== "REGISTER" && !me) return fail("unknown key");
++KILLED    engine.ts:911  if (me?.revoked) return fail("revoked key is locked out");
++KILLED    engine.ts:912  if (me?.replaces) return fail("the old key has to confirm this one before it can act");
++KILLED    engine.ts:916  if (!isStandardKey(cmd.publicKey)) return fail("that key is not in its standard form");
++KILLED    engine.ts:919  if (!old || old.kind === "house") return fail("no such key to replace");
++KILLED    engine.ts:920  if (old.revoked) return fail("a locked-out key cannot be replaced");
++KILLED    engine.ts:921  if (old.replaces) return fail("that key is not confirmed yet");
++KILLED    engine.ts:922  if (me) return fail("that key is already registered");
++KILLED    engine.ts:924  if (cmd.name !== name || cmd.kind !== kind) { return fail("a replacement keeps the same name and kind"); }
++KILLED    engine.ts:935  if (target?.replaces !== actorId) return fail("that key has not asked to replace this one");
++KILLED    engine.ts:936  if (target.revoked) return fail("the new key is locked out");
++KILLED    engine.ts:945  if (actorId !== HOUSE_ID) return fail("only the house operator admits people");
++KILLED    engine.ts:946  if (!target || target.kind === "house") return fail("unknown key");
++KILLED    engine.ts:947  if (target.revoked) return fail("revoked key is locked out");
++KILLED    engine.ts:948  if (target.replaces) return fail("that key is not confirmed yet");
++KILLED    engine.ts:949  if (target.admitted) return fail("already admitted");
++KILLED    engine.ts:957  if (seat(cmd.toId)?.replaces) return fail("that key is not confirmed yet");
++KILLED    engine.ts:970  if (!task) return fail("no such task");
++KILLED    engine.ts:974  if (task.owed === 0) return fail("nothing is owed on this task");
++KILLED    engine.ts:975  if (!isHouse && actorId !== task.tiebreakerId) { return fail("only the house and the tie-breaker sign for what is owed"); }
++KILLED    engine.ts:979  if (!to || to.revoked || to.replaces) return fail("that key cannot receive credit");
++KILLED    engine.ts:981  if ([HOUSE_ID, authorId, funderId, claimerId, tiebreakerId, ...verifiers].includes(to.id)) { return fail("nobody with a part in this task can receive what is owed"); }
++KILLED    engine.ts:984  if (task.payout[isHouse ? "house" : "tiebreaker"] === to.id) return fail("already signed");
++KILLED    engine.ts:992  if (task.settlementSeq !== null) return fail("already settled");
++KILLED    engine.ts:1004  if (actorId === HOUSE_ID) return fail("house operator cannot pay for a task");
++KILLED    engine.ts:1010  if (verifiers.length < 2 || verifiers.length > 3) return fail("name two or three verifiers");
++KILLED    engine.ts:1011  if (new Set(named).size !== named.length) return fail("each person can be named once");
++KILLED    engine.ts:1012  if (named.some((id) => !seat(id)?.admitted)) { return fail("the house has to admit everyone you name, tie-breaker included"); }
++KILLED    engine.ts:1015  if (named.some((id) => seat(id)?.revoked)) return fail("a locked-out key cannot be named");
++KILLED    engine.ts:1016  if (named.includes(actorId) || named.includes(task.authorId)) { return fail("the author and the payer cannot be named"); }
++KILLED    engine.ts:1025  if (task.verifiers.includes(actorId) || isTiebreaker) { return fail("anyone named to judge this task cannot claim it"); }
++KILLED    engine.ts:1028  if (isPayer) return fail("the payer cannot claim");
++KILLED    engine.ts:1034  if (!task.verifiers.includes(actorId)) return fail("not a verifier named for this task");
++KILLED    engine.ts:1040  if (!isPayer && !(payerOut && actorId === HOUSE_ID)) { return fail("only the payer can cancel, or the house if the payer is locked out"); }
++KILLED    engine.ts:1043  if (task.status !== "FUNDED") return fail("the task is claimed, so it cannot be cancelled");
++KILLED    engine.ts:1051  if (task.status !== "CLAIMED") return fail("there is no open claim");
++KILLED    engine.ts:1053  if (!isTiebreaker || !mayStepIn) { return fail("only the worker can give up a claim, or the tie-breaker once the payer asks"); }
++KILLED    engine.ts:1064  if (!filed && task.status !== "CLAIMED") return fail("there is nothing to decide yet");
++KILLED    engine.ts:1065  if (!isPayer && !(isWorker && filed)) return fail("not yours to ask about");
++KILLED    engine.ts:1066  if (task.asked) return fail("already asked");
++KILLED    engine.ts:1070  if (actorId !== HOUSE_ID) return fail("only the house operator calls time");
++KILLED    engine.ts:1071  if (!filed) return fail("no evidence package on the record");
++KILLED    engine.ts:1072  if (!mayStepIn) return fail("neither the payer nor the worker has asked");
++KILLED    engine.ts:1073  if (task.timeCalled) return fail("time is already called");
++KILLED    engine.ts:1082  if (!isTiebreaker) return fail("only the tie-breaker decides");
++KILLED    engine.ts:1083  if (!filed) return fail("no evidence package on the record");
++KILLED    engine.ts:1084  if (!mayStepIn) return fail("neither the payer nor the worker has asked");
++KILLED    engine.ts:1085  if (!task.timeCalled && canStillAgree(state, task)) { return fail("the verifiers can still agree — if they are silent, the house can call time"); }
++KILLED    engine.ts:1088  if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
++KILLED    engine.ts:1089  if (reason.length < REASON_MIN) return fail("a decision needs a written reason");
++KILLED    engine.ts:1090  if (reason.length > REASON_MAX) return fail("reason exceeds sandbox cap");
++KILLED    engine.ts:1092  if (cmd.outcome === "PAID" && mismatch) return fail(mismatch);
++KILLED    engine.ts:1100  if (!isPayer && !isWorker) return fail("only the payer and the worker can agree");
++KILLED    engine.ts:1101  if (!filed) return fail("no evidence package on the record");
++KILLED    engine.ts:1102  if (cmd.submission !== task.submission) return fail("that is not the work on the record");
++KILLED    engine.ts:1104  if (offer !== null && !isOutcome(offer)) return fail("outcome must be paid or refunded");
++KILLED    engine.ts:1106  if (offer === "PAID" && mismatch) return fail(mismatch);
++KILLED    engine.ts:1108  if (offer === (isPayer ? payer : worker)) { return fail(offer === null ? "there is no offer to take back" : "already signed"); }
++KILLED    engine.ts:1140  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
++KILLED    engine.ts:1146  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
++KILLED    engine.ts:1148  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
++KILLED    engine.ts:1162  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
++KILLED    engine.ts:1169  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
  KILLED    witness.ts:66  if (typeof value !== "object" || value === null) return null;
  KILLED    witness.ts:69  if (v !== CHECKPOINT_VERSION || !texts) return null;
  KILLED    witness.ts:70  if (!Number.isSafeInteger(size) || (size as number) < 1) return null;
-@@ -122,4 +169,4 @@ KILLED    sync.ts:60  if (shared === incoming.length) { return refuse( `this is
+@@ -113,13 +173,15 @@ KILLED    keyfile.ts:102  if (v !== KEYFILE_VERSION) return null;
+ KILLED    keyfile.ts:103  if (!hex(publicKey, /^[0-9a-f]{64}$/) || !hex(sealed, /^([0-9a-f]{2})+$/)) return null;
+ KILLED    keyfile.ts:104  if (!hex(salt, /^[0-9a-f]{32}$/) || !hex(iv, /^[0-9a-f]{24}$/)) return null;
+ KILLED    keyfile.ts:106  if (rounds < ITERATIONS || rounds > ITERATIONS_MAX) return null;
+-KILLED    sync.ts:46  if (!/^[0-9a-f]{64}$/.test(houseKey)) return refuse("that is not a house public key");
+-KILLED    sync.ts:47  if (isDemoKey(houseKey)) return refuse("that is the demo house key, which anyone can sign with");
+-KILLED    sync.ts:49  if (!chain.ok) return refuse(`the log is broken at seq ${chain.at}: ${chain.reason}`);
+-KILLED    sync.ts:51  if (demo) return refuse(`${demo.name} uses a demo key, which anyone can sign with`);
+-KILLED    sync.ts:55  if (current.length > 0 && shared === 0) return refuse("this is a different board");
+-KILLED    sync.ts:60  if (shared === incoming.length) { return refuse( `this is an older copy: it has ${incoming.length} entries, yours has ${current.length}`, ); }
++KILLED    sync.ts:47  if (!/^[0-9a-f]{64}$/.test(houseKey)) return refuse("that is not a house public key");
++KILLED    sync.ts:48  if (isDemoKey(houseKey)) return refuse("that is the demo house key, which anyone can sign with");
++KILLED    sync.ts:50  if (!chain.ok) return refuse(`the log is broken at seq ${chain.at}: ${chain.reason}`);
++KILLED    sync.ts:52  if (rules === 2) return refuse("this page has no controls for the second rules yet");
++KILLED    sync.ts:54  if (odd) return refuse(`${odd.name} uses another form of a key, which could hide a second seat`);
++KILLED    sync.ts:56  if (demo) return refuse(`${demo.name} uses a demo key, which anyone can sign with`);
++KILLED    sync.ts:60  if (current.length > 0 && shared === 0) return refuse("this is a different board");
++KILLED    sync.ts:65  if (shared === incoming.length) { return refuse( `this is an older copy: it has ${incoming.length} entries, yours has ${current.length}`, ); }
  KILLED    device.ts:28  if (key !== null && file === null) return null;
  KILLED    device.ts:29  if (!Array.isArray(log) || texts.some((text) => typeof text !== "string")) return null;
  
 -RESULT: PASSED — named 6/6 killed, guards 91/91 killed, clean copy passes
-+RESULT: PASSED — named 6/6 killed, guards 138/138 killed, clean copy passes
++RESULT: PASSED — named 6/6 killed, guards 153/153 killed, clean copy passes
+diff --git a/src/lib/board/sign.ts b/src/lib/board/sign.ts
+index c9ca84e..5d033ed 100644
+--- a/src/lib/board/sign.ts
++++ b/src/lib/board/sign.ts
+@@ -17,6 +17,28 @@ export function signText(text: string, secret: string): string {
+   return bytesToHex(ed25519.sign(utf8ToBytes(text), seedOf(secret)));
+ }
+ 
++const checkedKeys = new Map<string, boolean>();
++
++/**
++ * Is this the one standard form of a key? The signature check also takes other
++ * spellings of its hex, and seven related keys that the same secret can sign
++ * for, so without this one person could hold several seats with one secret.
++ */
++export function isStandardKey(publicKey: string): boolean {
++  if (!/^[0-9a-f]{64}$/.test(publicKey)) return false;
++  const known = checkedKeys.get(publicKey);
++  if (known !== undefined) return known;
++  let standard = false;
++  try {
++    standard = ed25519.Point.fromHex(publicKey).isTorsionFree();
++  } catch {
++    // Not a key at all.
++  }
++  if (checkedKeys.size >= 5000) checkedKeys.clear();
++  checkedKeys.set(publicKey, standard);
++  return standard;
++}
++
+ /** False for a bad signature and for a key or signature that is not one. */
+ export function verifyText(text: string, signature: string, publicKey: string): boolean {
+   try {
+diff --git a/src/lib/board/sync.test.ts b/src/lib/board/sync.test.ts
+index 50f47b6..e42ee51 100644
+--- a/src/lib/board/sync.test.ts
++++ b/src/lib/board/sync.test.ts
+@@ -5,6 +5,8 @@ import {
+   apply,
+   genesisEntry,
+   HOUSE_ID,
++  principalId,
++  seal,
+   type Command,
+   type LogEntry,
+   type Vault,
+@@ -71,6 +73,27 @@ describe("taking in someone else's log", () => {
+   });
+ });
+ 
++describe("boards this page cannot take", () => {
++  it("refuses a key in another form, which could be a second seat or a demo key", () => {
++    for (const secret of [newSecret(), Object.values(SECRETS)[0]!]) {
++      const publicKey = publicKeyOf(secret).toUpperCase();
++      const id = principalId(publicKey);
++      const body = { id, name: "Sly Person", kind: "human", publicKey };
++      const seated = [...one, seal(one, "REGISTER", id, body, secret, AT)];
++      const refusal = "Sly Person uses another form of a key, which could hide a second seat";
++      assert.equal(reason(compareLogs(one, seated, house)), refusal);
++    }
++  });
++
++  it("refuses a board on the second rules until it has controls for them", () => {
++    const newer = [genesisEntry(houseSecret, AT, 2)];
++    assert.equal(
++      reason(compareLogs([], newer, house)),
++      "this page has no controls for the second rules yet",
++    );
++  });
++});
++
+ describe("demo keys", () => {
+   it("knows every key that ships with the demo", () => {
+     const shipped = [
+@@ -108,6 +131,9 @@ describe("reading a pasted log", () => {
+   it("takes a list and nothing else", () => {
+     assert.deepEqual(parseLog(JSON.stringify(two)), two);
+     for (const text of ["", "nope", "{}", "null", "7"]) assert.equal(parseLog(text), null);
+-    assert.match(reason(compareLogs([], parseLog("[null]")!, house)), /^the log is broken at seq 0/);
++    assert.match(
++      reason(compareLogs([], parseLog("[null]")!, house)),
++      /^the log is broken at seq 0/,
++    );
+   });
+ });
+diff --git a/src/lib/board/sync.ts b/src/lib/board/sync.ts
+index 36b61b0..b8bf980 100644
+--- a/src/lib/board/sync.ts
++++ b/src/lib/board/sync.ts
+@@ -1,4 +1,5 @@
+ import { fold, verifyChain, type LogEntry } from "./engine.ts";
++import { isStandardKey } from "./sign.ts";
+ 
+ /**
+  * Public halves of the keys that ship with the demo page. Their private halves
+@@ -47,7 +48,11 @@ export function compareLogs(current: LogEntry[], incoming: LogEntry[], houseKey:
+   if (isDemoKey(houseKey)) return refuse("that is the demo house key, which anyone can sign with");
+   const chain = verifyChain(incoming, houseKey);
+   if (!chain.ok) return refuse(`the log is broken at seq ${chain.at}: ${chain.reason}`);
+-  const demo = fold(incoming).principals.find((item) => isDemoKey(item.publicKey));
++  const { rules, principals } = fold(incoming);
++  if (rules === 2) return refuse("this page has no controls for the second rules yet");
++  const odd = principals.find((item) => !isStandardKey(item.publicKey));
++  if (odd) return refuse(`${odd.name} uses another form of a key, which could hide a second seat`);
++  const demo = principals.find((item) => isDemoKey(item.publicKey));
+   if (demo) return refuse(`${demo.name} uses a demo key, which anyone can sign with`);
+ 
+   let shared = 0;

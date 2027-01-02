@@ -1519,7 +1519,7 @@
     {
       "id": "CHK-OPEN-BOARD-SETTLEMENT",
       "source": "SRC-OPEN-BOARD",
-      "about": "Six settlement problems played through the published board engine, with a control that must be refused",
+      "about": "Seven settlement problems played through the published board engine, with a control that must be refused",
       "tools": [
         "node",
         "npm"
@@ -1539,14 +1539,14 @@
       },
       "expect": {
         "control_holds": 1,
-        "problems_confirmed": 6,
+        "problems_confirmed": 7,
         "problems_not_found": 0
       }
     },
     {
       "id": "CHK-OPEN-BOARD-RULES",
       "source": "SRC-OPEN-BOARD",
-      "about": "The proposed settlement rules: the project's own tests, the six known problems played again, and random games checked from outside the engine",
+      "about": "The proposed settlement rules: the project's own tests, the seven known problems and the review's findings played again, and random games checked from outside the engine",
       "patches": {
         "SRC-OPEN-BOARD": [
           "open-board-lockfile.patch",
@@ -1576,15 +1576,17 @@
         "app_tests": "^# pass (\\d+)",
         "failed": "^# fail (\\d+)",
         "problems_closed": "^known problems closed: (\\d+)",
+        "findings_closed": "^review findings closed: (\\d+)",
         "random_games": "^random games: (\\d+)",
         "tasks_settled": "^tasks settled: (\\d+)",
         "violations": "^violations: (\\d+)"
       },
       "expect": {
         "script_tests": 200,
-        "app_tests": 197,
+        "app_tests": 204,
         "failed": 0,
-        "problems_closed": 6,
+        "problems_closed": 7,
+        "findings_closed": 12,
         "random_games": 120,
         "violations": 0
       }

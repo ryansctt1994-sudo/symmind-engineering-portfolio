@@ -7,10 +7,10 @@
   },
   "patches": {
     "open-board-lockfile.patch": "200653fe44b202314809337ce63733dcac3d90128f5880a8df8cc394aed33bea",
-    "open-board-settlement-rules.patch": "b7bd51a41446f73bac433de6e13f4e208b3952426f0577ff389e8c1afa3e0da3"
+    "open-board-settlement-rules.patch": "886af4f55f7740e4dd64dd44290fc3611ca3c24833640ff0d0d04f815b3427dd"
   },
-  "definition": "fdf8665c359944bef15f89c470868f13c1a38373874185156b884a799f64f780",
-  "date": "2027-01-02T01:21Z",
+  "definition": "902578b69560391f2f833ad1a837a0e85574148636803a63e4cd4ec8f90b2f54",
+  "date": "2027-01-02T01:59Z",
   "performed_by": "author-side",
   "environment": {
     "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
@@ -24,52 +24,53 @@
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 12.8
+      "seconds": 11.4
     },
     {
       "run": "npm test",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 8.1
+      "seconds": 8.4
     },
     {
       "run": "npm run typecheck",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 7.2
+      "seconds": 6.4
     },
     {
       "run": "node --experimental-strip-types {tools}/open_board_rules.mts src/lib/board/engine.ts",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 46.8
+      "seconds": 47.4
     }
   ],
   "metrics": {
     "script_tests": 200,
-    "app_tests": 197,
+    "app_tests": 204,
     "failed": 0,
-    "problems_closed": 6,
+    "problems_closed": 7,
+    "findings_closed": 12,
     "random_games": 120,
-    "tasks_settled": 289,
+    "tasks_settled": 206,
     "violations": 0
   },
-  "log_sha256": "2f04adb2a8f7796f46ae56edc43c23a4e6582a9430047e7d2630a65ff9e49dca",
+  "log_sha256": "a896610890685d38aed1ec52369380f21b4df8a6fbff357f6c1a13e86f19f298",
   "log_tail": [
-    "CLOSED: a worker makes two extra keys to approve their own work",
-    "CLOSED: nobody claims the task",
-    "CLOSED: the worker goes silent",
-    "CLOSED: every verifier is inconclusive",
-    "CLOSED: a refund goes to a locked-out payer",
-    "known problems closed: 6",
+    "CLOSED: owed credit goes to someone with a part in the task",
+    "CLOSED: the payer claims their own task",
+    "CLOSED: an agreement pays for work with the wrong digest",
+    "CLOSED: an offer cannot be taken back, or outlives its maker's key",
+    "CLOSED: a replacement key changes who someone is, or replaces an unconfirmed key",
+    "review findings closed: 12",
     "random games: 120",
-    "moves accepted: 2996, refused: 3945",
-    "accepted by kind: ADMIT 15, AGREE 178, ASK 139, CANCEL 174, CLAIM 244, DECIDE 45, FUND 403, JOIN 403, MINT 46, PAYOUT 7, POST 467, RELEASE 40, REPLACE 280, REVOKE 140, SUBMIT 184, VERDICT 231",
-    "tasks settled: 289",
-    "unfinished tasks freed: 87, not tried because the payer or tie-breaker is locked out: 27",
+    "moves accepted: 2654, refused: 4294",
+    "accepted by kind: ADMIT 6, AGREE 159, ASK 117, CANCEL 115, CLAIM 197, DECIDE 48, FUND 333, JOIN 349, MINT 51, PAYOUT 8, POST 410, RELEASE 21, REPLACE 224, REVOKE 162, SUBMIT 163, TIME 60, VERDICT 231",
+    "tasks settled: 206",
+    "unfinished tasks freed: 138, not tried because the tie-breaker is locked out: 4",
     "violations: 0"
   ]
 }

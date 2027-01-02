@@ -7,7 +7,9 @@
  * is there. The control must be refused, or the cases mean nothing.
  */
 import { pathToFileURL } from "node:url";
-const engine = await import(pathToFileURL(process.argv[2]!).href);
+const source = pathToFileURL(process.argv[2]!);
+const engine = await import(source.href);
+const { publicKeyOf } = await import(new URL("sign.ts", source).href);
 const at = "2027-01-02T00:00:00.000Z";
 /** Keys here are made up and public. */
 const madeUp = (name: string) => `${name} `.repeat(8);
@@ -110,5 +112,19 @@ function report(name: string, problem: boolean) {
   b.vote(w, "FAIL");
   const stuck = b.task.status === "REFUNDED" && b.state.balances[payer] === 50;
   report("a refund goes to a payer whose key is revoked, and cannot be used", stuck && b.send({ type: "FUND", actorId: payer, taskId: b.task.id }).reason === "revoked key is locked out");
+}
+{
+  const { b, worker } = start("SUBMITTED");
+  const v = b.join("Verifier");
+  b.vote(v, "PASS");
+  // The same key written in capitals. The board's own pages never write this, so it is signed by hand.
+  const secret = madeUp("Verifier");
+  const publicKey = publicKeyOf(secret).toUpperCase();
+  const id = engine.principalId(publicKey);
+  const vote = { taskId: b.task.id, verifierId: id, vote: "PASS", pass: 2, fail: 0, inconclusive: 0, settlement: "PAID", amount: 50, toId: worker };
+  for (const [kind, body] of [["REGISTER", { id, name: "Same verifier", kind: "human", publicKey }], ["VERDICT", vote]] as const) {
+    b.log = [...b.log, engine.seal(b.log, kind, id, body, secret, at)];
+  }
+  report("one key takes two seats, by writing it in capitals, and both votes count", b.state.chain.ok && b.state.balances[worker] === 50);
 }
 console.log(`problems confirmed: ${confirmed}`);

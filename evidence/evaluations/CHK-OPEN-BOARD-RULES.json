@@ -1,0 +1,75 @@
+{
+  "check": "CHK-OPEN-BOARD-RULES",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-OPEN-BOARD",
+    "pin": "c41a7d7ec305588f66705b1c0702b6100f4517db"
+  },
+  "patches": {
+    "open-board-lockfile.patch": "200653fe44b202314809337ce63733dcac3d90128f5880a8df8cc394aed33bea",
+    "open-board-settlement-rules.patch": "b7bd51a41446f73bac433de6e13f4e208b3952426f0577ff389e8c1afa3e0da3"
+  },
+  "definition": "fdf8665c359944bef15f89c470868f13c1a38373874185156b884a799f64f780",
+  "date": "2027-01-02T01:21Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9"
+  },
+  "steps": [
+    {
+      "run": "npm ci --ignore-scripts --no-audit --no-fund",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 12.8
+    },
+    {
+      "run": "npm test",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 8.1
+    },
+    {
+      "run": "npm run typecheck",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 7.2
+    },
+    {
+      "run": "node --experimental-strip-types {tools}/open_board_rules.mts src/lib/board/engine.ts",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 46.8
+    }
+  ],
+  "metrics": {
+    "script_tests": 200,
+    "app_tests": 197,
+    "failed": 0,
+    "problems_closed": 6,
+    "random_games": 120,
+    "tasks_settled": 289,
+    "violations": 0
+  },
+  "log_sha256": "2f04adb2a8f7796f46ae56edc43c23a4e6582a9430047e7d2630a65ff9e49dca",
+  "log_tail": [
+    "CLOSED: a worker makes two extra keys to approve their own work",
+    "CLOSED: nobody claims the task",
+    "CLOSED: the worker goes silent",
+    "CLOSED: every verifier is inconclusive",
+    "CLOSED: a refund goes to a locked-out payer",
+    "known problems closed: 6",
+    "random games: 120",
+    "moves accepted: 2996, refused: 3945",
+    "accepted by kind: ADMIT 15, AGREE 178, ASK 139, CANCEL 174, CLAIM 244, DECIDE 45, FUND 403, JOIN 403, MINT 46, PAYOUT 7, POST 467, RELEASE 40, REPLACE 280, REVOKE 140, SUBMIT 184, VERDICT 231",
+    "tasks settled: 289",
+    "unfinished tasks freed: 87, not tried because the payer or tie-breaker is locked out: 27",
+    "violations: 0"
+  ]
+}

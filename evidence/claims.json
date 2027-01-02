@@ -278,6 +278,28 @@
       ]
     },
     {
+      "id": "CLM-CHRON-08",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "Defect and proposed fix: in the published Chronicle, a reader can see an entry whose final sync then fails, after which the entry is gone. With a second patch, opening a ledger waits for the writer and syncs the file first, so an entry that is taken back is never seen.",
+      "limitations": "Shown with injected sync failures, not a real disk error or power cut. Needs POSIX, and the patched version in every process that reads or writes. A writer that hangs also blocks readers. If taking the entry back fails too, readers can see it, so look in the ledger before retrying. The published source is unchanged.",
+      "sources": [
+        "SRC-CATHEDRAL-VERIFIED",
+        "SRC-PRINCIPAL-ENGINEER"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-CHRONICLE-READER-VISIBILITY",
+          "metrics": {
+            "chronicle_suite_passed": 84,
+            "reader_regressions": 3,
+            "patched_failed_ordered": 0,
+            "patched_failed_reordered": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "CLM-GIE-01",
       "system": "gie-kernel",
       "level": 2,
@@ -667,8 +689,8 @@
       "id": "CLM-WOS-01",
       "system": "weaver-os",
       "level": 2,
-      "statement": "The signed-authority verifier, policy, replay and release tests pass, and every one of 55 deliberate weakenings of the verifier was caught.",
-      "limitations": "Mutations were written by the same author. The policy gate and signed-verifier adapter in the policy folder are still stubs.",
+      "statement": "At the pinned revision, the recorded local suite passed 828 tests, including verifier, policy and replay checks. All 55 listed verifier mutations were detected by their designated tests.",
+      "limitations": "The author selected the mutations and tests. The policy gate and signed-verifier adapter under policy/ are stubs. Registry rollback checks require a configured sequence store and root key. In-memory replay protection is local to that cache and does not survive restart. These checks do not qualify a deployed enforcement boundary.",
       "sources": [
         "SRC-WEAVER-OS"
       ],
@@ -1292,7 +1314,7 @@
       "system": "open-board",
       "level": 2,
       "statement": "Defects: escrow can stay locked for good if nobody claims a task, the worker goes silent or verifiers stay inconclusive, and a refund can reach a payer whose key is revoked. One person with several keys can also approve their own work.",
-      "limitations": "Shown on the published engine with six made-up cases, in simulated credit. The project's own guide already warns that one person can make several keys. No fix is made yet.",
+      "limitations": "Shown on the published engine with six made-up cases, in simulated credit. The project's own guide already warns that one person can make several keys. The published source is unchanged. `CLM-OB-05` covers the proposed fix.",
       "sources": [
         "SRC-OPEN-BOARD"
       ],
@@ -1303,6 +1325,28 @@
             "control_holds": 1,
             "problems_confirmed": 6,
             "problems_not_found": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-OB-05",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Proposed fix: with a patch, a new board can play by a second set of rules that closes all six settlement problems. In 120 random games no credit was lost, created or paid twice, and no one voted twice. Old boards keep their old rules.",
+      "limitations": "The rules are in the engine only, and the pages cannot use them yet. Rules, patch and tests are by the same author and not reviewed by anyone else. Code cannot tell that two unrelated keys belong to one person. Credit can still get stuck if the tie-breaker disappears and the payer and the worker do not agree.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD-RULES",
+          "metrics": {
+            "app_tests": 197,
+            "failed": 0,
+            "problems_closed": 6,
+            "random_games": 120,
+            "violations": 0
           }
         }
       ]

@@ -34,7 +34,7 @@ SYMMIND organizes the programmes. It does not merge them: each system is version
 | --- | --- | --- | --- | --- |
 | CATHEDRAL | [Authority Spine and Protected Commit](programmes/cathedral/authority-spine.md) (flagship) | Signed, single-use grants checked inside the transaction that makes the change | Research prototype | 3 at Level 2 |
 | CATHEDRAL | [FRI-001 Protected Counter](programmes/cathedral/fri-001-protected-counter.md) | A small shared test case for grants, receipts and revocation | Reference fixture | 2 at Level 2 |
-| CATHEDRAL | [CHRONICLE and the durable ledger](programmes/cathedral/chronicle.md) | Append-only, hash-chained records with Merkle proofs and crash tests | Research prototype | 7 at Level 2 |
+| CATHEDRAL | [CHRONICLE and the durable ledger](programmes/cathedral/chronicle.md) | Append-only, hash-chained records with Merkle proofs and crash tests | Research prototype | 8 at Level 2 |
 | CATHEDRAL | [GIE Kernel](programmes/cathedral/gie-kernel.md) | Governed execution harness with witnessed checkpoints | Research prototype | 2 at Level 2 |
 | CATHEDRAL | [Assurance Lab](programmes/cathedral/assurance-lab.md) | Exhaustive finite models of how evidence becomes authority | Research prototype | 1 at Level 2, 1 at Level 1 |
 | CATHEDRAL | [ZOREL-717 and AEGIS](programmes/cathedral/zorel-aegis.md) | Hardware veto specification and layered software guard | Partly specified | 2 at Level 2, 1 at Level 1 |
@@ -54,7 +54,7 @@ SYMMIND organizes the programmes. It does not merge them: each system is version
 | INFRASTRUCTURE | [VERITAS Verification Toolkit](products/veritas.md) (flagship) | Bounded checks that a code change keeps, or breaks, stated behaviour | Tested scope | 3 at Level 2, 1 at Level 0 |
 | PRODUCTS | [CADENCE Gold Miner v0.2](products/cadence.md) | Local recorder that suggests which vocal take to listen to first | Prototype | 1 at Level 2, 1 at Level 1 |
 | SOPHIAMYTHOS | [LUX ORDO](products/lux-ordo.md) | Offline reader that links a knowledge graph to its source passages | Release candidate | 2 at Level 2, 1 at Level 1 |
-| PRODUCTS | [OPEN BOARD](products/open-board.md) | Board where verifiers vote on work that anyone can recompute | Research | 4 at Level 2 |
+| PRODUCTS | [OPEN BOARD](products/open-board.md) | Board where verifiers vote on work that anyone can recompute | Research | 5 at Level 2 |
 | PRODUCTS | [OPEN CIRCLE v2.7.1](products/open-circle.md) | Event-based community app with consent and venue-privacy rules | Research, fictional users only | 1 at Level 2 |
 <!-- /generated -->
 

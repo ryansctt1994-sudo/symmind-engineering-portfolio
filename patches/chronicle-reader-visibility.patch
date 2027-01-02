@@ -1,0 +1,359 @@
+diff --git a/Makefile b/Makefile
+index d165613..ad88ac2 100644
+--- a/Makefile
++++ b/Makefile
+@@ -5,6 +5,7 @@ test: test-chronicle test-hw
+ 
+ test-chronicle:
+ 	@cd chronicle && python3 test_chronicle.py
++	@cd chronicle && python3 test_reader_visibility.py
+ 
+ test-hw:
+ 	@cd hardware/lucifer_latch && iverilog -g2012 -o sim_latch lucifer_latch.v tb_lucifer_latch.v && vvp sim_latch
+diff --git a/README.md b/README.md
+index 06051d8..c482a9e 100644
+--- a/README.md
++++ b/README.md
+@@ -13,7 +13,7 @@ with Icarus Verilog; **8/8 checks pass.** The property that matters — once tri
+ measured at 68001 cycles ≈ 680 µs @100 MHz, on spec.
+ 
+ ### 2. Chronicle — tamper-evident ledger (`chronicle/`)
+-A SHA-256 hash-chained append-only log (Python stdlib only). **78/78 checks
++A SHA-256 hash-chained append-only log (Python stdlib only). **84/84 checks
+ pass.** Field edits, re-hashing, reordering, deletion, forged inserts, and on-disk
+ tampering are all detected. A store whose last append was cut short by a crash reloads. Head-anchoring closes the truncation/rewrite gap. The Merkle
+ tree follows RFC 6962 (checked against the certificate-transparency reference root) and
+@@ -52,7 +52,7 @@ GitHub Actions success demonstrates that the configured workflow passed in GitHu
+ | Artifact | Checks | Verified scope | Still needed |
+ |----------|:------:|----------------|--------------|
+ | Lucifer Latch | 8/8 | RTL behavior in sim | silicon: synth, debounce, metastability, UART TX |
+-| Chronicle | 78/78 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
++| Chronicle | 84/84 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers; readers during an append | external anchor store / witness quorum |
+ 
+ ## License
+ MIT.
+diff --git a/chronicle/VERIFICATION_REPORT.md b/chronicle/VERIFICATION_REPORT.md
+index de3ea1a..981dcc1 100644
+--- a/chronicle/VERIFICATION_REPORT.md
++++ b/chronicle/VERIFICATION_REPORT.md
+@@ -3,7 +3,7 @@
+ **Module:** `chronicle.py`  
+ **Date:** 2026-06-22  
+ **Tool:** Python 3 + stdlib `hashlib`  
+-**Status:** ✅ 78/78 checks pass (chronicle-v2 format)
++**Status:** ✅ 84/84 checks pass (chronicle-v2 format)
+ 
+ Reproduce:
+ 
+@@ -59,8 +59,10 @@ If tampering is detected, the verifier fails.
+ | T29 | Ledger that fails `verify()` | opens for reading; `append` and `make_anchor` refuse ✓ |
+ | T30 | Malformed anchor | refused, no exception ✓ |
+ | T31 | Order of writes in `append`; a half-written entry with a missing sector; second `fsync` fails | newline written last; set aside; taken back ✓ |
++| T32 | Reader during an append whose last `fsync` fails; reader after a killed writer | waits and never sees the entry; syncs before reading ✓ |
++| T33 | Last `fsync` fails and taking the entry back fails too | writer raises and stops; the entry may be there ✓ |
+ 
+-Total checks: **78 passed, 0 failed**
++Total checks: **84 passed, 0 failed**
+ 
+ ## chronicle-v2 format changes
+ 
+@@ -72,7 +74,11 @@ Total checks: **78 passed, 0 failed**
+ 
+ ## Writing and locking
+ 
+-Writers, and the repair of a torn last line, hold an exclusive `flock` on the ledger file. Every process that writes must run this version: an older `chronicle.py` takes no lock, and its repair can delete another process's acknowledged entry. Use a local POSIX file system.
++Writers, and the repair of a torn last line, hold an exclusive `flock` on the ledger file. Every process that reads or writes must run this version. An older writer takes no lock, and its repair can delete another process's acknowledged entry. An older reader can see an entry that is then taken back. Use a local POSIX file system.
++
++Opening a ledger takes a shared `flock` and syncs the file before reading it. So it waits while an append is in progress, and a writer that hangs also holds up readers.
++
++**If `append` raises, or its process dies, the entry may or may not be in the ledger.** Normally a failed append is taken back, but taking it back can fail too. Before trying again, reopen the ledger and look for the entry. Retrying without looking can record it twice.
+ 
+ `append` writes the line, syncs it, then writes the newline and syncs again. A power cut that loses sectors can therefore leave only an unterminated last line, which is set aside on the next open. The second sync makes each append slower. A file damaged while an earlier version was writing it can still end in a complete but unreadable line. That is refused, because it cannot be told apart from tampering; recover it by hand.
+ 
+@@ -104,8 +110,9 @@ This repo implements the local detection primitive and anchor check. It does not
+ ## Files
+ 
+ - `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, `inclusion_proof()`, `verify_inclusion()`, anchor verification
+-- `test_chronicle.py` — 78-check suite (T18: reload after a crash mid-append)
+-- `test_results.log` — captured run output showing 78/78 pass
++- `test_chronicle.py` — 84-check suite (T18: reload after a crash mid-append)
++- `test_reader_visibility.py` — 3 further reader tests: a reader waits for the last sync, waits for an entry to be taken back, and leaves a torn tail alone without write access
++- `test_results.log` — captured run output showing 84/84 pass
+ 
+ ---
+ 
+diff --git a/chronicle/chronicle.py b/chronicle/chronicle.py
+index 560c9a4..817c480 100644
+--- a/chronicle/chronicle.py
++++ b/chronicle/chronicle.py
+@@ -27,11 +27,13 @@ Format notes (chronicle-v2):
+ 
+ File access (POSIX): writers, and the repair of a torn last line, hold an
+ exclusive flock on the ledger file. Several processes may append to one ledger.
+-A writer still running an older chronicle.py takes no lock and must not share it.
++Opening a ledger takes a shared flock, so it waits for an append in progress.
++Every process that reads or writes a ledger must run this version: an older writer
++takes no lock, and an older reader can see an entry that is then taken back.
+ Where fcntl is missing there is no lock, so keep to one process.
+ """
+ from __future__ import annotations
+-import hashlib, json, math, os, time
++import errno, hashlib, json, math, os, time
+ from contextlib import contextmanager
+ from dataclasses import dataclass, asdict
+ from typing import Any
+@@ -149,6 +151,11 @@ class Chronicle:
+             os.close(fd)
+ 
+     def append(self, payload: dict, timestamp: int | None = None) -> Entry:
++        """Add an entry. Returning means it is on disk.
++
++        Raising does not prove it is absent: taking it back can fail too, and a killed
++        process says nothing. Before a retry, reopen the ledger and look for the entry.
++        """
+         ts = time.time_ns() if timestamp is None else timestamp
+         if not _is_int(ts):
+             raise TypeError("timestamp must be integer nanoseconds since the Unix epoch")
+@@ -237,6 +244,19 @@ class Chronicle:
+ 
+     def _load(self):
+         with open(self.path, "rb") as f:
++            # An entry is complete before its last fsync, which can still fail and take
++            # it back. Wait for the writer. One that was killed there has left the lock
++            # but not synced, so sync before believing what the file says.
++            if fcntl:
++                fcntl.flock(f, fcntl.LOCK_SH)
++                try:
++                    os.fsync(f.fileno())
++                except OSError as err:
++                    # A read-only image such as squashfs cannot sync and has nothing
++                    # waiting. EROFS is not that: ext4 gives it after shutting down on
++                    # an error, when what we would read may not be on disk.
++                    if err.errno != errno.EINVAL or not os.fstatvfs(f.fileno()).f_flag & os.ST_RDONLY:
++                        raise
+             torn = self._read(f.fileno())
+         if torn:
+             # A crash, or a writer that is half-way through. Only the lock can tell.
+diff --git a/chronicle/test_chronicle.py b/chronicle/test_chronicle.py
+index ed35e10..b3c6540 100644
+--- a/chronicle/test_chronicle.py
++++ b/chronicle/test_chronicle.py
+@@ -386,6 +386,58 @@ finally:
+     os.fsync = _rf
+ check(_raised and [e.payload["n"] for e in Chronicle(_p).entries] == [0, 2], "an entry whose second fsync failed is taken back")
+ 
++print("[T32] A reader never sees an entry that is not on disk")
++import threading
++_p = os.path.join(_d, "reader.jsonl"); c = Chronicle(_p); c.append({"n": 0}); _seen, _state, _n = [], [], [0]
++def _look(): _seen.append([e.payload["n"] for e in Chronicle(_p).entries])
++_t = threading.Thread(target=_look, daemon=True)
++def _last(fd):
++    _n[0] += 1
++    if _n[0] == 2:                      # the entry is complete in the file, its last fsync is about to fail
++        os.fsync = _rf
++        _t.start(); _t.join(0.3); _state.append(_t.is_alive())
++        raise OSError(errno.EIO, "Input/output error")
++    _rf(fd)
++os.fsync = _last
++try: c.append({"n": 1})
++except OSError: pass
++finally: os.fsync = _rf
++_t.join(5)
++check(_state == [True], "opening waits while an append is in progress")
++check(_seen == [[0]], "an entry whose last fsync failed was never seen")
++_log = []; _read = Chronicle._read
++os.fsync = lambda fd: (_log.append("fsync"), _rf(fd))[1]
++Chronicle._read = lambda self, fd: (_log.append("read"), _read(self, fd))[1]
++try: Chronicle(_p)
++finally: os.fsync, Chronicle._read = _rf, _read
++check(_log == ["fsync", "read"], "opening syncs the file before reading it, in case a writer was killed")
++def _fail(code):
++    def fsync(fd): raise OSError(code, os.strerror(code))
++    return fsync
++_opened = []
++for _code in (errno.EIO, errno.EROFS, errno.EINVAL):    # this file system can be written, so none is harmless
++    os.fsync = _fail(_code)
++    try: Chronicle(_p); _opened.append(_code)
++    except OSError: pass
++    finally: os.fsync = _rf
++check(_opened == [], "opening fails if that sync fails")
++
++print("[T33] An append that fails and cannot be taken back has an unknown outcome")
++_p = os.path.join(_d, "unknown.jsonl"); c = Chronicle(_p); c.append({"n": 0}); _n, _tr = [0], os.ftruncate
++def _second(fd):
++    _n[0] += 1
++    if _n[0] >= 2: raise OSError(errno.EIO, "Input/output error")
++    _rf(fd)
++def _stuck(fd, size): raise OSError(errno.EIO, "Input/output error")
++os.fsync, os.ftruncate = _second, _stuck
++try: c.append({"n": 1}); _raised = False
++except OSError: _raised = True
++finally: os.fsync, os.ftruncate = _rf, _tr
++try: c.append({"n": 1}); _refused = False
++except RuntimeError: _refused = True
++check(_raised and _refused, "the writer raises, then refuses to go on until the ledger is reopened")
++check([e.payload["n"] for e in Chronicle(_p).entries] == [0, 1], "reopening shows the entry is there, so look before a retry")
++
+ print(f"\n================ RESULT ================")
+ print(f"  PASSED: {P}   FAILED: {F}")
+ print(f"=======================================")
+diff --git a/chronicle/test_reader_visibility.py b/chronicle/test_reader_visibility.py
+new file mode 100644
+index 0000000..bd56e20
+--- /dev/null
++++ b/chronicle/test_reader_visibility.py
+@@ -0,0 +1,116 @@
++"""Regression checks for snapshots taken during an append's final sync."""
++
++import errno
++import fcntl
++import os
++import unittest
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from threading import Event, current_thread
++from unittest.mock import patch
++
++from chronicle import Chronicle
++
++
++class ReaderVisibility(unittest.TestCase):
++    def check_final_sync(self, failure):
++        with TemporaryDirectory() as directory:
++            path = str(Path(directory) / "ledger.jsonl")
++            writer = Chronicle(path)
++            writer.append({"n": 0}, timestamp=0)
++            at_final_sync, release_writer, reader_checked = Event(), Event(), Event()
++            blocked = []
++            sync = os.fsync
++            flock = fcntl.flock
++            calls = 0
++
++            def pause_final_sync(fd):
++                nonlocal calls
++                calls += 1
++                if calls == 2:
++                    at_final_sync.set()
++                    if not release_writer.wait(10):
++                        raise TimeoutError("test did not release writer")
++                    if failure:
++                        raise OSError(errno.EIO, "injected final sync failure")
++                sync(fd)
++
++            def observe_flock(fd, operation):
++                if current_thread().name.startswith("reader"):
++                    try:
++                        flock(fd, operation | fcntl.LOCK_NB)
++                    except BlockingIOError:
++                        blocked.append(True)
++                        reader_checked.set()
++                    else:
++                        blocked.append(False)
++                        reader_checked.set()
++                        return
++                flock(fd, operation)
++
++            def read():
++                try:
++                    snapshot = Chronicle(path)
++                    self.assertTrue(snapshot.verify()[0])
++                    return [entry.payload["n"] for entry in snapshot.entries]
++                finally:
++                    reader_checked.set()
++
++            with (
++                patch("os.fsync", pause_final_sync),
++                patch("fcntl.flock", observe_flock),
++                ThreadPoolExecutor(1, thread_name_prefix="writer") as writers,
++                ThreadPoolExecutor(1, thread_name_prefix="reader") as readers,
++            ):
++                pending = writers.submit(writer.append, {"n": 1}, 1)
++                try:
++                    self.assertTrue(at_final_sync.wait(10), "writer did not reach final sync")
++                    reading = readers.submit(read)
++                    self.assertTrue(reader_checked.wait(10), "reader did not reach load")
++                    self.assertEqual(blocked, [True], "reader did not wait on the writer lock")
++                    self.assertFalse(reading.done(), "reader returned before final sync")
++                finally:
++                    release_writer.set()
++                if failure:
++                    with self.assertRaisesRegex(OSError, "injected final sync failure"):
++                        pending.result(timeout=10)
++                    expected = [0]
++                else:
++                    pending.result(timeout=10)
++                    expected = [0, 1]
++                self.assertEqual(reading.result(timeout=10), expected)
++            self.assertEqual([entry.payload["n"] for entry in Chronicle(path).entries], expected)
++
++    def test_reader_waits_for_successful_final_sync(self):
++        self.check_final_sync(failure=False)
++
++    def test_reader_waits_for_rollback(self):
++        self.check_final_sync(failure=True)
++
++    def test_read_only_snapshot_leaves_torn_tail_for_a_writer(self):
++        with TemporaryDirectory() as directory:
++            path = Path(directory) / "ledger.jsonl"
++            Chronicle(str(path)).append({"n": 0}, timestamp=0)
++            complete = path.read_bytes()
++            path.write_bytes(complete + b'{"index":')
++            opener = os.open
++
++            def read_only(path, flags, *args, **kwargs):
++                if flags & os.O_ACCMODE != os.O_RDONLY:
++                    raise PermissionError(errno.EACCES, "read-only test fixture")
++                return opener(path, flags, *args, **kwargs)
++
++            with patch("os.open", read_only):
++                snapshot = Chronicle(str(path))
++            self.assertTrue(snapshot.verify()[0])
++            self.assertEqual([entry.payload["n"] for entry in snapshot.entries], [0])
++            self.assertEqual(path.read_bytes(), complete + b'{"index":')
++            self.assertFalse(list(path.parent.glob("*.torn-*")))
++            Chronicle(str(path))
++            self.assertEqual(path.read_bytes(), complete)
++            self.assertEqual(path.with_suffix(".jsonl.torn-0").read_bytes(), b'{"index":')
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/chronicle/test_results.log b/chronicle/test_results.log
+index 1ec858d..682fb6f 100644
+--- a/chronicle/test_results.log
++++ b/chronicle/test_results.log
+@@ -1,5 +1,5 @@
+ [T1] Honest chain verifies
+-  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=fa6ab28e9356e561...)
++  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=6b493af6d042317d...)
+ [T2] Tamper a payload field -> detected
+   PASS: middle-entry edit caught (content tampered at index 2: hash != recomputed hash)
+ [T3] Tamper + recompute that ONE entry's hash -> still detected (chain break)
+@@ -14,7 +14,7 @@
+ [T7] Insert a forged entry in the middle -> detected
+   PASS: inserted forged entry caught (content tampered at index 2: hash != recomputed hash)
+ [T8] Persistence round-trip: write to disk, reload, verify
+-  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=032cd11cd728e232...)
++  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=a9a2d213940d875a...)
+ [T9] On-disk tamper: edit the JSONL file, reload -> detected
+   PASS: file-level tamper caught on reload (content tampered at index 2: hash != recomputed hash)
+ [T10] Merkle root is deterministic and content-sensitive
+@@ -107,8 +107,16 @@
+   PASS: a half-written entry with a hole in it is set aside
+   PASS: and the ledger goes on
+   PASS: an entry whose second fsync failed is taken back
++[T32] A reader never sees an entry that is not on disk
++  PASS: opening waits while an append is in progress
++  PASS: an entry whose last fsync failed was never seen
++  PASS: opening syncs the file before reading it, in case a writer was killed
++  PASS: opening fails if that sync fails
++[T33] An append that fails and cannot be taken back has an unknown outcome
++  PASS: the writer raises, then refuses to go on until the ledger is reopened
++  PASS: reopening shows the entry is there, so look before a retry
+ 
+ ================ RESULT ================
+-  PASSED: 78   FAILED: 0
++  PASSED: 84   FAILED: 0
+ =======================================
+   VERDICT: TAMPER-EVIDENCE VERIFIED

@@ -1,12 +1,12 @@
 # 004: which settlement rules should OPEN BOARD have?
 
-**Author:** Claude. **Reviewer:** Codex. **Second version**, after [Codex's review](../reviews/004-open-board-settlement-codex.md) of the first.
+**Author:** Claude. **Reviewer:** Codex. **Approved by Ryan Scott on 2027-01-02**, in this second version, after [Codex's review](../reviews/004-open-board-settlement-codex.md) of the first.
 
 **Problem.** `CHK-OPEN-BOARD-SETTLEMENT` plays six cases through the published engine, and all six are real problems. One key voting twice is already refused.
 
 **Sources.** `SRC-OPEN-BOARD` in `evidence/sources.json`, file `src/lib/board/engine.ts`, and `tools/open_board_settlement.mts`.
 
-## Proposed rules
+## Approved rules
 
 **Before work starts.** When funding a task, the payer names its verifiers and one tie-breaker. All must be keys the house has admitted. None may be the author, the payer or the house. Claiming the task accepts those names, and nobody can change them afterwards. A named person cannot claim the task.
 
@@ -39,4 +39,21 @@
 - If the tie-breaker disappears too, the credit stays locked until the payer and the worker agree. A deadline would fix that, but each entry states its own time, so a signer could choose a convenient one.
 - The work is visible once submitted. A payer, two verifiers and a tie-breaker who all cheat together can still refuse to pay.
 
-**Done when** Ryan has approved the rules, the patch has a test for each rule, and someone other than its author has reviewed it. Until then, no practice round with outside participants.
+## What was built
+
+[open-board-settlement-rules](../../patches/open-board-settlement-rules.patch) adds these rules to the engine. `CHK-OPEN-BOARD-RULES` runs it. The pages have no controls for the new rules yet.
+
+The approved rules left some details open. Claude filled them in as follows, and a reviewer should question them:
+
+- A new key first asks to replace the old one, and the old one then confirms. Otherwise anyone could tie a stranger's key to their own and get that person excluded.
+- The tie-breaker cannot pay for work whose digest does not match.
+- The house and the tie-breaker cannot receive the owed credit that they sign for.
+- A task names two to nine verifiers.
+- Locking out a worker who has not filed anything still reopens the task, as it does today.
+- A worker whose claim was released can claim the same task again. The payer can cancel first.
+
+## Review
+
+Try to steal, trap or double-spend credit on a board under the new rules, and try to make an old log read differently than before.
+
+**Done when** someone other than the author has reviewed the patch, and the pages can use the rules. Until then, no practice round with outside participants.

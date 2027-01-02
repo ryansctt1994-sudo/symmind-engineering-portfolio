@@ -1,0 +1,76 @@
+{
+  "check": "CHK-OPEN-BOARD-RULES",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-OPEN-BOARD",
+    "pin": "c41a7d7ec305588f66705b1c0702b6100f4517db"
+  },
+  "patches": {
+    "open-board-lockfile.patch": "200653fe44b202314809337ce63733dcac3d90128f5880a8df8cc394aed33bea",
+    "open-board-settlement-rules.patch": "69b2900a945f63f0094e59c1790f71cdfcd326ee7a29f041776904c6c11b74e5"
+  },
+  "definition": "db2a7c9b758ef1d9b09de20f906ea04d389497d2ba08c3c27ea9e6d6f7100cb3",
+  "date": "2027-01-02T06:01Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9"
+  },
+  "steps": [
+    {
+      "run": "npm ci --ignore-scripts --no-audit --no-fund",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 14.5
+    },
+    {
+      "run": "npm test",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 11.0
+    },
+    {
+      "run": "npm run typecheck",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 8.1
+    },
+    {
+      "run": "node --experimental-strip-types {tools}/open_board_rules.mts src/lib/board/engine.ts",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 34.8
+    }
+  ],
+  "metrics": {
+    "script_tests": 200,
+    "app_tests": 205,
+    "failed": 0,
+    "problems_closed": 7,
+    "findings_closed": 13,
+    "random_games": 120,
+    "tasks_settled": 215,
+    "violations": 0
+  },
+  "log_sha256": "5144aefcd76805c0514eed04e7c5e2c5b31e68b9ea570ca458f92ff5fc5ddc94",
+  "log_tail": [
+    "CLOSED: the payer claims their own task",
+    "CLOSED: an agreement pays for work with the wrong digest",
+    "CLOSED: an offer cannot be taken back, or outlives its maker's key",
+    "CLOSED: a replacement key changes who someone is, or replaces an unconfirmed key",
+    "CLOSED: the house key takes a second seat, and can sign for owed credit twice",
+    "review findings closed: 13",
+    "random games: 120",
+    "moves accepted: 2495, refused: 4423",
+    "accepted by kind: ADMIT 8, AGREE 150, ASK 118, CANCEL 123, CLAIM 201, DECIDE 46, FUND 371, JOIN 231, MINT 46, PAYOUT 8, POST 457, RELEASE 21, REPLACE 136, REVOKE 166, SUBMIT 152, TIME 55, VERDICT 206",
+    "tasks settled: 215",
+    "unfinished tasks freed: 164, not tried because the tie-breaker is locked out: 11",
+    "violations: 0"
+  ]
+}

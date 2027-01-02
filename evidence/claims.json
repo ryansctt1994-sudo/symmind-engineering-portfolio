@@ -1310,6 +1310,49 @@
       ]
     },
     {
+      "id": "CLM-OB-04",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Defects: escrow can stay locked for good if nobody claims a task, the worker goes silent or verifiers stay inconclusive, and a refund can reach a payer whose key is revoked. One person with several keys can approve their own work, and one key written two ways can hold two seats.",
+      "limitations": "Shown on the published engine with seven made-up cases, in simulated credit. The project's own guide already warns that one person can make several keys. The published source is unchanged. `CLM-OB-05` covers the proposed fix.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD-SETTLEMENT",
+          "metrics": {
+            "control_holds": 1,
+            "problems_confirmed": 7,
+            "problems_not_found": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-OB-05",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Proposed fix: with a patch, a new board can play by a second set of rules that closes all seven settlement problems and the thirteen cases drawn from reviews of the patch. In 120 random games no credit was lost, created, paid twice or left stuck while the tie-breaker and the house could act. Old boards keep their old rules.",
+      "limitations": "The rules are in the engine only, and the pages cannot use them yet. Rules, patch and tests are by the same author. Other models reviewed earlier versions of the patch, and nobody else has reviewed the latest fix. Code cannot tell that two unrelated keys belong to one person. The house can still affect a result by locking keys, and the house and the tie-breaker together can take the credit of someone who is locked out. Credit can still get stuck if the tie-breaker is gone.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD-RULES",
+          "metrics": {
+            "app_tests": 205,
+            "failed": 0,
+            "problems_closed": 7,
+            "findings_closed": 13,
+            "random_games": 120,
+            "violations": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "CLM-OC-01",
       "system": "open-circle",
       "level": 2,

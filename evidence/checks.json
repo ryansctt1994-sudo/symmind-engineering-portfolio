@@ -1517,6 +1517,81 @@
       }
     },
     {
+      "id": "CHK-OPEN-BOARD-SETTLEMENT",
+      "source": "SRC-OPEN-BOARD",
+      "about": "Seven settlement problems played through the published board engine, with a control that must be refused",
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm install --ignore-scripts --no-audit --no-fund"
+        },
+        {
+          "run": "node --experimental-strip-types {tools}/open_board_settlement.mts src/lib/board/engine.ts"
+        }
+      ],
+      "metrics": {
+        "control_holds": "count:^CONTROL HOLDS",
+        "problems_confirmed": "^problems confirmed: (\\d+)",
+        "problems_not_found": "count:^NOT FOUND"
+      },
+      "expect": {
+        "control_holds": 1,
+        "problems_confirmed": 7,
+        "problems_not_found": 0
+      }
+    },
+    {
+      "id": "CHK-OPEN-BOARD-RULES",
+      "source": "SRC-OPEN-BOARD",
+      "about": "The proposed settlement rules: the project's own tests, the seven known problems and the reviews' findings played again, and random games checked from outside the engine",
+      "patches": {
+        "SRC-OPEN-BOARD": [
+          "open-board-lockfile.patch",
+          "open-board-settlement-rules.patch"
+        ]
+      },
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm ci --ignore-scripts --no-audit --no-fund"
+        },
+        {
+          "run": "npm test"
+        },
+        {
+          "run": "npm run typecheck"
+        },
+        {
+          "run": "node --experimental-strip-types {tools}/open_board_rules.mts src/lib/board/engine.ts"
+        }
+      ],
+      "metrics": {
+        "script_tests": "first:^# pass (\\d+)",
+        "app_tests": "^# pass (\\d+)",
+        "failed": "^# fail (\\d+)",
+        "problems_closed": "^known problems closed: (\\d+)",
+        "findings_closed": "^review findings closed: (\\d+)",
+        "random_games": "^random games: (\\d+)",
+        "tasks_settled": "^tasks settled: (\\d+)",
+        "violations": "^violations: (\\d+)"
+      },
+      "expect": {
+        "script_tests": 200,
+        "app_tests": 205,
+        "failed": 0,
+        "problems_closed": 7,
+        "findings_closed": 13,
+        "random_games": 120,
+        "violations": 0
+      }
+    },
+    {
       "id": "CHK-LUX-ORDO-PATCHED",
       "source": "SRC-LUX-ORDO",
       "about": "With the proposed fix: tests from a fresh copy, and the build compared with the shipped app",

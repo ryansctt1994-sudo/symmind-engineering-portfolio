@@ -504,7 +504,7 @@
       "system": "fri-001-causal",
       "level": 2,
       "statement": "Choosing interventions beats picking them at random: 93.4% against 83.3% correct on 1,000 new paired episodes, a difference of 10.1 points (95% interval 7.3 to 12.8). The advantage also held in three harder settings.",
-      "limitations": "One family of four graphs with binary variables and exactly known noise. With more noise and half the budget, an advantage below 5 points is not ruled out. The protocol was committed before the run, but only the author's side saw that.",
+      "limitations": "One family of four graphs with binary variables and exactly known noise. With more noise, an advantage below 5 points is not ruled out. The size differs between the four graphs. The protocol was committed before the run, but only the author's side saw that.",
       "sources": [
         "SRC-FRI001-CAUSAL"
       ],

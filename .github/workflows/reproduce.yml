@@ -54,7 +54,7 @@ jobs:
           CHECK: ${{ inputs.check }}
         run: |
           if [ "$CHECK" = CHK-GIE-KERNEL ]; then  # one of its tests is skipped unless it runs as root
-            sudo "$(command -v python)" tools/reproduce.py "$CHECK" --record --logs logs
+            sudo env "PATH=$PATH" python tools/reproduce.py "$CHECK" --record --logs logs
           else
             python tools/reproduce.py "$CHECK" --record --logs logs
           fi

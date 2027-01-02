@@ -1592,6 +1592,60 @@
       }
     },
     {
+      "id": "CHK-OPEN-BOARD-PAGES",
+      "source": "SRC-OPEN-BOARD",
+      "about": "The proposed page controls for the second rules: the project's own tests and lint, a build, then journeys in a real browser with a device for each person",
+      "patches": {
+        "SRC-OPEN-BOARD": [
+          "open-board-lockfile.patch",
+          "open-board-settlement-rules.patch",
+          "open-board-settlement-pages.patch"
+        ]
+      },
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm ci --ignore-scripts --no-audit --no-fund"
+        },
+        {
+          "run": "npm test"
+        },
+        {
+          "run": "npm run typecheck"
+        },
+        {
+          "run": "npm run lint"
+        },
+        {
+          "run": "npm run build"
+        },
+        {
+          "run": "node {tools}/open_board_pages.mjs"
+        }
+      ],
+      "metrics": {
+        "script_tests": "first:^# pass (\\d+)",
+        "app_tests": "^# pass (\\d+)",
+        "failed": "^# fail (\\d+)",
+        "live_board_checks": "^live board checks passed: (\\d+)",
+        "second_rules_checks": "^second rules checks passed: (\\d+)",
+        "demo_checks": "^demo checks passed: (\\d+)",
+        "browser_checks_failed": "^browser checks failed: (\\d+)"
+      },
+      "expect": {
+        "script_tests": 200,
+        "app_tests": 215,
+        "failed": 0,
+        "live_board_checks": 29,
+        "second_rules_checks": 20,
+        "demo_checks": 32,
+        "browser_checks_failed": 0
+      }
+    },
+    {
       "id": "CHK-LUX-ORDO-PATCHED",
       "source": "SRC-LUX-ORDO",
       "about": "With the proposed fix: tests from a fresh copy, and the build compared with the shipped app",

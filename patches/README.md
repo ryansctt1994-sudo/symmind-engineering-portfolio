@@ -11,6 +11,7 @@ Each patch applies to a pinned source and has been tested on a copy. **None has 
 | [lux-ordo-build-before-test](lux-ordo-build-before-test.patch) | 3_LUX-ORDO-App_2026-12-28.zip | `npm test` builds first, and the README's counts are corrected. |
 | [open-board-lockfile](open-board-lockfile.patch) | grok-workspace-archive | Adds the one missing lockfile entry. |
 | [open-board-settlement-rules](open-board-settlement-rules.patch) | grok-workspace-archive | New boards can use rules under which credit does not get stuck while the tie-breaker and the house can act. Old boards keep their rules. The live page refuses a log in which one key could hold two seats. |
+| [open-board-settlement-pages](open-board-settlement-pages.patch) | grok-workspace-archive, after open-board-lockfile and open-board-settlement-rules | The live page starts new boards on those rules and has controls for all of them. Boards on the first rules still open. |
 
 To apply one, run `git apply PATCH` at the root of the source, at the commit or archive listed in `evidence/sources.json`. Then run its tests.
 

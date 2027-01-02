@@ -63,7 +63,7 @@ Each of these is in the patch. Ryan approved them on 2027-01-02.
 
 ## What was built
 
-[open-board-settlement-rules](../../patches/open-board-settlement-rules.patch) adds these rules to the engine, and `SETTLEMENT.md` in the patch states them in full. `CHK-OPEN-BOARD-RULES` runs it. The pages have no controls for the new rules yet, and now refuse a board that uses them.
+[open-board-settlement-rules](../../patches/open-board-settlement-rules.patch) adds these rules to the engine, and `SETTLEMENT.md` in the patch states them in full. `CHK-OPEN-BOARD-RULES` runs it. [open-board-settlement-pages](../../patches/open-board-settlement-pages.patch) gives the live page controls for them, and `CHK-OPEN-BOARD-PAGES` plays them in a real browser. The page starts every new board on the new rules. It shows only what the rules would accept from that person, and says who a stuck task is waiting for. The demo keeps the first rules.
 
 The approved rules left some details open. Claude filled them in as follows, and a reviewer should question them:
 
@@ -75,4 +75,6 @@ The approved rules left some details open. Claude filled them in as follows, and
 
 Try to steal, trap or double-spend credit on a board under the new rules, and try to make an old log read differently than before. The newest parts are calling time, acting without being asked after a lockout, and the key check.
 
-**Done when** someone other than the author has reviewed the changes, and the pages can use the rules. Until then, no practice round with outside participants.
+On the page, look for a button that should be there and is not, for words that could make someone sign the wrong thing, and for a way to get a person to confirm a key that is not theirs.
+
+**Done when** someone other than the author has reviewed the changed rules and the page controls. Until then, no practice round with outside participants.

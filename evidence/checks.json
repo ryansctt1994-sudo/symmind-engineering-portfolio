@@ -1449,7 +1449,7 @@
         "acknowledged_lost": 0,
         "faults_injected": 32,
         "faults_detected": 32,
-        "chronicle_suite_passed": 84,
+        "chronicle_suite_passed": 89,
         "reader_regressions": 3
       }
     },

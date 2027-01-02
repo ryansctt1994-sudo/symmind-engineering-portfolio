@@ -1334,7 +1334,7 @@
       "system": "open-board",
       "level": 2,
       "statement": "Proposed fix: with a patch, a new board can play by a second set of rules that closes all seven settlement problems and the twelve cases drawn from a review of the patch. In 120 random games no credit was lost, created, paid twice or left stuck while the tie-breaker and the house could act. Old boards keep their old rules.",
-      "limitations": "The rules are in the engine only, and the pages cannot use them yet. Rules, patch and tests are by the same author. Another model reviewed the patch, and nobody else has reviewed the changes that followed. Code cannot tell that two unrelated keys belong to one person. The house can still affect a result by locking keys, and the house and the tie-breaker together can take the credit of someone who is locked out. Credit can still get stuck if the tie-breaker is gone.",
+      "limitations": "This patch covers the engine only. `CLM-OB-06` covers the pages. Rules, patch and tests are by the same author. Another model reviewed the patch, and nobody else has reviewed the changes that followed. Code cannot tell that two unrelated keys belong to one person. The house can still affect a result by locking keys, and the house and the tie-breaker together can take the credit of someone who is locked out. Credit can still get stuck if the tie-breaker is gone.",
       "sources": [
         "SRC-OPEN-BOARD"
       ],
@@ -1348,6 +1348,29 @@
             "findings_closed": 12,
             "random_games": 120,
             "violations": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "CLM-OB-06",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Proposed addition: with a further patch, the live page can run a board on the second rules. In a real browser, with a device for each person, tasks ended by votes, cancellation, a released claim, agreement and the tie-breaker's decision. A seat moved to a new key, and credit kept aside for a locked-out worker was paid once. A board on the first rules still opens.",
+      "limitations": "A script played every person, on one machine and in one browser. No real group has used the page. Patch and tests are by the same author, and nobody else has reviewed them. The limits of `CLM-OB-05` apply. The published source is unchanged until the patches are merged there.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD-PAGES",
+          "metrics": {
+            "app_tests": 214,
+            "failed": 0,
+            "live_board_checks": 29,
+            "second_rules_checks": 20,
+            "demo_checks": 32,
+            "browser_checks_failed": 0
           }
         }
       ]

@@ -1,0 +1,2411 @@
+diff --git a/LIVE.md b/LIVE.md
+index b7db479..5e0b840 100644
+--- a/LIVE.md
++++ b/LIVE.md
+@@ -31,9 +31,31 @@ You need both the file and the passphrase to get your key back. Refreshing the p
+ 
+ ## Start or join
+ 
+-**One person starts the board** and becomes its house operator. The house grants recognition and can lock keys out, but cannot author, claim, or verify. Locking someone out does not cancel votes they have already cast. Give everyone your house public key directly, and then the log.
++**One person starts the board** and becomes its house operator. The house admits people, grants recognition, and can lock keys out, but cannot author, pay for, claim, or judge a task. Give everyone your house public key directly, and then the log.
+ 
+-**Everyone else joins** with that house key and the log, then takes a seat. To settle a task you need a house, an author, a worker, and two verifiers, each with their own key.
++**Everyone else joins** with that house key and the log, then takes a seat.
++
++**The house admits the people who will judge.** The page shows each person's public key. Check it with them directly, and admit only people you know: one person can make several keys, and the board cannot tell.
++
++To settle a task you need six people, each with their own key: a house, an author, a worker, two verifiers, and a tie-breaker. The author can also be the payer. A third verifier helps if one goes silent.
++
++New boards use the [second rules](SETTLEMENT.md). A board that was started under the first rules keeps them, and the page says so.
++
++## Settle a task
++
++1. The author posts a task.
++2. The payer names two or three verifiers and a tie-breaker, and reserves the recognition. Nobody can change those names later.
++3. The worker claims the task and files evidence. Claiming accepts the names.
++4. The verifiers vote. Two matching votes settle the task.
++
++The page shows only what your seat can do now, and says who a stuck task is waiting for. These are the other ways out:
++
++- **Nobody claimed it:** the payer cancels.
++- **The worker cannot finish:** the worker gives up the claim, and the task opens again.
++- **The worker goes silent:** the payer asks the tie-breaker to end the claim.
++- **The verifiers disagree:** the payer or the worker asks the tie-breaker to decide, with a written reason.
++- **A verifier goes silent:** after someone asks, the house calls time, and then the tie-breaker can decide.
++- **The payer and the worker agree:** one offers a result and the other signs for the same one.
+ 
+ ## Take turns
+ 
+@@ -43,7 +65,8 @@ Add an [outside witness](WITNESS.md) so that nobody, the house included, can qui
+ 
+ ## If something goes wrong
+ 
+-- **Lost key or passphrase:** ask the house to revoke the old seat, then take a new one. Votes from the old seat still count, so do not vote again on the same task from the new one: the board cannot tell it is you. If the house key is lost, nobody can act as the house on that board again.
++- **New device or new key:** make a key on the new device and join the board. Open _I already have a seat, under another key_, choose your seat, and send the log to your old device. Press _Move my seat to this key_ there. Your credit, votes and tasks move to the new key. If a key you did not make asks for your seat, do not confirm it.
++- **Lost key or passphrase:** ask the house to revoke the old seat, then take a new one. The credit on the old seat stays there, but recognition that a task still owes you can go to the new key, once the house and the tie-breaker both sign for it. Votes from the old seat still count, so do not vote again on the same task from the new one. If the house key is lost, nobody can act as the house on that board again.
+ - **Stolen key:** revoke the seat at once. You can revoke your own. That stops anything further, but a vote the thief already cast still counts, so tell the others. If the house key is stolen, start a new board: there is no one above the house to revoke it.
+ 
+ ## How the key is protected
+@@ -54,8 +77,7 @@ Add an [outside witness](WITNESS.md) so that nobody, the house included, can qui
+ 
+ ## What it does not do
+ 
+-- This page still starts boards under the first rules, where reserved credit can get stuck for good. The engine has [second rules](SETTLEMENT.md) that fix this, but the page has no controls for them yet.
+-- The house can still lock a verifier out before they vote. Everyone can see that in the log, but the board does not prevent it.
++- The house can still lock a verifier out before they vote. Everyone can see that in the log, but the board does not prevent it. [What these rules cannot do](SETTLEMENT.md#what-these-rules-cannot-do) lists the rest.
+ - A signature shows which key acted, not who was holding it. One person can make several keys, so check that your verifiers are different people.
+ - It cannot protect a key on a device that is already compromised.
+ - Recognition is not money.
+diff --git a/SETTLEMENT.md b/SETTLEMENT.md
+index 27b6d0c..19edddb 100644
+--- a/SETTLEMENT.md
++++ b/SETTLEMENT.md
+@@ -1,6 +1,6 @@
+ # Settlement rules, second version
+ 
+-A board plays by the rules named in its first entry, for good. Boards without that entry keep the first rules, so old logs still check out. Start one on these rules with `genesisEntry(secret, at, 2)`, and give each board its own start time. The pages do not use these rules yet, and refuse a board that does.
++A board plays by the rules named in its first entry, for good. Boards without that entry keep the first rules, so old logs still check out. The [live page](LIVE.md) starts every new board on these rules, and still opens the old ones. In code, use `genesisEntry(secret, at, 2)`, and give each board its own start time. The demo keeps the first rules.
+ 
+ ## Before the work
+ 
+diff --git a/package.json b/package.json
+index 1302f53..8a1b982 100644
+--- a/package.json
++++ b/package.json
+@@ -16,7 +16,7 @@
+     "preview:stop": "node scripts/preview.mjs stop",
+     "typecheck": "tsc --noEmit",
+     "check:auth": "node scripts/check-auth-invariant.mjs",
+-    "test": "node --test 'scripts/**/*.test.mjs'; s1=$?; node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/board/engine.test.ts src/lib/board/witness.test.ts src/lib/board/witness-cli.test.ts src/lib/board/keyfile.test.ts src/lib/board/sync.test.ts src/lib/board/device.test.ts; s2=$?; exit $((s1 || s2))",
++    "test": "node --test 'scripts/**/*.test.mjs'; s1=$?; node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/board/engine.test.ts src/lib/board/witness.test.ts src/lib/board/witness-cli.test.ts src/lib/board/keyfile.test.ts src/lib/board/sync.test.ts src/lib/board/settlement.test.ts src/lib/board/device.test.ts; s2=$?; exit $((s1 || s2))",
+     "lint": "eslint .",
+     "format": "prettier --write ."
+   },
+diff --git a/scripts/live-board-e2e.mjs b/scripts/live-board-e2e.mjs
+index 1920dc8..8e7c8ad 100644
+--- a/scripts/live-board-e2e.mjs
++++ b/scripts/live-board-e2e.mjs
+@@ -1,5 +1,5 @@
+ /**
+- * The live board in a real browser: five people on five devices, each with a
++ * The live board in a real browser: six people on six devices, each with a
+  * key of their own, settle one task by passing the log around. Then the ways a
+  * key or a log could be lost, stolen or swapped.
+  *
+@@ -9,74 +9,35 @@
+  * Set CHROMIUM_PATH to use a browser other than the one Playwright installs.
+  */
+ import { spawnSync } from "node:child_process";
+-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+-import { tmpdir } from "node:os";
++import { readFileSync, writeFileSync } from "node:fs";
+ import { join } from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { chromium } from "playwright";
+ import { DRILL_WITNESS_KEY, SECRETS } from "../src/lib/board/demo.ts";
+ import { openKey, parseKeyFile } from "../src/lib/board/keyfile.ts";
++import { kit, PASS, STORE } from "./live-e2e-kit.mjs";
+ 
+ const [, , base, shots] = process.argv;
+-const url = new URL("/live", base).href;
+-const PASS = "a long enough passphrase";
+-const STORE = "openboard.live.v1";
+-const results = [];
+-const ok = (n, c, d = "") => results.push(`${c ? "PASS" : "FAIL"}  ${n}${d ? "  — " + d : ""}`);
+-const dir = mkdtempSync(join(tmpdir(), "live-board-e2e-"));
+-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+-
+-/** One person's device. Notes every outside request and every script it is served. */
+-async function device(name, viewport = { width: 1280, height: 900 }) {
+-  const ctx = await browser.newContext({ viewport, acceptDownloads: true });
+-  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+-  const page = await ctx.newPage();
+-  page.setDefaultTimeout(15_000);
+-  const seen = { errors: [], outside: [], code: [] };
+-  page.on("pageerror", (e) => seen.errors.push(String(e)));
+-  page.on("console", (m) => m.type() === "error" && seen.errors.push(m.text()));
+-  page.on("request", (r) => {
+-    if (!r.url().startsWith(new URL(base).origin) && !/^(data|blob):/.test(r.url()))
+-      seen.outside.push(r.url());
+-  });
+-  page.on("response", async (r) => {
+-    if (/javascript|html/.test(r.headers()["content-type"] ?? "")) {
+-      seen.code.push(await r.text().catch(() => ""));
+-    }
+-  });
+-  const response = await page.goto(url, { waitUntil: "networkidle" });
+-  const me = { name, ctx, page, seen, headers: response.headers() };
+-  me.note = () => page.getByTestId("note").innerText();
+-  me.saved = () => page.evaluate((k) => JSON.parse(localStorage[k]), STORE);
+-  me.press = (label) => page.getByRole("button", { name: label, exact: true }).click();
+-  me.take = async (text) => {
+-    await page.getByLabel("Someone else’s newer copy").fill(text);
+-    await me.press("Check and take it");
+-    return me.note();
+-  };
+-  me.desk = () => page.getByText(/^Desk — post/).click();
+-  return me;
+-}
+-
+-async function createKey({ page, press, name }) {
+-  await page.getByLabel(/^New passphrase/).fill(PASS);
+-  await page.getByLabel("Same passphrase again").fill(PASS);
+-  await press("Create my key");
+-  await page.getByTestId("backup-first").waitFor();
+-  const [file] = await Promise.all([page.waitForEvent("download"), press("Download key backup")]);
+-  const path = join(dir, `${name}.json`);
+-  await file.saveAs(path);
+-  return { path, publicKey: await page.getByTestId("my-key").innerText() };
+-}
+-
+-const log = async (who) => JSON.stringify((await who.saved()).log);
+-const guard = (name, fn) => fn().catch((e) => ok(name, false, String(e).split("\n")[0]));
++const {
++  browser,
++  url,
++  dir,
++  ok,
++  guard,
++  device,
++  createKey,
++  log,
++  seat,
++  admit,
++  reserve,
++  finish,
++  close,
++} = await kit(base);
+ 
+ try {
+-  const [house, author, worker, north, south] = await Promise.all(
+-    ["house", "author", "worker", "north", "south"].map((name) => device(name)),
++  const [house, author, worker, north, south, third] = await Promise.all(
++    ["house", "author", "worker", "north", "south", "third"].map((name) => device(name)),
+   );
+-  const people = [house, author, worker, north, south];
++  const people = [house, author, worker, north, south, third];
+ 
+   await guard("protection", async () => {
+     const policy = house.headers["content-security-policy"] ?? "";
+@@ -128,7 +89,7 @@ try {
+     ok("a short or mistyped passphrase is refused", /12/.test(short) && /different/.test(differ));
+     const keys = await Promise.all(people.map(createKey));
+     people.forEach((who, i) => Object.assign(who, keys[i]));
+-    ok("five devices made five different keys", new Set(keys.map((k) => k.publicKey)).size === 5);
++    ok("six devices made six different keys", new Set(keys.map((k) => k.publicKey)).size === 6);
+   });
+ 
+   await guard("settle a task", async () => {
+@@ -144,22 +105,16 @@ try {
+       [worker, "Will"],
+       [north, "Nia"],
+       [south, "Sol"],
++      [third, "Tess"],
+     ];
+     let holder = house;
+-    for (const [who, seat] of seats) {
+-      await who.page.getByLabel(/^House public key/).fill(house.publicKey);
+-      await who.page.getByLabel("The board’s log").fill(await log(holder));
+-      await who.press("Check and join");
+-      await who.page.getByLabel("Name").fill(seat);
+-      await who.press("Take a seat");
+-      await who.page
+-        .getByTestId("my-seat")
+-        .filter({ hasText: `You are ${seat}` })
+-        .waitFor();
++    for (const [who, name] of seats) {
++      await seat(who, name, holder, house.publicKey);
+       holder = who;
+     }
+-    await pass(south, house);
++    await pass(third, house);
+     await house.desk();
++    for (const [who, name] of seats.slice(2)) await admit(house, name, who.publicKey);
+     await house.page.getByLabel(/^Grant 20/).selectOption({ label: "Ada" });
+     await house.press("Grant recognition");
+     await pass(house, author);
+@@ -168,7 +123,7 @@ try {
+     await author.page.getByLabel("Pinned input").fill("ferry-ledger|v1");
+     await author.page.getByLabel("Known defects").fill("None known.");
+     await author.press("Post unreserved challenge");
+-    await author.press("Reserve 20 until verification");
++    await reserve(author, ["Nia", "Sol"], "Tess");
+     await pass(author, worker);
+     await worker.press("Claim the task");
+     await worker.page.getByLabel("Transcript").fill("Hashed the pinned text with sha256sum.");
+@@ -178,7 +133,7 @@ try {
+     await north.press("Vote PASS");
+     await pass(north, south);
+     await south.press("Vote PASS");
+-    for (const who of [house, author, worker, north]) await pass(south, who);
++    for (const who of [house, author, worker, north, third]) await pass(south, who);
+     const settled = await Promise.all(
+       people.map(async ({ page }) => [
+         await page.getByTestId("task-status").innerText(),
+@@ -186,12 +141,12 @@ try {
+       ]),
+     );
+     ok(
+-      "five people settle a task by passing the log",
++      "six people settle a task by passing the log",
+       settled.every(([task, chain]) => task.includes("PAID") && chain.includes("CHAIN INTACT")),
+       settled[0].join(" ").replace(/\n/g, " "),
+     );
+     const signers = new Set((await house.saved()).log.map((entry) => entry.actorId));
+-    ok("every seat signed its own entries", signers.size === 5);
++    ok("every seat signed its own entries", signers.size === 6);
+     await worker.page.screenshot({ path: `${shots}/live-settled.png`, fullPage: true });
+   });
+ 
+@@ -298,7 +253,7 @@ try {
+     await other.getByLabel("Passphrase", { exact: true }).fill(PASS);
+     await other.getByRole("button", { name: "Unlock" }).click();
+     await other.getByRole("button", { name: "Lock", exact: true }).waitFor();
+-    await other.getByText(/^Desk — post/).click();
++    await other.getByText(/^Desk — /).click();
+     await other.getByLabel("Title").fill("From a stale tab");
+     await other.getByLabel("Pinned input").fill("stale|v1");
+     await other.getByRole("button", { name: "Post unreserved challenge" }).click();
+@@ -409,13 +364,7 @@ try {
+     );
+   });
+ 
+-  const errors = people.flatMap((who) => who.seen.errors);
+-  const outside = people.flatMap((who) => who.seen.outside);
+-  ok("no errors on any device", errors.length === 0, errors.join(" | ").slice(0, 300));
+-  ok("no device contacted an outside server", outside.length === 0, outside.join(" "));
++  await finish(people);
+ } finally {
+-  await browser.close();
+-  rmSync(dir, { recursive: true, force: true });
++  await close();
+ }
+-console.log(results.join("\n"));
+-process.exit(results.some((r) => r.startsWith("FAIL")) ? 1 : 0);
+diff --git a/scripts/live-e2e-kit.mjs b/scripts/live-e2e-kit.mjs
+new file mode 100644
+index 0000000..5a1738c
+--- /dev/null
++++ b/scripts/live-e2e-kit.mjs
+@@ -0,0 +1,122 @@
++/** What the browser journeys on the live board share: devices, keys, and a list of results. */
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { chromium } from "playwright";
++
++export const PASS = "a long enough passphrase";
++export const STORE = "openboard.live.v1";
++
++export async function kit(base) {
++  const url = new URL("/live", base).href;
++  const results = [];
++  const ok = (n, c, d = "") => results.push(`${c ? "PASS" : "FAIL"}  ${n}${d ? "  — " + d : ""}`);
++  const dir = mkdtempSync(join(tmpdir(), "live-board-e2e-"));
++  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
++
++  /** One person's device. Notes every outside request and every script it is served. */
++  async function device(name, viewport = { width: 1280, height: 900 }) {
++    const ctx = await browser.newContext({ viewport, acceptDownloads: true });
++    await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
++    const page = await ctx.newPage();
++    page.setDefaultTimeout(15_000);
++    const seen = { errors: [], outside: [], code: [] };
++    page.on("pageerror", (e) => seen.errors.push(String(e)));
++    page.on("console", (m) => m.type() === "error" && seen.errors.push(m.text()));
++    page.on("request", (r) => {
++      if (!r.url().startsWith(new URL(base).origin) && !/^(data|blob):/.test(r.url()))
++        seen.outside.push(r.url());
++    });
++    page.on("response", async (r) => {
++      if (/javascript|html/.test(r.headers()["content-type"] ?? "")) {
++        seen.code.push(await r.text().catch(() => ""));
++      }
++    });
++    const response = await page.goto(url, { waitUntil: "networkidle", timeout: 60_000 });
++    const me = { name, ctx, page, seen, headers: response.headers() };
++    me.note = () => page.getByTestId("note").innerText();
++    me.saved = () => page.evaluate((k) => JSON.parse(localStorage[k]), STORE);
++    me.press = (label) => page.getByRole("button", { name: label, exact: true }).click();
++    me.take = async (text) => {
++      await page.getByLabel("Someone else’s newer copy").fill(text);
++      await me.press("Check and take it");
++      return me.note();
++    };
++    me.desk = () => page.getByText(/^Desk — /).click();
++    return me;
++  }
++
++  async function createKey({ page, press, name }) {
++    await page.getByLabel(/^New passphrase/).fill(PASS);
++    await page.getByLabel("Same passphrase again").fill(PASS);
++    await press("Create my key");
++    await page.getByTestId("backup-first").waitFor();
++    const [file] = await Promise.all([page.waitForEvent("download"), press("Download key backup")]);
++    const path = join(dir, `${name}.json`);
++    await file.saveAs(path);
++    return { path, publicKey: await page.getByTestId("my-key").innerText() };
++  }
++
++  const guard = (name, fn) => fn().catch((e) => ok(name, false, String(e).split("\n")[0]));
++  const log = async (who) => JSON.stringify((await who.saved()).log);
++
++  /** Join the board that `holder` has, and take a seat on it. */
++  async function seat(who, name, holder, houseKey) {
++    await who.page.getByLabel(/^House public key/).fill(houseKey);
++    await who.page.getByLabel("The board’s log").fill(await log(holder));
++    await who.press("Check and join");
++    await who.page.getByLabel("Name").fill(name);
++    await who.press("Take a seat");
++    await who.page
++      .getByTestId("my-seat")
++      .filter({ hasText: `You are ${name}` })
++      .waitFor();
++  }
++
++  /** The house admits someone, after checking that the page shows that person's key. */
++  async function admit(house, name, publicKey) {
++    const form = house.page.getByRole("form", { name: "Admit someone" });
++    await form.getByRole("combobox").selectOption({ label: name });
++    if (!(await form.innerText()).includes(publicKey)) throw new Error(`another key for ${name}`);
++    await house.press(`Admit ${name}`);
++  }
++
++  /** The payer names who judges, and reserves the recognition. */
++  async function reserve(payer, verifiers, tiebreaker) {
++    for (const name of verifiers) await payer.page.getByRole("checkbox", { name }).check();
++    await payer.page.getByLabel(/^Tie-breaker/).selectOption({ label: tiebreaker });
++    await payer.press("Reserve 20 until verification");
++  }
++
++  /** What has to hold for every device in every journey. */
++  async function finish(people) {
++    const errors = people.flatMap((who) => who.seen.errors);
++    const outside = people.flatMap((who) => who.seen.outside);
++    ok("no errors on any device", errors.length === 0, errors.join(" | ").slice(0, 300));
++    ok("no device contacted an outside server", outside.length === 0, outside.join(" "));
++  }
++
++  /** Print the results, and fail the run if any check did. */
++  async function close() {
++    await browser.close();
++    rmSync(dir, { recursive: true, force: true });
++    console.log(results.join("\n"));
++    process.exitCode = results.some((r) => r.startsWith("FAIL")) ? 1 : 0;
++  }
++
++  return {
++    browser,
++    url,
++    dir,
++    ok,
++    guard,
++    device,
++    createKey,
++    log,
++    seat,
++    admit,
++    reserve,
++    finish,
++    close,
++  };
++}
+diff --git a/scripts/live-settlement-e2e.mjs b/scripts/live-settlement-e2e.mjs
+new file mode 100644
+index 0000000..e0b22fe
+--- /dev/null
++++ b/scripts/live-settlement-e2e.mjs
+@@ -0,0 +1,329 @@
++/**
++ * The second rules on the live page, in a real browser: every way a task can end,
++ * a key that is replaced, a key that is locked out, and a board on the first rules.
++ * Each person has a device of their own, and only ever presses what the page shows.
++ *
++ *   node scripts/live-settlement-e2e.mjs <url> <screenshot-dir>
++ *
++ * Needs the built app (npm run build, then vite preview) and Node 22.18+.
++ * Set CHROMIUM_PATH to use a browser other than the one Playwright installs.
++ */
++import { writeFileSync } from "node:fs";
++import { join } from "node:path";
++import { apply, genesisEntry, HOUSE_ID } from "../src/lib/board/engine.ts";
++import { newSecret, sealKey } from "../src/lib/board/keyfile.ts";
++import { publicKeyOf } from "../src/lib/board/sign.ts";
++import { kit, PASS } from "./live-e2e-kit.mjs";
++
++const [, , base, shots] = process.argv;
++const WHY = "The transcript leaves out one step.";
++const { dir, ok, guard, device, createKey, log, seat, admit, reserve, finish, close } =
++  await kit(base);
++
++const text = (who, id) => who.page.getByTestId(id).innerText();
++const has = (who, name) => who.page.getByRole("button", { name, exact: true }).count();
++const pass = async (from, ...to) => {
++  const copy = await log(from);
++  for (const who of to) {
++    const note = await who.take(copy);
++    if (!note.startsWith("Taken")) throw new Error(`${who.name}: ${note}`);
++  }
++};
++/** For what cannot be undone, the page asks first. */
++const sure = async (who, label, confirm = "Yes, sign this") => {
++  await who.press(label);
++  await who.press(confirm);
++};
++const fail = async (who) => {
++  await who.page.getByLabel(/^Reason for a fail/).fill(WHY);
++  await who.press("Vote FAIL");
++};
++const decide = async (who, outcome) => {
++  const form = who.page.getByRole("form", { name: "Decide as tie-breaker" });
++  await form.getByLabel("Your decision").selectOption(outcome);
++  await form.getByLabel(/^Why/).fill(WHY);
++  await who.press("Sign my decision");
++};
++const sign = async (who, name, note = "") => {
++  await who.page.getByLabel(/new key, to receive/).selectOption({ label: `${name}${note}` });
++  await sure(who, `Sign for ${name}`, "I checked — sign");
++};
++
++try {
++  const names = ["house", "Ada", "Will", "Nia", "Sol", "Tess", "Will Again", "Nia phone"];
++  const devices = await Promise.all(names.map((name) => device(name)));
++  const keys = await Promise.all(devices.map(createKey));
++  devices.forEach((who, i) => Object.assign(who, keys[i]));
++  const [house, ada, will, nia, sol, tess, willAgain, phone] = devices;
++  let verifier = nia;
++
++  /** Post a task, reserve for it, and have it claimed and filed, as far as asked. */
++  async function open(title, step) {
++    if (!(await ada.page.getByLabel("Title").isVisible())) await ada.desk();
++    await ada.page.getByLabel("Title").fill(title);
++    await ada.page.getByLabel("Pinned input").fill(`${title}|v1`);
++    await ada.page.getByLabel("Known defects").fill("None known.");
++    await ada.press("Post unreserved challenge");
++    await reserve(ada, ["Nia", "Sol"], "Tess");
++    await pass(ada, will);
++    if (step === "funded") return;
++    await will.press("Claim the task");
++    if (step === "claimed") return;
++    await will.page.getByLabel("Transcript").fill("Hashed the pinned text with sha256sum.");
++    await will.press("Hash the pinned input");
++    await will.press("File evidence");
++  }
++
++  await guard("seats", async () => {
++    await house.press("Start a board with my key");
++    let holder = house;
++    for (const who of [ada, will, nia, sol, tess]) {
++      await seat(who, who.name, holder, house.publicKey);
++      holder = who;
++    }
++    await pass(tess, house);
++    await house.desk();
++    for (let i = 0; i < 6; i += 1) await house.press("Grant recognition");
++    await pass(house, ada);
++    await ada.desk();
++    await ada.page.getByLabel("Title").fill("Too early");
++    await ada.page.getByLabel("Pinned input").fill("early|v1");
++    await ada.page.getByLabel("Known defects").fill("None known.");
++    await ada.press("Post unreserved challenge");
++    ok(
++      "nothing can be reserved until the house has admitted three judges",
++      (await ada.page.getByText("has admitted 0 besides you").count()) === 1 &&
++        (await has(ada, "Reserve 20 until verification")) === 0,
++    );
++    await pass(ada, house);
++    for (const who of [nia, sol, tess]) await admit(house, who.name, who.publicKey);
++    await pass(house, ada);
++    const seats = await ada.page.getByRole("list", { name: "Seats" }).innerText();
++    ok("the page shows who can judge", (seats.match(/admitted/g) ?? []).length === 3);
++    const button = ada.page.getByRole("button", { name: "Reserve 20 until verification" });
++    const before = await button.isDisabled();
++    await ada.page.getByRole("checkbox", { name: "Nia" }).check();
++    await ada.page.getByLabel(/^Tie-breaker/).selectOption({ label: "Tess" });
++    ok("one verifier is not enough to reserve", before && (await button.isDisabled()));
++    await ada.page.screenshot({ path: `${shots}/live-reserve.png`, fullPage: true });
++  });
++
++  await guard("a split vote", async () => {
++    await open("Split ledger", "filed");
++    await pass(will, nia);
++    await nia.press("Vote PASS");
++    await pass(nia, sol);
++    await fail(sol);
++    await pass(sol, will, tess);
++    ok(
++      "the tie-breaker cannot decide until someone asks",
++      (await text(will, "task-notes")).includes("Ada or Will can ask Tess to decide.") &&
++        (await has(tess, "Sign my decision")) === 0,
++    );
++    await will.press("Ask Tess to decide");
++    await pass(will, tess);
++    await tess.page.screenshot({ path: `${shots}/live-decide.png`, fullPage: true });
++    await decide(tess, "PAID");
++    await pass(tess, house, ada, will, nia, sol);
++    const endings = await Promise.all(
++      [house, ada, will, nia, sol, tess].map((who) => text(who, "task-ending")),
++    );
++    ok(
++      "a split vote ends by the tie-breaker’s written decision",
++      endings.every((line) => line.includes(`Tess decided: “${WHY}” 20 went to Will, once.`)),
++      endings[0],
++    );
++    await will.page.screenshot({ path: `${shots}/live-decided.png`, fullPage: true });
++  });
++
++  await guard("silent verifiers", async () => {
++    await open("Silent ledger", "filed");
++    await pass(will, ada);
++    await ada.press("Ask Tess to decide");
++    await pass(ada, tess, house);
++    ok(
++      "the tie-breaker waits for silent verifiers",
++      (await has(tess, "Sign my decision")) === 0 &&
++        (await text(tess, "task-notes")).includes("Tess has to wait until"),
++    );
++    await sure(house, "Call time on the verifiers");
++    await pass(house, tess);
++    await decide(tess, "REFUNDED");
++    ok(
++      "once the house calls time, the tie-breaker can decide",
++      (await text(tess, "task-ending")).includes("20 went back to Ada, once."),
++    );
++    await pass(tess, house, ada, will, nia, sol);
++  });
++
++  await guard("before anything is filed", async () => {
++    await open("Cancelled ledger", "funded");
++    await sure(ada, "Cancel and return 20 to Ada");
++    ok(
++      "the payer cancels a task nobody claimed",
++      (await text(ada, "task-ending")).includes("Cancelled before anyone claimed it."),
++    );
++    await pass(ada, will);
++    await open("Dropped ledger", "claimed");
++    await sure(will, "Give up my claim");
++    const reopened = (await text(will, "task-status")).includes("FUNDED");
++    await will.press("Claim the task");
++    await pass(will, ada);
++    ok(
++      "the worker gives up a claim, and the task opens again",
++      reopened && (await has(ada, "Cancel and return 20 to Ada")) === 0,
++    );
++    await ada.press("Ask Tess to end this claim");
++    await pass(ada, tess);
++    await sure(tess, "End Will’s claim and return 20 to Ada");
++    ok(
++      "the tie-breaker ends a claim that went silent",
++      (await text(tess, "task-ending")).includes("Tess ended a claim with nothing filed."),
++    );
++    await pass(tess, house, ada, will, nia, sol);
++  });
++
++  await guard("agreement", async () => {
++    await open("Agreed ledger", "filed");
++    await will.press("Offer to give 20 to Will");
++    await will.press("Take my offer back");
++    await pass(will, ada);
++    const gone = (await has(ada, "Agree to give 20 to Will")) === 0;
++    await ada.press("Offer to return 20 to Ada");
++    await ada.press("Offer to give 20 to Will");
++    await pass(ada, will);
++    await sure(will, "Agree to give 20 to Will");
++    ok(
++      "the payer and the worker end a task together, and an offer taken back is gone",
++      gone && (await text(will, "task-ending")).includes("Ada and Will agreed on this."),
++      await text(will, "task-ending"),
++    );
++    await pass(will, house, ada, nia, sol, tess);
++  });
++
++  await guard("a new key", async () => {
++    await open("Moved ledger", "filed");
++    await pass(will, nia);
++    await phone.page.getByLabel(/^House public key/).fill(house.publicKey);
++    await phone.page.getByLabel("The board’s log").fill(await log(nia));
++    await phone.press("Check and join");
++    await phone.page.getByText("I already have a seat, under another key").click();
++    const move = phone.page.getByRole("form", { name: "Move my seat" });
++    await move.getByRole("combobox").selectOption({ label: "Nia" });
++    await phone.press("Ask to take it over");
++    ok(
++      "a new key can do nothing until the old one confirms it",
++      (await text(phone, "my-seat")).includes("once your old key confirms this one") &&
++        (await phone.page.getByText(/^Desk — /).count()) === 0 &&
++        (await has(phone, "Vote PASS")) === 0,
++    );
++    await pass(phone, nia);
++    const asked = await nia.page.getByText("A new key asks to take over your seat").count();
++    const shown = await nia.page.getByText(phone.publicKey, { exact: true }).count();
++    await nia.press("Move my seat to this key");
++    await nia.page.screenshot({ path: `${shots}/live-new-key.png`, fullPage: true });
++    await nia.press("Not now");
++    await sure(nia, "Move my seat to this key", "The new key is mine — move my seat");
++    await pass(nia, phone);
++    ok(
++      "the old key confirms the new one, and then stops working",
++      asked === 1 &&
++        shown === 1 &&
++        (await text(nia, "my-seat")).includes("you moved to a newer key") &&
++        (await has(nia, "Vote PASS")) === 0 &&
++        (await has(phone, "Vote PASS")) === 1,
++    );
++    verifier = phone;
++  });
++
++  await guard("locked out", async () => {
++    await pass(phone, house);
++    await house.press("Revoke Will");
++    await pass(house, verifier);
++    await verifier.press("Vote PASS");
++    await pass(verifier, sol);
++    await sol.press("Vote PASS");
++    const aside = await text(sol, "task-ending");
++    ok(
++      "credit for someone locked out is kept aside",
++      aside.includes("20 is kept aside for Will.") &&
++        (await sol.page.getByRole("button", { name: /PAID · kept aside$/ }).count()) === 1 &&
++        (await text(sol, "task-notes")).includes("the house and Tess each sign"),
++      aside,
++    );
++    await seat(willAgain, "Will Again", sol, house.publicKey);
++    await pass(willAgain, house);
++    await sign(house, "Will Again");
++    await pass(house, tess);
++    await tess.page.screenshot({ path: `${shots}/live-kept-aside.png`, fullPage: true });
++    await sign(tess, "Will Again", " — already signed for by the other");
++    await pass(tess, willAgain);
++    ok(
++      "the house and the tie-breaker pay it to the new key, once",
++      (await text(willAgain, "task-ending")).includes("and went to Will Again at seq") &&
++        (await text(willAgain, "my-seat")).includes("You hold 20.") &&
++        (await has(tess, "Sign for Will Again")) === 0,
++      await text(willAgain, "my-seat"),
++    );
++    const chains = await Promise.all([house, tess, willAgain].map((w) => text(w, "chain-status")));
++    ok(
++      "the log still checks out",
++      chains.every((line) => line.includes("CHAIN INTACT")),
++      chains[2],
++    );
++  });
++
++  await guard("a board on the first rules", async () => {
++    const [operator, writer] = [newSecret(), newSecret()];
++    const file = join(dir, "writer.json");
++    writeFileSync(file, JSON.stringify(await sealKey(writer, PASS)));
++    const vault = { [HOUSE_ID]: operator };
++    let entries = [genesisEntry(operator, "2027-01-01T00:00:00.000Z")];
++    const act = (cmd) => {
++      const result = apply(entries, cmd, vault);
++      if (!result.ok) throw new Error(result.reason);
++      if (result.storeSecret) vault[result.storeSecret.id] = result.storeSecret.secret;
++      entries = result.log;
++      return result.storeSecret?.id;
++    };
++    const id = act({ type: "REGISTER", name: "Old Ada", kind: "human", secret: writer });
++    act({ type: "MINT", actorId: HOUSE_ID, toId: id, amount: 20 });
++    const old = await device("old board", { width: 390, height: 844 });
++    await old.page.getByText("I have a key backup").click();
++    await old.page.getByLabel("Key backup file").setInputFiles(file);
++    await old.page.getByLabel("Its passphrase").fill(PASS);
++    await old.press("Restore my key");
++    await old.page.getByTestId("my-key").waitFor();
++    await old.page.getByLabel(/^House public key/).fill(publicKeyOf(operator));
++    await old.page.getByLabel("The board’s log").fill(JSON.stringify(entries));
++    await old.press("Check and join");
++    await old.desk();
++    await old.page.getByLabel("Title").fill("An old task");
++    await old.page.getByLabel("Pinned input").fill("old|v1");
++    await old.page.getByLabel("Known defects").fill("None known.");
++    await old.press("Post unreserved challenge");
++    await old.press("Reserve 20 until verification");
++    ok(
++      "a board on the first rules opens, says so, and still works as before",
++      (await old.page.getByTestId("first-rules").count()) === 1 &&
++        (await text(old, "task-status")).includes("FUNDED") &&
++        (await has(old, "Cancel and return 20 to Old Ada")) === 0,
++    );
++    devices.push(old);
++  });
++
++  await guard("on a phone", async () => {
++    await ada.page.setViewportSize({ width: 390, height: 844 });
++    await pass(tess, ada);
++    await ada.page.getByLabel("Title").fill("A narrow task");
++    await ada.page.getByLabel("Pinned input").fill("narrow|v1");
++    await ada.press("Post unreserved challenge");
++    const over = await ada.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
++    ok("no sideways scroll on a phone", over <= 0, `overflow ${over}px`);
++    await ada.page.screenshot({ path: `${shots}/live-settlement-phone.png`, fullPage: true });
++  });
++
++  await finish(devices);
++} finally {
++  await close();
++}
+diff --git a/src/components/board-parts.tsx b/src/components/board-parts.tsx
+index c368d2e..3c6b553 100644
+--- a/src/components/board-parts.tsx
++++ b/src/components/board-parts.tsx
+@@ -1,7 +1,8 @@
+ import { useState, type ReactNode } from "react";
++import { AdmitForm, SettlementActs } from "@/components/settlement-parts";
+ import {
+   HOUSE_ID,
+-  preview,
++  previewOn,
+   REASON_MAX,
+   REASON_MIN,
+   roster,
+@@ -12,6 +13,7 @@ import {
+   type Task,
+   type Vault,
+ } from "@/lib/board/engine";
++import { ending, standing } from "@/lib/board/settlement";
+ import { sha256 } from "@/lib/board/sha256";
+ import {
+   btn,
+@@ -131,6 +133,7 @@ export function TaskTabs({
+           }`}
+         >
+           {item.id} {item.status}
++          {item.owed > 0 ? " · kept aside" : ""}
+         </button>
+       ))}
+     </div>
+@@ -140,12 +143,16 @@ export function TaskTabs({
+ export function TaskCard({
+   task,
+   state,
++  log,
+   recomputed,
+ }: {
+   task: Task;
+   state: BoardState;
++  log: LogEntry[];
+   recomputed: string;
+ }) {
++  const second = state.rules === 2;
++  const notes = second ? standing(state, task) : [];
+   const rows = roster(task, state.principals);
+   const replay = task.transcript !== null && task.rawLogHash === sha256(task.transcript);
+   const paid = task.status === "PAID";
+@@ -168,7 +175,13 @@ export function TaskCard({
+         <Fact k="Weight" v={`${task.bounty} · illustrative`} />
+         <Fact
+           k="Reserved"
+-          v={task.escrow > 0 ? `${task.escrow} held until verification` : "nothing reserved"}
++          v={
++            task.escrow > 0
++              ? `${task.escrow} held until verification`
++              : task.owed > 0
++                ? `${task.owed} kept aside`
++                : "nothing reserved"
++          }
+         />
+         <Fact k="Claimant" v={who(state, task.claimerId)} />
+         <Fact k="Pinned input" v={task.pinnedInput} mono />
+@@ -190,6 +203,8 @@ export function TaskCard({
+           v={task.rawLogHash ? (replay ? "replays" : "does not replay") : "absent"}
+         />
+         <Fact k="Known defects" v={task.knownDefects} />
++        {second ? <Fact k="Payer" v={who(state, task.funderId)} /> : null}
++        {second ? <Fact k="Tie-breaker" v={who(state, task.tiebreakerId)} /> : null}
+       </dl>
+       {task.transcript ? (
+         <pre className="mt-4 overflow-x-auto border border-line bg-bg p-3 text-sm whitespace-pre-wrap">
+@@ -197,7 +212,12 @@ export function TaskCard({
+         </pre>
+       ) : null}
+       <h3 className="mt-4 text-xs tracking-wide text-muted">DENOMINATOR</h3>
+-      {rows.length === 0 ? (
++      {second && task.verifiers.length === 0 ? (
++        <p className="mt-2 text-sm text-pretty text-muted">
++          Nobody yet. Whoever reserves the recognition names two or three verifiers and a
++          tie-breaker.
++        </p>
++      ) : rows.length === 0 ? (
+         <p className="mt-2 text-sm text-muted">
+           No verifier outside the author, the payer, the claimant, and the house.
+         </p>
+@@ -231,13 +251,26 @@ export function TaskCard({
+           ))}
+         </ul>
+       )}
++      {notes.length > 0 ? (
++        <ul
++          data-testid="task-notes"
++          className="mt-4 flex flex-col gap-1 border border-line px-3 py-3 text-sm text-pretty"
++        >
++          {notes.map((line) => (
++            <li key={line}>{line}</li>
++          ))}
++        </ul>
++      ) : null}
+       {paid || refunded ? (
+         <p
++          data-testid="task-ending"
+           className={`mt-4 border px-3 py-3 text-sm text-pretty ${paid ? "border-brass text-fg" : "border-line text-fg"}`}
+         >
+-          {paid
+-            ? `Recognized at seq ${task.settlementSeq}. The demonstration is the record. The weight ${task.bounty} is illustrative and was recorded once, to ${who(state, task.claimerId)}.`
+-            : `Returned at seq ${task.settlementSeq}. The demonstration did not hold, so the reservation went back to ${who(state, task.funderId)} once. A negative result stays in the log.`}
++          {second
++            ? ending(state, task, log)
++            : paid
++              ? `Recognized at seq ${task.settlementSeq}. The demonstration is the record. The weight ${task.bounty} is illustrative and was recorded once, to ${who(state, task.claimerId)}.`
++              : `Returned at seq ${task.settlementSeq}. The demonstration did not hold, so the reservation went back to ${who(state, task.funderId)} once. A negative result stays in the log.`}
+         </p>
+       ) : null}
+     </article>
+@@ -277,17 +310,19 @@ export function ActPanel({
+   onApply: (cmd: Command) => ApplyResult;
+ }) {
+   const seat = state.principals.find((item) => item.id === seatId) ?? null;
++  const second = state.rules === 2;
++  const check = (cmd: Command) => previewOn(state, log.length, cmd, vault);
+   const ideas: { label: string; cmd: Command }[] = [];
+   if (seat && task) {
+     const fund: Command = { type: "FUND", actorId: seat.id, taskId: task.id };
+-    if (preview(log, fund, vault).ok)
++    if (check(fund).ok)
+       ideas.push({ label: `Reserve ${task.bounty} until verification`, cmd: fund });
+     const claim: Command = { type: "CLAIM", actorId: seat.id, taskId: task.id };
+-    if (preview(log, claim, vault).ok) ideas.push({ label: "Claim the task", cmd: claim });
++    if (check(claim).ok) ideas.push({ label: "Claim the task", cmd: claim });
+     const choices = ["PASS", "INCONCLUSIVE"] as const;
+     for (const vote of choices) {
+       const cmd: Command = { type: "VERDICT", actorId: seat.id, taskId: task.id, vote };
+-      if (preview(log, cmd, vault).ok) {
++      if (check(cmd).ok) {
+         ideas.push({
+           label: vote === "INCONCLUSIVE" ? "Record inconclusive" : `Vote ${vote}`,
+           cmd,
+@@ -306,7 +341,7 @@ export function ActPanel({
+           reason: "x".repeat(REASON_MIN),
+         }
+       : null;
+-  const showFail = sampleFail !== null && preview(log, sampleFail, vault).ok;
++  const showFail = sampleFail !== null && check(sampleFail).ok;
+   const showSubmit = Boolean(
+     seat && task && task.status === "CLAIMED" && task.claimerId === seat.id && !seat.revoked,
+   );
+@@ -327,21 +362,36 @@ export function ActPanel({
+           {item.label}
+         </button>
+       ))}
++      {second && shown.some((item) => item.cmd.type === "CLAIM") ? (
++        <p className="text-sm text-pretty text-muted">
++          Claiming accepts the verifiers and the tie-breaker named below.
++        </p>
++      ) : null}
+       {showFail && seat && task ? (
+         <FailForm actorId={seat.id} task={task} onApply={onApply} />
+       ) : null}
+       {showSubmit && seat && task ? (
+         <SubmitForm actorId={seat.id} task={task} sample={desk?.transcript} onApply={onApply} />
+       ) : null}
++      {second && seat ? (
++        <SettlementActs state={state} task={task} seat={seat} check={check} onApply={onApply} />
++      ) : null}
+       <details className="border-t border-line pt-3">
+         <summary className="min-h-11 cursor-pointer text-sm text-fg">
+-          {desk ? "Desk — post, register, grant, revoke" : "Desk — post, grant, revoke"}
++          {desk
++            ? "Desk — post, register, grant, revoke"
++            : second
++              ? `Desk — ${seat?.id === HOUSE_ID ? "admit, grant" : "post"}, revoke`
++              : "Desk — post, grant, revoke"}
+         </summary>
+         <div className="mt-3 flex flex-col gap-4">
+           {seat && seat.id !== HOUSE_ID && !seat.revoked ? (
+             <PostForm actorId={seat.id} sample={desk?.post} onApply={onApply} />
+           ) : null}
+           {desk && seat && task ? <Forced task={task} seatId={seat.id} onApply={onApply} /> : null}
++          {second && seat?.id === HOUSE_ID ? (
++            <AdmitForm state={state} check={check} onApply={onApply} />
++          ) : null}
+           {seat?.id === HOUSE_ID ? (
+             <MintForm principals={state.principals} onApply={onApply} />
+           ) : null}
+@@ -635,7 +685,9 @@ function MintForm({
+   principals: BoardState["principals"];
+   onApply: (cmd: Command) => ApplyResult;
+ }) {
+-  const targets = principals.filter((item) => item.kind !== "house" && !item.revoked);
++  const targets = principals.filter(
++    (item) => item.kind !== "house" && !item.revoked && !item.replaces,
++  );
+   const [toId, setToId] = useState(targets[0]?.id ?? "");
+   const selected = targets.some((item) => item.id === toId) ? toId : (targets[0]?.id ?? "");
+   if (!selected) return <p className="text-sm text-muted">No key left to grant to.</p>;
+@@ -696,6 +748,7 @@ function RevokeForm({
+           onClick={() => onApply({ type: "REVOKE", actorId: seatId, targetId: item.id })}
+         >
+           Revoke {item.name}
++          {item.replaces ? `’s unconfirmed new key ${short(item.publicKey)}` : ""}
+         </button>
+       ))}
+     </div>
+diff --git a/src/components/key-panel.tsx b/src/components/key-panel.tsx
+index a88487d..6b7028b 100644
+--- a/src/components/key-panel.tsx
++++ b/src/components/key-panel.tsx
+@@ -15,11 +15,13 @@ export function TwoStep({
+   label,
+   warning,
+   confirm,
++  cancel = "Keep it",
+   onConfirm,
+ }: {
+   label: string;
+   warning: string;
+   confirm: string;
++  cancel?: string;
+   onConfirm: () => void;
+ }) {
+   const [asking, setAsking] = useState(false);
+@@ -49,7 +51,7 @@ export function TwoStep({
+           {confirm}
+         </button>
+         <button type="button" className={btnBrass} onClick={() => setAsking(false)}>
+-          Keep it
++          {cancel}
+         </button>
+       </div>
+     </div>
+diff --git a/src/components/live-board.tsx b/src/components/live-board.tsx
+index 2523d5b..c326648 100644
+--- a/src/components/live-board.tsx
++++ b/src/components/live-board.tsx
+@@ -8,6 +8,7 @@ import {
+   WitnessPanel,
+ } from "@/components/board-parts";
+ import { KeyPanel, TwoStep } from "@/components/key-panel";
++import { TakeoverForm } from "@/components/settlement-parts";
+ import { EMPTY_DEVICE, readDevice, type Device } from "@/lib/board/device";
+ import {
+   apply,
+@@ -20,6 +21,7 @@ import {
+   type LogEntry,
+   type Vault,
+ } from "@/lib/board/engine";
++import { movedOn, seatNote } from "@/lib/board/settlement";
+ import { sha256 } from "@/lib/board/sha256";
+ import { compareLogs, parseLog } from "@/lib/board/sync";
+ import { btn, btnBrass, contradicts, inputClass, readWitness, say, who } from "@/lib/board/view";
+@@ -124,7 +126,16 @@ function Live() {
+   const secret = key && open?.publicKey === key.publicKey ? open.secret : null;
+   const canAct = secret !== null && device.backedUp;
+   const me = state.principals.find((item) => item.publicKey === key?.publicKey) ?? null;
++  const moved = useMemo(() => movedOn(state, log), [state, log]);
+   const vault: Vault = me && canAct ? { [me.id]: secret } : {};
++  const myKeyNote =
++    me && moved.has(me.id)
++      ? ", and you moved to a newer key"
++      : me?.revoked
++        ? ", and this key is locked out"
++        : me?.replaces
++          ? ", once your old key confirms this one"
++          : "";
+   const task = state.tasks.find((item) => item.id === preferred) ?? state.tasks.at(-1) ?? null;
+ 
+   /** Save, then show. Two open tabs must not overwrite each other's entries. */
+@@ -179,7 +190,7 @@ function Live() {
+ 
+   function start() {
+     if (!key || !secret || !canAct) return;
+-    const first = genesisEntry(secret, new Date().toISOString());
++    const first = genesisEntry(secret, new Date().toISOString(), 2);
+     if (save({ ...device, houseKey: key.publicKey, log: [first] })) {
+       setNote({ ok: true, text: "Your board has started. You are its house operator." });
+     }
+@@ -272,8 +283,8 @@ function Live() {
+             <div className="flex flex-col items-start gap-3 border border-line bg-surface p-4">
+               <h2 className="text-xs tracking-wide text-muted">START A BOARD</h2>
+               <p className="text-sm text-pretty text-muted">
+-                You become its house operator: you grant recognition and can lock keys out, but you
+-                cannot author, claim, or verify.
++                You become its house operator: you admit people, grant recognition, and can lock
++                keys out, but you cannot author, pay for, claim, or judge a task.
+               </p>
+               <button type="button" className={btn} disabled={!canAct} onClick={start}>
+                 Start a board with my key
+@@ -309,9 +320,15 @@ function Live() {
+                 ) : null}
+                 <p data-testid="my-seat" className="mt-2 text-sm text-muted">
+                   {me
+-                    ? `You are ${me.name}${me.revoked ? ", and this key is locked out" : ""}. You hold ${state.balances[me.id] ?? 0}.`
++                    ? `You are ${me.name}${myKeyNote}. You hold ${state.balances[me.id] ?? 0}.`
+                     : "You have no seat on this board."}
+                 </p>
++                {state.rules === 1 ? (
++                  <p data-testid="first-rules" className="mt-2 text-sm text-pretty text-muted">
++                    This board keeps the first rules, where reserved recognition can get stuck. New
++                    boards use the second.
++                  </p>
++                ) : null}
+                 <ul className="mt-3 flex flex-col gap-1" aria-label="Seats">
+                   {state.principals.map((item) => (
+                     <li key={item.id} className="flex justify-between gap-3 text-sm">
+@@ -320,7 +337,7 @@ function Live() {
+                         <span className="text-muted">
+                           {" "}
+                           · {item.kind}
+-                          {item.revoked ? " · locked out" : ""}
++                          {seatNote(item, moved) ? ` · ${seatNote(item, moved)}` : ""}
+                         </span>
+                       </span>
+                       <span className="tabular-nums text-muted">
+@@ -337,6 +354,11 @@ function Live() {
+                     ? "Unlock and back up your key to act."
+                     : "Create a key to take a seat. You can read without one."}
+                 </p>
++              ) : me?.replaces && !me.revoked ? (
++                <p className="border border-line bg-bg p-4 text-sm text-pretty text-muted">
++                  Now confirm this key with the old one. Send the log to the device that has it,
++                  press “Move my seat to this key” there, and bring the log back here.
++                </p>
+               ) : me ? (
+                 <ActPanel
+                   state={state}
+@@ -347,18 +369,26 @@ function Live() {
+                   onApply={commit}
+                 />
+               ) : (
+-                <div className="border border-line bg-bg p-4">
++                <div className="flex flex-col gap-3 border border-line bg-bg p-4">
+                   <RegisterForm
+                     note="Take a seat. Your name and public key go in the log for good; your private key does not."
+                     submit="Take a seat"
+                     makeSecret={() => secret}
+                     onApply={commit}
+                   />
++                  {state.rules === 2 ? (
++                    <TakeoverForm state={state} secret={secret} onApply={commit} />
++                  ) : null}
+                 </div>
+               )}
+               <TaskTabs tasks={state.tasks} current={task} onPick={setPreferred} />
+               {task ? (
+-                <TaskCard task={task} state={state} recomputed={sha256(task.pinnedInput)} />
++                <TaskCard
++                  task={task}
++                  state={state}
++                  log={log}
++                  recomputed={sha256(task.pinnedInput)}
++                />
+               ) : (
+                 <p className="border border-line bg-surface p-4 text-sm text-muted">
+                   No task in this log yet.
+diff --git a/src/components/open-board.tsx b/src/components/open-board.tsx
+index 1ab05d8..d0eeabc 100644
+--- a/src/components/open-board.tsx
++++ b/src/components/open-board.tsx
+@@ -398,7 +398,7 @@ function OpenBoard() {
+             />
+             <TaskTabs tasks={state.tasks} current={task} onPick={setPreferred} />
+             {task ? (
+-              <TaskCard task={task} state={state} recomputed={recomputed} />
++              <TaskCard task={task} state={state} log={log} recomputed={recomputed} />
+             ) : (
+               <p className="border border-line bg-surface p-4 text-sm text-muted">No task in this log yet.</p>
+             )}
+diff --git a/src/components/settlement-parts.tsx b/src/components/settlement-parts.tsx
+new file mode 100644
+index 0000000..f2e40e1
+--- /dev/null
++++ b/src/components/settlement-parts.tsx
+@@ -0,0 +1,459 @@
++import { useState } from "react";
++import { TwoStep } from "@/components/key-panel";
++import {
++  HOUSE_ID,
++  REASON_MAX,
++  REASON_MIN,
++  type ApplyResult,
++  type BoardState,
++  type Command,
++  type Outcome,
++  type Principal,
++  type Task,
++} from "@/lib/board/engine";
++import {
++  admittable,
++  decisionsFor,
++  judgesFor,
++  movesFor,
++  payeesFor,
++  takeovers,
++  type Check,
++} from "@/lib/board/settlement";
++import { btn, btnBrass, inputClass, who } from "@/lib/board/view";
++
++type Act = (cmd: Command) => ApplyResult;
++
++/** What the second rules add for the seat that is acting. Shows only what the rules would take. */
++export function SettlementActs({
++  state,
++  task,
++  seat,
++  check,
++  onApply,
++}: {
++  state: BoardState;
++  task: Task | null;
++  seat: Principal;
++  check: Check;
++  onApply: Act;
++}) {
++  return (
++    <>
++      {takeovers(state, seat.id).map((fresh) => (
++        <div key={fresh.id} className="flex flex-col gap-2 border border-oxide p-3">
++          <p className="text-sm text-pretty">
++            A new key asks to take over your seat. If you did not make it, leave this alone: it can
++            do nothing unless you confirm it.
++          </p>
++          <p className="break-all text-sm text-muted">{fresh.publicKey}</p>
++          <TwoStep
++            label="Move my seat to this key"
++            warning="Your credit, votes, and tasks go to the new key, and this one stops working for good."
++            confirm="The new key is mine — move my seat"
++            cancel="Not now"
++            onConfirm={() => onApply({ type: "REPLACE", actorId: seat.id, targetId: fresh.id })}
++          />
++        </div>
++      ))}
++      {task ? (
++        <TaskActs
++          key={task.id}
++          state={state}
++          task={task}
++          seat={seat}
++          check={check}
++          onApply={onApply}
++        />
++      ) : null}
++    </>
++  );
++}
++
++function TaskActs({
++  state,
++  task,
++  seat,
++  check,
++  onApply,
++}: {
++  state: BoardState;
++  task: Task;
++  seat: Principal;
++  check: Check;
++  onApply: Act;
++}) {
++  const decisions = decisionsFor(task, seat.id, check);
++  const payees = payeesFor(state, task, seat.id, check);
++  return (
++    <>
++      <FundForm state={state} task={task} seat={seat} check={check} onApply={onApply} />
++      {movesFor(state, task, seat.id, check).map(({ label, cmd, warning }) =>
++        warning ? (
++          <TwoStep
++            key={label}
++            label={label}
++            warning={warning}
++            confirm="Yes, sign this"
++            cancel="Not now"
++            onConfirm={() => onApply(cmd)}
++          />
++        ) : (
++          <button key={label} type="button" className={btn} onClick={() => onApply(cmd)}>
++            {label}
++          </button>
++        ),
++      )}
++      {decisions.length > 0 ? (
++        <DecideForm
++          state={state}
++          task={task}
++          seatId={seat.id}
++          outcomes={decisions}
++          onApply={onApply}
++        />
++      ) : null}
++      {payees.length > 0 ? (
++        <PayoutForm state={state} task={task} seatId={seat.id} payees={payees} onApply={onApply} />
++      ) : null}
++    </>
++  );
++}
++
++/** The payer names who judges before anyone can claim. */
++function FundForm({
++  state,
++  task,
++  seat,
++  check,
++  onApply,
++}: {
++  state: BoardState;
++  task: Task;
++  seat: Principal;
++  check: Check;
++  onApply: Act;
++}) {
++  const [picked, setPicked] = useState<string[]>([]);
++  const [tiebreaker, setTiebreaker] = useState("");
++  const judges = judgesFor(state, task, seat.id);
++  const fund = (verifiers: string[], tiebreakerId: string): Command => ({
++    type: "FUND",
++    actorId: seat.id,
++    taskId: task.id,
++    verifiers,
++    tiebreakerId,
++  });
++  if (task.status !== "OPEN" || seat.id === HOUSE_ID || seat.revoked || seat.replaces) return null;
++  const held = state.balances[seat.id] ?? 0;
++  if (held < task.bounty) {
++    return (
++      <p className="text-sm text-pretty text-muted">
++        Nothing is reserved for this task yet. It needs {task.bounty}, and you hold {held}.
++      </p>
++    );
++  }
++  if (judges.length < 3) {
++    return (
++      <p className="text-sm text-pretty text-muted">
++        To reserve {task.bounty} for this task, you need three people to judge it. The house has
++        admitted {judges.length} besides you and the author.
++      </p>
++    );
++  }
++  const cmd = fund(
++    judges.filter((item) => picked.includes(item.id)).map((item) => item.id),
++    tiebreaker,
++  );
++  return (
++    <form
++      className="flex flex-col gap-3"
++      aria-label="Reserve recognition"
++      onSubmit={(event) => {
++        event.preventDefault();
++        onApply(cmd);
++      }}
++    >
++      <p className="text-sm text-pretty text-muted">
++        Name who judges this task. Nobody can change it later. Two matching votes settle it, so with
++        three verifiers one of them can be away.
++      </p>
++      <fieldset className="flex flex-col">
++        <legend className="text-xs text-muted">Verifiers, two or three</legend>
++        {judges.map((item) => (
++          <label key={item.id} className="flex min-h-11 items-center gap-3 text-sm">
++            <input
++              type="checkbox"
++              className="size-5 accent-brass"
++              checked={picked.includes(item.id)}
++              disabled={item.id === tiebreaker}
++              onChange={(event) =>
++                setPicked(
++                  event.target.checked
++                    ? [...picked, item.id]
++                    : picked.filter((id) => id !== item.id),
++                )
++              }
++            />
++            {item.name}
++          </label>
++        ))}
++      </fieldset>
++      <label className="grid gap-1 text-xs text-muted">
++        Tie-breaker, if they reach no result
++        <select
++          className={inputClass}
++          value={tiebreaker}
++          onChange={(event) => setTiebreaker(event.target.value)}
++        >
++          <option value="">Choose someone</option>
++          {judges
++            .filter((item) => !picked.includes(item.id))
++            .map((item) => (
++              <option key={item.id} value={item.id}>
++                {item.name}
++              </option>
++            ))}
++        </select>
++      </label>
++      <button type="submit" className={btnBrass} disabled={!check(cmd).ok}>
++        Reserve {task.bounty} until verification
++      </button>
++    </form>
++  );
++}
++
++function DecideForm({
++  state,
++  task,
++  seatId,
++  outcomes,
++  onApply,
++}: {
++  state: BoardState;
++  task: Task;
++  seatId: string;
++  outcomes: Outcome[];
++  onApply: Act;
++}) {
++  const [reason, setReason] = useState("");
++  const [outcome, setOutcome] = useState<Outcome | "">("");
++  const names: Record<Outcome, string> = {
++    PAID: `The work holds: ${task.escrow} for ${who(state, task.claimerId)}`,
++    REFUNDED: `It does not hold: ${task.escrow} back for ${who(state, task.funderId)}`,
++  };
++  return (
++    <form
++      className="flex flex-col gap-3 border-t border-line pt-3"
++      aria-label="Decide as tie-breaker"
++      onSubmit={(event) => {
++        event.preventDefault();
++        if (outcome) {
++          onApply({ type: "DECIDE", actorId: seatId, taskId: task.id, outcome, reason });
++        }
++      }}
++    >
++      <p className="text-sm text-pretty text-muted">
++        You are the tie-breaker, and the verifiers gave no result. Your decision ends the task for
++        good.
++      </p>
++      <label className="grid gap-1 text-xs text-muted">
++        Your decision
++        <select
++          required
++          className={inputClass}
++          value={outcome}
++          onChange={(event) => setOutcome(event.target.value as Outcome | "")}
++        >
++          <option value="">Choose one</option>
++          {outcomes.map((item) => (
++            <option key={item} value={item}>
++              {names[item]}
++            </option>
++          ))}
++        </select>
++      </label>
++      <label className="grid gap-1 text-xs text-muted">
++        Why — at least {REASON_MIN} characters, public
++        <textarea
++          required
++          className={`${inputClass} min-h-20`}
++          minLength={REASON_MIN}
++          maxLength={REASON_MAX}
++          value={reason}
++          onChange={(event) => setReason(event.target.value)}
++        />
++      </label>
++      <button
++        type="submit"
++        className={btnBrass}
++        disabled={!outcome || reason.trim().length < REASON_MIN}
++      >
++        Sign my decision
++      </button>
++    </form>
++  );
++}
++
++function PayoutForm({
++  state,
++  task,
++  seatId,
++  payees,
++  onApply,
++}: {
++  state: BoardState;
++  task: Task;
++  seatId: string;
++  payees: Principal[];
++  onApply: Act;
++}) {
++  const [toId, setToId] = useState("");
++  const other = seatId === HOUSE_ID ? task.payout.tiebreaker : task.payout.house;
++  const chosen = payees.find((item) => item.id === toId);
++  const owner = who(state, task.status === "PAID" ? task.claimerId : task.funderId);
++  return (
++    <div className="flex flex-col gap-3 border-t border-line pt-3">
++      <label className="grid gap-1 text-xs text-muted">
++        {owner}’s new key, to receive the {task.owed} kept aside
++        <select
++          className={inputClass}
++          value={chosen?.id ?? ""}
++          onChange={(event) => setToId(event.target.value)}
++        >
++          <option value="">Choose a key</option>
++          {payees.map((item) => (
++            <option key={item.id} value={item.id}>
++              {item.name}
++              {item.id === other ? " — already signed for by the other" : ""}
++            </option>
++          ))}
++        </select>
++      </label>
++      {chosen ? (
++        <>
++          <p className="break-all text-sm text-muted">{chosen.publicKey}</p>
++          <TwoStep
++            label={`Sign for ${chosen.name}`}
++            warning={`First check with ${owner}, in person or on a call, that this key is theirs. ${
++              chosen.id === other
++                ? "Your signature is the second, so it pays, once."
++                : "It is paid when the other signature names the same key."
++            }`}
++            confirm="I checked — sign"
++            cancel="Not now"
++            onConfirm={() =>
++              onApply({ type: "PAYOUT", actorId: seatId, taskId: task.id, toId: chosen.id })
++            }
++          />
++        </>
++      ) : null}
++    </div>
++  );
++}
++
++/** The house says who it knows. Only they can be named to judge. */
++export function AdmitForm({
++  state,
++  check,
++  onApply,
++}: {
++  state: BoardState;
++  check: Check;
++  onApply: Act;
++}) {
++  const [targetId, setTargetId] = useState("");
++  const waiting = admittable(state, check);
++  const chosen = waiting.find((item) => item.id === targetId) ?? waiting[0];
++  if (!chosen) return <p className="text-sm text-muted">Nobody is waiting to be admitted.</p>;
++  return (
++    <form
++      className="flex flex-col gap-3"
++      aria-label="Admit someone"
++      onSubmit={(event) => {
++        event.preventDefault();
++        onApply({ type: "ADMIT", actorId: HOUSE_ID, targetId: chosen.id });
++      }}
++    >
++      <label className="grid gap-1 text-xs text-muted">
++        Admit someone you know, so they can be named to judge
++        <select
++          className={inputClass}
++          value={chosen.id}
++          onChange={(event) => setTargetId(event.target.value)}
++        >
++          {waiting.map((item) => (
++            <option key={item.id} value={item.id}>
++              {item.name}
++            </option>
++          ))}
++        </select>
++      </label>
++      <p className="text-xs text-pretty text-muted">
++        Check this key with them first. One person could hold several.
++        <span className="mt-1 block break-all text-sm">{chosen.publicKey}</span>
++      </p>
++      <button type="submit" className={btn}>
++        Admit {chosen.name}
++      </button>
++    </form>
++  );
++}
++
++/** For a device whose key has no seat yet, but whose owner already has one. */
++export function TakeoverForm({
++  state,
++  secret,
++  onApply,
++}: {
++  state: BoardState;
++  secret: string;
++  onApply: Act;
++}) {
++  const [oldId, setOldId] = useState("");
++  const seats = state.principals.filter(
++    (item) => item.kind !== "house" && !item.revoked && !item.replaces,
++  );
++  const old = seats.find((item) => item.id === oldId);
++  if (seats.length === 0) return null;
++  return (
++    <details className="border-t border-line pt-3">
++      <summary className="min-h-11 cursor-pointer text-sm">
++        I already have a seat, under another key
++      </summary>
++      <form
++        className="mt-2 flex flex-col gap-3"
++        aria-label="Move my seat"
++        onSubmit={(event) => {
++          event.preventDefault();
++          if (!old || old.kind === "house") return;
++          const { id, name, kind } = old;
++          onApply({ type: "REGISTER", name, kind, secret, replaces: id });
++        }}
++      >
++        <p className="text-sm text-pretty text-muted">
++          This key can take that seat over, once you confirm it with the old one. If you no longer
++          have the old key, take a new seat instead.
++        </p>
++        <label className="grid gap-1 text-xs text-muted">
++          My seat
++          <select
++            className={inputClass}
++            value={old?.id ?? ""}
++            onChange={(event) => setOldId(event.target.value)}
++          >
++            <option value="">Choose your seat</option>
++            {seats.map((item) => (
++              <option key={item.id} value={item.id}>
++                {item.name}
++              </option>
++            ))}
++          </select>
++        </label>
++        <button type="submit" className={btn} disabled={!old}>
++          Ask to take it over
++        </button>
++      </form>
++    </details>
++  );
++}
+diff --git a/src/lib/board/engine.ts b/src/lib/board/engine.ts
+index 6be990f..aa1680b 100644
+--- a/src/lib/board/engine.ts
++++ b/src/lib/board/engine.ts
+@@ -886,7 +886,7 @@ function payment(state: BoardState, task: Task, outcome: Outcome): EntryBody {
+ }
+ 
+ /** Could the named verifiers still reach two matching votes? */
+-function canStillAgree(state: BoardState, task: Task): boolean {
++export function canStillAgree(state: BoardState, task: Task): boolean {
+   const votes = tally(task);
+   const waiting = task.verifiers.filter(
+     (id) =>
+@@ -1153,17 +1153,26 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
+ 
+ const brokenReason = (at: number) => `log is broken at seq ${at} — nothing can be added to it`;
+ 
+-export function preview(
+-  log: LogEntry[],
++/** Would the rules take this act next? For a page that has replayed the log and asks about many. */
++export function previewOn(
++  state: BoardState,
++  seq: number,
+   cmd: Command,
+   vault: Vault,
+ ): { ok: boolean; reason: string } {
+-  const state = fold(log);
+   if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
+-  const { ok, reason } = adjudicate(state, log.length, cmd, vault);
++  const { ok, reason } = adjudicate(state, seq, cmd, vault);
+   return { ok, reason };
+ }
+ 
++export function preview(
++  log: LogEntry[],
++  cmd: Command,
++  vault: Vault,
++): { ok: boolean; reason: string } {
++  return previewOn(fold(log), log.length, cmd, vault);
++}
++
+ export function apply(log: LogEntry[], cmd: Command, vault: Vault): ApplyResult {
+   const state = fold(log);
+   if (!state.chain.ok) {
+diff --git a/src/lib/board/mutants.transcript.txt b/src/lib/board/mutants.transcript.txt
+index bd2bcc0..2662922 100644
+--- a/src/lib/board/mutants.transcript.txt
++++ b/src/lib/board/mutants.transcript.txt
+@@ -1,5 +1,5 @@
+ # Open Board mutation transcript
+-Ran: 2027-01-02T01:55:05.741Z
++Ran: 2027-01-02T02:45:56.239Z
+ Node: v22.24.0
+ Live sources were not modified. Each row is a copied source with one change.
+ 
+@@ -29,7 +29,7 @@ M6  lockout cancels votes  exit=1  KILLED
+ named test present in failure: yes
+ reading: cancelling a cast vote lets the house undo a verdict it does not like.
+ 
+-GUARD SWEEP  126 engine, 11 witness, 6 keyfile, 8 sync, 2 device refusals, one deleted per run
++GUARD SWEEP  126 engine, 11 witness, 6 keyfile, 7 sync, 2 device refusals, one deleted per run
+ KILLED    engine.ts:374  if (!wellFormed(entry)) return broken(seq, "malformed entry");
+ KILLED    engine.ts:375  if (entry.seq !== seq) return broken(seq, "sequence gap");
+ KILLED    engine.ts:376  if (entry.prev !== prev) return broken(seq, "prev link broken");
+@@ -154,8 +154,8 @@ KILLED    engine.ts:1108  if (offer === (isPayer ? payer : worker)) { return fai
+ KILLED    engine.ts:1140  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
+ KILLED    engine.ts:1146  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
+ KILLED    engine.ts:1148  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
+-KILLED    engine.ts:1162  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
+-KILLED    engine.ts:1169  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
++KILLED    engine.ts:1163  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
++KILLED    engine.ts:1178  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
+ KILLED    witness.ts:66  if (typeof value !== "object" || value === null) return null;
+ KILLED    witness.ts:69  if (v !== CHECKPOINT_VERSION || !texts) return null;
+ KILLED    witness.ts:70  if (!Number.isSafeInteger(size) || (size as number) < 1) return null;
+@@ -176,12 +176,11 @@ KILLED    keyfile.ts:106  if (rounds < ITERATIONS || rounds > ITERATIONS_MAX) re
+ KILLED    sync.ts:47  if (!/^[0-9a-f]{64}$/.test(houseKey)) return refuse("that is not a house public key");
+ KILLED    sync.ts:48  if (isDemoKey(houseKey)) return refuse("that is the demo house key, which anyone can sign with");
+ KILLED    sync.ts:50  if (!chain.ok) return refuse(`the log is broken at seq ${chain.at}: ${chain.reason}`);
+-KILLED    sync.ts:52  if (rules === 2) return refuse("this page has no controls for the second rules yet");
+-KILLED    sync.ts:54  if (odd) return refuse(`${odd.name} uses another form of a key, which could hide a second seat`);
+-KILLED    sync.ts:56  if (demo) return refuse(`${demo.name} uses a demo key, which anyone can sign with`);
+-KILLED    sync.ts:60  if (current.length > 0 && shared === 0) return refuse("this is a different board");
+-KILLED    sync.ts:65  if (shared === incoming.length) { return refuse( `this is an older copy: it has ${incoming.length} entries, yours has ${current.length}`, ); }
++KILLED    sync.ts:53  if (odd) return refuse(`${odd.name} uses another form of a key, which could hide a second seat`);
++KILLED    sync.ts:55  if (demo) return refuse(`${demo.name} uses a demo key, which anyone can sign with`);
++KILLED    sync.ts:59  if (current.length > 0 && shared === 0) return refuse("this is a different board");
++KILLED    sync.ts:64  if (shared === incoming.length) { return refuse( `this is an older copy: it has ${incoming.length} entries, yours has ${current.length}`, ); }
+ KILLED    device.ts:28  if (key !== null && file === null) return null;
+ KILLED    device.ts:29  if (!Array.isArray(log) || texts.some((text) => typeof text !== "string")) return null;
+ 
+-RESULT: PASSED — named 6/6 killed, guards 153/153 killed, clean copy passes
++RESULT: PASSED — named 6/6 killed, guards 152/152 killed, clean copy passes
+diff --git a/src/lib/board/settlement.test.ts b/src/lib/board/settlement.test.ts
+new file mode 100644
+index 0000000..7e3ca7a
+--- /dev/null
++++ b/src/lib/board/settlement.test.ts
+@@ -0,0 +1,437 @@
++import assert from "node:assert/strict";
++import { describe, it } from "node:test";
++import {
++  apply,
++  fold,
++  genesisEntry,
++  HOUSE_ID,
++  previewOn,
++  type BoardState,
++  type Command,
++  type LogEntry,
++  type Task,
++  type Vault,
++} from "./engine.ts";
++import {
++  admittable,
++  decisionsFor,
++  ending,
++  judgesFor,
++  movedOn,
++  movesFor,
++  payeesFor,
++  seatNote,
++  standing,
++  takeovers,
++} from "./settlement.ts";
++import { sha256 } from "./sha256.ts";
++
++const AT = "2027-02-01T00:00:00.000Z";
++const PIN = "ferry-ledger|v1";
++const WHY = "The transcript is missing a step.";
++const madeUp = (name: string) => `${name} `.repeat(12);
++const seen = new Set<string>();
++
++/** Every act that only the second rules have, for this seat: all the engine could be asked. */
++function everyAct(state: BoardState, task: Task | undefined, actorId: string): Command[] {
++  const others = state.principals.map((item) => item.id);
++  const acts: Command[] = others.flatMap((targetId) => [
++    { type: "ADMIT", actorId, targetId },
++    { type: "REPLACE", actorId, targetId },
++  ]);
++  if (!task) return acts;
++  const on = { actorId, taskId: task.id };
++  const submission = task.submission ?? "";
++  return [
++    ...acts,
++    ...(["CANCEL", "RELEASE", "ASK", "TIME"] as const).map((type) => ({ type, ...on })),
++    ...(["PAID", "REFUNDED"] as const).map(
++      (outcome) => ({ type: "DECIDE", ...on, outcome, reason: WHY }) as const,
++    ),
++    ...(["PAID", "REFUNDED", "NONE"] as const).map(
++      (outcome) => ({ type: "AGREE", ...on, submission, outcome }) as const,
++    ),
++    ...others.map((toId) => ({ type: "PAYOUT", ...on, toId }) as const),
++  ];
++}
++
++/** The same acts, as the page offers them. */
++function offered(
++  state: BoardState,
++  task: Task | undefined,
++  actorId: string,
++  check: (cmd: Command) => { ok: boolean; reason: string },
++): Command[] {
++  const acts: Command[] = [
++    ...(actorId === HOUSE_ID ? admittable(state, check) : []).map(
++      ({ id }) => ({ type: "ADMIT", actorId, targetId: id }) as const,
++    ),
++    ...takeovers(state, actorId).map(
++      ({ id }) => ({ type: "REPLACE", actorId, targetId: id }) as const,
++    ),
++  ];
++  if (!task) return acts;
++  const on = { actorId, taskId: task.id };
++  return [
++    ...acts,
++    ...movesFor(state, task, actorId, check).map((move) => move.cmd),
++    ...decisionsFor(task, actorId, check).map(
++      (outcome) => ({ type: "DECIDE", ...on, outcome, reason: WHY }) as const,
++    ),
++    ...payeesFor(state, task, actorId, check).map(
++      ({ id }) => ({ type: "PAYOUT", ...on, toId: id }) as const,
++    ),
++  ];
++}
++
++/** Ada pays and writes, Will works, Nia and Sol and Rae verify, Tess breaks ties, Ben watches. */
++class Board {
++  vault: Vault = { [HOUSE_ID]: madeUp("house") };
++  log: LogEntry[] = [genesisEntry(madeUp("house"), AT, 2)];
++  ids: Record<string, string> = { house: HOUSE_ID };
++  constructor() {
++    for (const name of ["Ada", "Will", "Nia", "Sol", "Rae", "Tess", "Ben"]) this.join(name);
++    for (const name of ["Nia", "Sol", "Rae", "Tess"]) {
++      this.do("house", { type: "ADMIT", targetId: this.ids[name] });
++    }
++    this.do("house", { type: "MINT", toId: this.ids.Ada, amount: 50 });
++    this.do("Ada", {
++      type: "POST",
++      title: "Hash the ledger",
++      pinnedInput: PIN,
++      knownDefects: "none",
++      bounty: 20,
++    });
++  }
++  get state() {
++    return fold(this.log);
++  }
++  get task() {
++    return this.state.tasks[0]!;
++  }
++  do(name: string, cmd: object, quiet = false) {
++    const full = { taskId: this.state.tasks[0]?.id, ...cmd, actorId: this.ids[name], at: AT };
++    const result = apply(this.log, full as Command, this.vault);
++    assert.equal(result.ok, true, `${JSON.stringify(cmd)}: ${result.reason}`);
++    this.log = result.log;
++    if (!quiet) this.compare();
++    return this;
++  }
++  join(name: string, as?: { name: string; replaces: string }) {
++    const secret = madeUp(name);
++    const cmd = { type: "REGISTER", name, kind: "human", secret, at: AT, ...as } as const;
++    const result = apply(this.log, cmd, this.vault);
++    assert.equal(result.ok, true, result.reason);
++    this.log = result.log;
++    this.ids[name] = result.storeSecret!.id;
++    this.vault[this.ids[name]] = secret;
++    return this;
++  }
++  /** At every point a test reaches, the page offers what the rules take, and nothing else. */
++  compare(seats = this.state.principals.map((item) => item.id), task = this.state.tasks[0]) {
++    const point = [this.log.at(-1)!.hash, task?.id, ...seats].join();
++    if (seen.has(point)) return;
++    seen.add(point);
++    const { state } = this;
++    const check = (cmd: Command) => previewOn(state, this.log.length, cmd, this.vault);
++    const list = (cmds: Command[]) => cmds.map((cmd) => JSON.stringify(cmd, sorted(cmd))).sort();
++    for (const id of seats) {
++      const taken = everyAct(state, task, id).filter((cmd) => check(cmd).ok);
++      assert.deepEqual(list(offered(state, task, id, check)), list(taken));
++    }
++  }
++  fund(verifiers = ["Nia", "Sol"]) {
++    const ids = verifiers.map((name) => this.ids[name]);
++    return this.do("Ada", { type: "FUND", verifiers: ids, tiebreakerId: this.ids.Tess });
++  }
++  file(manifest = sha256(PIN)) {
++    return this.fund()
++      .do("Will", { type: "CLAIM" })
++      .do("Will", { type: "SUBMIT", transcript: "ran it", manifestHash: manifest });
++  }
++  vote(name: string, vote: string) {
++    return this.do(name, { type: "VERDICT", vote, reason: WHY });
++  }
++  lock(name: string) {
++    return this.do("house", { type: "REVOKE", targetId: this.ids[name] });
++  }
++  agree(name: string, outcome: string) {
++    return this.do(name, { type: "AGREE", submission: this.task.submission, outcome });
++  }
++  labels(name: string) {
++    const { state } = this;
++    const check = (cmd: Command) => previewOn(state, this.log.length, cmd, this.vault);
++    return movesFor(state, this.task, this.ids[name]!, check).map((move) => move.label);
++  }
++  says(...lines: string[]) {
++    assert.deepEqual(standing(this.state, this.task), lines);
++    return this;
++  }
++  ends(text: string) {
++    assert.equal(ending(this.state, this.task, this.log), text);
++    return this;
++  }
++}
++const sorted = (cmd: Command) => Object.keys(cmd).sort();
++
++describe("what the live page offers under the second rules", () => {
++  it("lets the payer name only people the rules accept", () => {
++    const board = new Board();
++    const agreeFor = (payerName: string, expected: string[]) => {
++      const { state, task } = board;
++      const actorId = board.ids[payerName]!;
++      const judges = judgesFor(state, task, actorId).map((item) => item.id);
++      assert.deepEqual(
++        judges,
++        expected.map((name) => board.ids[name]),
++      );
++      const taken = (verifiers: string[], tiebreakerId: string) => {
++        const cmd: Command = { type: "FUND", actorId, taskId: task.id, verifiers, tiebreakerId };
++        return previewOn(state, board.log.length, cmd, board.vault).ok;
++      };
++      const [first, second, third] = judges as [string, string, string];
++      assert.equal(taken([first, second, third], judges[3]!), judges.length > 3);
++      for (const { id } of state.principals) {
++        const free = id !== first && id !== second;
++        assert.equal(taken([first, second], id), free && judges.includes(id));
++      }
++    };
++    agreeFor("Ada", ["Nia", "Sol", "Rae", "Tess"]);
++    // Ben pays for Ada's task, and the house has admitted them both.
++    board.do("house", { type: "MINT", toId: board.ids.Ben, amount: 20 });
++    for (const name of ["Ada", "Ben"])
++      board.do("house", { type: "ADMIT", targetId: board.ids[name] });
++    agreeFor("Ben", ["Nia", "Sol", "Rae", "Tess"]);
++    agreeFor("Ada", ["Nia", "Sol", "Rae", "Tess", "Ben"]);
++    board.lock("Rae");
++    agreeFor("Ben", ["Nia", "Sol", "Tess"]);
++  });
++
++  it("names what each button does", () => {
++    const board = new Board().fund();
++    assert.deepEqual(board.labels("Ada"), ["Cancel and return 20 to Ada"]);
++    board.do("Will", { type: "CLAIM" });
++    assert.deepEqual(board.labels("Will"), ["Give up my claim"]);
++    assert.deepEqual(board.labels("Ada"), ["Ask Tess to end this claim"]);
++    board.do("Ada", { type: "ASK" });
++    assert.deepEqual(board.labels("Tess"), ["End Will’s claim and return 20 to Ada"]);
++    board.says("Ada asked Tess to end this claim.", "Tess can end it, unless Will files first.");
++    board.do("Will", { type: "SUBMIT", transcript: "ran it", manifestHash: sha256(PIN) });
++    assert.deepEqual(board.labels("house"), []);
++    const offers = ["Offer to give 20 to Will", "Offer to return 20 to Ada"];
++    assert.deepEqual(board.labels("Will"), ["Ask Tess to decide", ...offers]);
++    board.do("Will", { type: "ASK" });
++    assert.deepEqual(board.labels("house"), ["Call time on the verifiers"]);
++    board.agree("Will", "PAID");
++    assert.deepEqual(board.labels("Ada"), ["Agree to give 20 to Will", offers[1]]);
++    assert.deepEqual(board.labels("Will"), [offers[1], "Take my offer back"]);
++    board.agree("Will", "NONE");
++    assert.deepEqual(board.labels("Ada"), offers);
++  });
++
++  it("offers no payment for work that does not match", () => {
++    const board = new Board().file(sha256("something else")).do("Ada", { type: "ASK" });
++    assert.deepEqual(board.labels("Ada"), ["Offer to return 20 to Ada"]);
++    board.do("house", { type: "TIME" });
++    const check = (cmd: Command) => previewOn(board.state, board.log.length, cmd, board.vault);
++    assert.deepEqual(decisionsFor(board.task, board.ids.Tess!, check), ["REFUNDED"]);
++  });
++
++  it("stays in step with the rules through random play", () => {
++    let seed = 20270102;
++    const draw = (below: number) => {
++      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
++      return Math.floor((seed / 2 ** 32) * below);
++    };
++    const pick = <T>(from: T[]) => from[draw(from.length)]!;
++    const signed = new Set<string>();
++    for (let game = 0; game < 16; game += 1) {
++      const board = game % 3 === 0 ? new Board().fund() : new Board().file();
++      let keys = 0;
++      for (let turn = 0; turn < 24; turn += 1) {
++        const { state, task } = board;
++        if (task.settlementSeq !== null && task.owed === 0) break;
++        if (draw(8) === 0) {
++          const old = pick(state.principals);
++          const name = `Key ${(keys += 1)}`;
++          const replaces = { name: old.name, replaces: old.id };
++          if (old.kind !== "house" && !old.revoked && !old.replaces && draw(2))
++            board.join(name, replaces);
++          else board.join(name);
++          continue;
++        }
++        const live = state.principals.filter((item) => item.kind !== "house" && !item.revoked);
++        if (draw(9) === 0 && live.length > 0) {
++          board.do("house", { type: "REVOKE", targetId: pick(live).id }, true);
++          continue;
++        }
++        const seat = pick(Object.keys(board.ids));
++        const actorId = board.ids[seat]!;
++        const on = { actorId, taskId: task.id };
++        const judges = judgesFor(state, task, actorId).map((item) => item.id);
++        const verifiers = [judges[0], judges[1]].filter((id) => id !== undefined);
++        const acts: Command[] = [
++          ...everyAct(state, task, actorId),
++          { type: "FUND", ...on, verifiers, tiebreakerId: judges.at(-1) },
++          { type: "CLAIM", ...on },
++          { type: "SUBMIT", ...on, transcript: "ran it", manifestHash: sha256(PIN) },
++          { type: "VERDICT", ...on, vote: "PASS" },
++          { type: "VERDICT", ...on, vote: pick(["FAIL", "INCONCLUSIVE"]), reason: WHY },
++        ];
++        const open = acts.filter(
++          (cmd) =>
++            (cmd.type !== "ADMIT" || draw(6) === 0) &&
++            previewOn(state, board.log.length, cmd, board.vault).ok,
++        );
++        if (open.length === 0) continue;
++        const cmd = pick(open);
++        signed.add(cmd.type);
++        board.do(seat, cmd, true);
++        board.compare([actorId, pick(board.state.principals).id]);
++      }
++    }
++    assert.ok(signed.size >= 10, `only reached ${[...signed].join(", ")}`);
++  });
++});
++
++describe("what the live page says about a task", () => {
++  it("says who a stuck task is waiting for", () => {
++    const board = new Board().file().says();
++    board.do("Ada", { type: "ASK" });
++    board.says(
++      "Tess has been asked to decide.",
++      "Tess has to wait until the verifiers cannot agree, or the house calls time.",
++    );
++    board.do("house", { type: "TIME" });
++    board.says(
++      "Tess has been asked to decide.",
++      "The house has called time on the verifiers.",
++      "Tess can decide now.",
++    );
++    const split = new Board().file().vote("Nia", "PASS").vote("Sol", "FAIL");
++    split.says("The verifiers can no longer agree.", "Ada or Will can ask Tess to decide.");
++    split.agree("Ada", "REFUNDED").lock("Tess");
++    split.says(
++      "The tie-breaker, Tess, is locked out.",
++      "The verifiers can no longer agree.",
++      "Only Ada and Will together can end this now.",
++      "Ada offers to return 20 to Ada.",
++    );
++  });
++
++  it("says when the house can cancel, and who no longer has to ask", () => {
++    const board = new Board().fund().lock("Ada");
++    board.says("Ada is locked out.", "The house can cancel this task.");
++    assert.deepEqual(board.labels("house"), [
++      "Cancel and keep 20 aside for Ada, who is locked out",
++    ]);
++    const claimed = new Board().fund().do("Will", { type: "CLAIM" }).lock("Ada");
++    claimed.says("Ada is locked out.", "Tess can end it, unless Will files first.");
++  });
++
++  it("says how each task ended", () => {
++    const went = (who: string) => `20 went back to ${who}, once.`;
++    new Board()
++      .file()
++      .vote("Nia", "PASS")
++      .vote("Sol", "PASS")
++      .says()
++      .ends("Recognized at seq 18. Two verifiers passed it. 20 went to Will, once.");
++    new Board()
++      .file()
++      .vote("Nia", "FAIL")
++      .vote("Sol", "FAIL")
++      .ends(`Returned at seq 18. Two verifiers failed it. ${went("Ada")}`);
++    new Board()
++      .fund()
++      .do("Ada", { type: "CANCEL" })
++      .ends(`Returned at seq 15. Cancelled before anyone claimed it. ${went("Ada")}`);
++    new Board()
++      .fund()
++      .do("Will", { type: "CLAIM" })
++      .do("Ada", { type: "ASK" })
++      .do("Tess", { type: "RELEASE" })
++      .ends(`Returned at seq 17. Tess ended a claim with nothing filed. ${went("Ada")}`);
++    new Board()
++      .file()
++      .agree("Will", "PAID")
++      .agree("Ada", "PAID")
++      .ends("Recognized at seq 18. Ada and Will agreed on this. 20 went to Will, once.");
++    new Board()
++      .file()
++      .vote("Nia", "PASS")
++      .vote("Sol", "FAIL")
++      .do("Will", { type: "ASK" })
++      .do("Tess", { type: "DECIDE", outcome: "REFUNDED", reason: WHY })
++      .ends(`Returned at seq 20. Tess decided: “${WHY}” ${went("Ada")}`);
++  });
++
++  it("follows credit that is kept aside until both have signed", () => {
++    const board = new Board().file().lock("Will").vote("Nia", "PASS").vote("Sol", "PASS");
++    const both = "To pay it, the house and Tess each sign for Will’s new key.";
++    board.says("20 is kept aside for Will, who is locked out.", both);
++    board.ends("Recognized at seq 19. Two verifiers passed it. 20 is kept aside for Will.");
++    board.join("Will Again");
++    const target = { toId: board.ids["Will Again"] };
++    board.do("house", { type: "PAYOUT", toId: board.ids.Ben });
++    board.do("Tess", { type: "PAYOUT", ...target });
++    board.says(
++      "20 is kept aside for Will, who is locked out.",
++      both,
++      "The house signed for Ben.",
++      "Tess signed for Will Again.",
++    );
++    board.do("house", { type: "PAYOUT", ...target }).says();
++    board.ends(
++      "Recognized at seq 19. Two verifiers passed it. 20 was kept aside for Will, and went to Will Again at seq 23, once.",
++    );
++    const stuck = new Board()
++      .file()
++      .lock("Will")
++      .vote("Nia", "PASS")
++      .vote("Sol", "PASS")
++      .lock("Tess");
++    stuck.says(
++      "20 is kept aside for Will, who is locked out.",
++      "The tie-breaker, Tess, is locked out too, so it stays there.",
++    );
++  });
++
++  it("says nothing about entries after a break", () => {
++    const board = new Board().file().lock("Will").vote("Nia", "PASS").vote("Sol", "PASS");
++    board.join("Will Again");
++    for (const name of ["Tess", "house"]) {
++      board.do(name, { type: "PAYOUT", toId: board.ids["Will Again"] });
++    }
++    const log = structuredClone(board.log);
++    log.at(-2)!.at = "2027-03-01T00:00:00.000Z";
++    const state = fold(log);
++    assert.equal(state.chain.ok, false);
++    assert.match(ending(state, state.tasks[0]!, log)!, /is kept aside for Will\.$/);
++  });
++});
++
++describe("how the live page labels seats", () => {
++  it("tells an old key, a locked-out key, and an unconfirmed one apart", () => {
++    const board = new Board();
++    const notes = () => {
++      const { state, log } = board;
++      const moved = movedOn(state, log);
++      const label = (name: string) =>
++        seatNote(
++          state.principals.find((item) => item.id === board.ids[name])!,
++          moved,
++        );
++      return [label("Nia"), label("Nia2"), label("Will"), label("Ada")];
++    };
++    board.join("Nia2", { name: "Nia", replaces: board.ids.Nia! }).lock("Will");
++    assert.deepEqual(notes(), ["admitted", "new key, not confirmed", "locked out", ""]);
++    assert.deepEqual(
++      takeovers(board.state, board.ids.Nia!).map((item) => item.id),
++      [board.ids.Nia2],
++    );
++    board.do("Nia", { type: "REPLACE", targetId: board.ids.Nia2 });
++    assert.deepEqual(notes(), ["old key", "admitted", "locked out", ""]);
++    assert.deepEqual(takeovers(board.state, board.ids.Nia!), []);
++  });
++});
+diff --git a/src/lib/board/settlement.ts b/src/lib/board/settlement.ts
+new file mode 100644
+index 0000000..2e11817
+--- /dev/null
++++ b/src/lib/board/settlement.ts
+@@ -0,0 +1,246 @@
++import {
++  canStillAgree,
++  HOUSE_ID,
++  REASON_MIN,
++  type BoardState,
++  type Command,
++  type LogEntry,
++  type Outcome,
++  type Principal,
++  type Task,
++} from "./engine.ts";
++
++/** What the live page says and offers on a board that plays by the second rules. */
++
++export type Check = (cmd: Command) => { ok: boolean; reason: string };
++export type Move = {
++  label: string;
++  cmd: Command;
++  /** Shown before a move that cannot be taken back. */
++  warning?: string;
++};
++
++const FOR_GOOD = "This ends the task for good.";
++const isFiled = (task: Task) => task.status === "SUBMITTED" || task.status === "SPLIT";
++
++function reader(state: BoardState) {
++  const seat = (id: string | null) => state.principals.find((item) => item.id === id);
++  return {
++    name: (id: string | null) => seat(id)?.name ?? "nobody",
++    lockedOut: (id: string | null) => seat(id)?.revoked ?? false,
++  };
++}
++
++/** Where the reserved amount goes, as the end of a sentence like "Offer to …". */
++function delivery(state: BoardState, task: Task, outcome: Outcome): string {
++  const { name, lockedOut } = reader(state);
++  const id = outcome === "PAID" ? task.claimerId : task.funderId;
++  if (lockedOut(id)) return `keep ${task.escrow} aside for ${name(id)}, who is locked out`;
++  return `${outcome === "PAID" ? "give" : "return"} ${task.escrow} to ${name(id)}`;
++}
++
++/** The plain buttons this seat can use on this task now. Forms are made by the page. */
++export function movesFor(state: BoardState, task: Task, seatId: string, check: Check): Move[] {
++  const { name } = reader(state);
++  const on = { actorId: seatId, taskId: task.id };
++  const isWorker = seatId === task.claimerId;
++  const worker = name(task.claimerId);
++  const tiebreaker = name(task.tiebreakerId);
++  const back = delivery(state, task, "REFUNDED");
++  const other = isWorker ? task.offers.payer : task.offers.worker;
++  const agreement = (outcome: Outcome): Move => {
++    const cmd: Command = { type: "AGREE", ...on, submission: task.submission ?? "", outcome };
++    const what = delivery(state, task, outcome);
++    if (other !== outcome) return { label: `Offer to ${what}`, cmd };
++    const partner = name(isWorker ? task.funderId : task.claimerId);
++    return { label: `Agree to ${what}`, cmd, warning: `${partner} signed for this. ${FOR_GOOD}` };
++  };
++  const moves: Move[] = [
++    { label: `Cancel and ${back}`, cmd: { type: "CANCEL", ...on }, warning: FOR_GOOD },
++    isWorker
++      ? {
++          label: "Give up my claim",
++          cmd: { type: "RELEASE", ...on },
++          warning: "The task opens again, and anyone else can claim it.",
++        }
++      : {
++          label: `End ${worker}’s claim and ${back}`,
++          cmd: { type: "RELEASE", ...on },
++          warning: `Do this only if ${worker} has gone silent. ${FOR_GOOD}`,
++        },
++    {
++      label: isFiled(task) ? `Ask ${tiebreaker} to decide` : `Ask ${tiebreaker} to end this claim`,
++      cmd: { type: "ASK", ...on },
++    },
++    {
++      label: "Call time on the verifiers",
++      cmd: { type: "TIME", ...on },
++      warning: `${tiebreaker} can then decide without the missing votes. Give the verifiers a fair chance first.`,
++    },
++    agreement("PAID"),
++    agreement("REFUNDED"),
++    {
++      label: "Take my offer back",
++      cmd: { type: "AGREE", ...on, submission: task.submission ?? "", outcome: "NONE" },
++    },
++  ];
++  return moves.filter((move) => check(move.cmd).ok);
++}
++
++/** The people the house can admit, so that they can be named to judge. */
++export function admittable(state: BoardState, check: Check): Principal[] {
++  return state.principals.filter(
++    (item) => !item.admitted && check({ type: "ADMIT", actorId: HOUSE_ID, targetId: item.id }).ok,
++  );
++}
++
++/** How this seat, as the tie-breaker, can decide this task now. */
++export function decisionsFor(task: Task, seatId: string, check: Check): Outcome[] {
++  const on = { actorId: seatId, taskId: task.id, reason: "x".repeat(REASON_MIN) };
++  return (["PAID", "REFUNDED"] as const).filter(
++    (outcome) => check({ type: "DECIDE", ...on, outcome }).ok,
++  );
++}
++
++/** The keys this seat can sign for, to receive credit that is kept aside. */
++export function payeesFor(
++  state: BoardState,
++  task: Task,
++  seatId: string,
++  check: Check,
++): Principal[] {
++  if (task.owed === 0) return [];
++  return state.principals.filter(
++    (item) => check({ type: "PAYOUT", actorId: seatId, taskId: task.id, toId: item.id }).ok,
++  );
++}
++
++/** Who the payer can name to judge a task. */
++export function judgesFor(state: BoardState, task: Task, payerId: string): Principal[] {
++  return state.principals.filter(
++    (item) => item.admitted && !item.revoked && item.id !== payerId && item.id !== task.authorId,
++  );
++}
++
++/** New keys that ask to take over this seat. */
++export function takeovers(state: BoardState, seatId: string): Principal[] {
++  return state.principals.filter((item) => item.replaces === seatId && !item.revoked);
++}
++
++/** Who and what an unfinished task, or credit kept aside, is waiting for. */
++export function standing(state: BoardState, task: Task): string[] {
++  const { name, lockedOut } = reader(state);
++  const payer = name(task.funderId);
++  const worker = name(task.claimerId);
++  const tiebreaker = name(task.tiebreakerId);
++  const noTiebreaker = lockedOut(task.tiebreakerId);
++  const lines: string[] = [];
++
++  if (task.owed > 0) {
++    const due = name(task.status === "PAID" ? task.claimerId : task.funderId);
++    lines.push(`${task.owed} is kept aside for ${due}, who is locked out.`);
++    if (noTiebreaker) {
++      lines.push(`The tie-breaker, ${tiebreaker}, is locked out too, so it stays there.`);
++      return lines;
++    }
++    lines.push(`To pay it, the house and ${tiebreaker} each sign for ${due}’s new key.`);
++    const { house, tiebreaker: second } = task.payout;
++    if (house) lines.push(`The house signed for ${name(house)}.`);
++    if (second) lines.push(`${tiebreaker} signed for ${name(second)}.`);
++    return lines;
++  }
++  if (task.settlementSeq !== null) return lines;
++
++  for (const id of [task.funderId, task.claimerId]) {
++    if (lockedOut(id)) lines.push(`${name(id)} is locked out.`);
++  }
++  if (noTiebreaker) lines.push(`The tie-breaker, ${tiebreaker}, is locked out.`);
++  if (task.status === "FUNDED" && lockedOut(task.funderId)) {
++    lines.push("The house can cancel this task.");
++  }
++
++  const called = task.asked || lockedOut(task.funderId) || lockedOut(task.claimerId);
++  if (task.status === "CLAIMED" && called && !noTiebreaker) {
++    if (task.asked) lines.push(`${payer} asked ${tiebreaker} to end this claim.`);
++    lines.push(`${tiebreaker} can end it, unless ${worker} files first.`);
++  }
++  if (isFiled(task)) {
++    const stuck = !canStillAgree(state, task);
++    if (stuck) lines.push("The verifiers can no longer agree.");
++    if (task.asked) lines.push(`${tiebreaker} has been asked to decide.`);
++    if (task.timeCalled) lines.push("The house has called time on the verifiers.");
++    if (noTiebreaker) {
++      if (stuck) lines.push(`Only ${payer} and ${worker} together can end this now.`);
++    } else if (!called) {
++      if (stuck) lines.push(`${payer} or ${worker} can ask ${tiebreaker} to decide.`);
++    } else if (stuck || task.timeCalled) {
++      lines.push(`${tiebreaker} can decide now.`);
++    } else {
++      lines.push(
++        `${tiebreaker} has to wait until the verifiers cannot agree, or the house calls time.`,
++      );
++    }
++    const offers = [
++      [payer, task.offers.payer],
++      [worker, task.offers.worker],
++    ] as const;
++    for (const [who, offer] of offers) {
++      if (offer) lines.push(`${who} offers to ${delivery(state, task, offer)}.`);
++    }
++  }
++  return lines;
++}
++
++/** The entries that check out. Nothing after a break may be shown as fact. */
++const sound = (state: BoardState, log: LogEntry[]) =>
++  state.chain.ok ? log : log.slice(0, state.chain.at);
++
++/** How a finished task ended and where its credit went, from the log itself. */
++export function ending(state: BoardState, task: Task, whole: LogEntry[]): string | null {
++  if (task.settlementSeq === null) return null;
++  const log = sound(state, whole);
++  const { name } = reader(state);
++  const { kind, body } = log[task.settlementSeq]!;
++  const paid = task.status === "PAID";
++  const tiebreaker = name(task.tiebreakerId);
++  const how: Record<string, string> = {
++    VERDICT: `Two verifiers ${paid ? "passed" : "failed"} it.`,
++    CANCEL: "Cancelled before anyone claimed it.",
++    RELEASE: `${tiebreaker} ended a claim with nothing filed.`,
++    DECIDE: `${tiebreaker} decided: “${String(body.reason)}”`,
++    AGREE: `${name(task.funderId)} and ${name(task.claimerId)} agreed on this.`,
++  };
++  const parts = [
++    `${paid ? "Recognized" : "Returned"} at seq ${task.settlementSeq}.`,
++    how[kind] ?? "",
++  ];
++  const amount = String(body.amount);
++  if (body.owedTo === undefined) {
++    parts.push(`${amount} went ${paid ? "" : "back "}to ${name(String(body.toId))}, once.`);
++  } else {
++    const out = log.find(
++      (entry) =>
++        entry.kind === "PAYOUT" && entry.body.taskId === task.id && entry.body.amount !== undefined,
++    );
++    parts.push(
++      out
++        ? `${amount} was kept aside for ${name(String(body.owedTo))}, and went to ${name(String(out.body.toId))} at seq ${out.seq}, once.`
++        : `${amount} is kept aside for ${name(String(body.owedTo))}.`,
++    );
++  }
++  return parts.join(" ");
++}
++
++/** Seats whose own holder moved to a newer key. They look locked out, but nobody locked them. */
++export function movedOn(state: BoardState, log: LogEntry[]): Set<string> {
++  const moves = sound(state, log).filter((entry) => entry.kind === "REPLACE");
++  return new Set(moves.map((entry) => entry.actorId));
++}
++
++/** What to say beside a name in the list of seats. */
++export function seatNote(seat: Principal, moved: Set<string>): string {
++  if (moved.has(seat.id)) return "old key";
++  if (seat.revoked) return "locked out";
++  if (seat.replaces) return "new key, not confirmed";
++  return seat.admitted ? "admitted" : "";
++}
+diff --git a/src/lib/board/sync.test.ts b/src/lib/board/sync.test.ts
+index e42ee51..a883093 100644
+--- a/src/lib/board/sync.test.ts
++++ b/src/lib/board/sync.test.ts
+@@ -73,7 +73,7 @@ describe("taking in someone else's log", () => {
+   });
+ });
+ 
+-describe("boards this page cannot take", () => {
++describe("what this page can take", () => {
+   it("refuses a key in another form, which could be a second seat or a demo key", () => {
+     for (const secret of [newSecret(), Object.values(SECRETS)[0]!]) {
+       const publicKey = publicKeyOf(secret).toUpperCase();
+@@ -85,12 +85,10 @@ describe("boards this page cannot take", () => {
+     }
+   });
+ 
+-  it("refuses a board on the second rules until it has controls for them", () => {
++  it("takes a board on either set of rules, but never swaps one for the other", () => {
+     const newer = [genesisEntry(houseSecret, AT, 2)];
+-    assert.equal(
+-      reason(compareLogs([], newer, house)),
+-      "this page has no controls for the second rules yet",
+-    );
++    assert.deepEqual(compareLogs([], newer, house), { kind: "newer", added: 1 });
++    assert.equal(reason(compareLogs(one, newer, house)), "this is a different board");
+   });
+ });
+ 
+diff --git a/src/lib/board/sync.ts b/src/lib/board/sync.ts
+index b8bf980..5704980 100644
+--- a/src/lib/board/sync.ts
++++ b/src/lib/board/sync.ts
+@@ -48,8 +48,7 @@ export function compareLogs(current: LogEntry[], incoming: LogEntry[], houseKey:
+   if (isDemoKey(houseKey)) return refuse("that is the demo house key, which anyone can sign with");
+   const chain = verifyChain(incoming, houseKey);
+   if (!chain.ok) return refuse(`the log is broken at seq ${chain.at}: ${chain.reason}`);
+-  const { rules, principals } = fold(incoming);
+-  if (rules === 2) return refuse("this page has no controls for the second rules yet");
++  const { principals } = fold(incoming);
+   const odd = principals.find((item) => !isStandardKey(item.publicKey));
+   if (odd) return refuse(`${odd.name} uses another form of a key, which could hide a second seat`);
+   const demo = principals.find((item) => isDemoKey(item.publicKey));

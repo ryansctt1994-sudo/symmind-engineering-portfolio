@@ -25,6 +25,7 @@ on:
           - CHK-LEDGER-PATCHED
           - CHK-LEDGER-PATCHED-FAULTS
           - CHK-OPEN-BOARD
+          - CHK-OPEN-BOARD-PAGES
           - CHK-OPEN-BOARD-PATCHED
           - CHK-OPEN-BOARD-SETTLEMENT
           - CHK-OPEN-BOARD-RULES

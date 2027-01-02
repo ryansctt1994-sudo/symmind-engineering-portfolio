@@ -1,0 +1,11 @@
+# Real read-only bind mount (ext4) in a private mount namespace
+merged clean opened with 1 entry
+merged torn failed: EROFS
+codex-e3ceb7e clean opened with 1 entry
+codex-e3ceb7e torn opened with 1 entry
+# Merged test_chronicle.py run against Codex's chronicle.py from e3ceb7e
+  FAIL: opening syncs the file before reading it, in case a writer was killed
+  FAIL: opening fails if that sync fails
+  PASSED: 82   FAILED: 2
+# G1 oracle sanity check: DECIDE settlements secretly credited to the author, 10 games
+FOUND G1  10 games, 310 accepted moves, 48 settlements: 62 violations against an outside ledger

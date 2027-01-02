@@ -667,8 +667,8 @@
       "id": "CLM-WOS-01",
       "system": "weaver-os",
       "level": 2,
-      "statement": "The signed-authority verifier, policy, replay and release tests pass, and every one of 55 deliberate weakenings of the verifier was caught.",
-      "limitations": "Mutations were written by the same author. The policy gate and signed-verifier adapter in the policy folder are still stubs.",
+      "statement": "At the pinned revision, the recorded local suite passed 828 tests, including verifier, policy and replay checks. All 55 listed verifier mutations were detected by their designated tests.",
+      "limitations": "The author selected the mutations and tests. The policy gate and signed-verifier adapter under policy/ are stubs. Registry rollback checks require a configured sequence store and root key. In-memory replay protection is local to that cache and does not survive restart. These checks do not qualify a deployed enforcement boundary.",
       "sources": [
         "SRC-WEAVER-OS"
       ],

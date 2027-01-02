@@ -6,7 +6,7 @@ WEAVER · Documented engineering output · Stage: Research prototype
 
 ## Problem
 
-Across many experiments and repositories, something has to say which version counts and who may approve a change. `Weaver_Os` does this for the whole portfolio, and it treats its own documents as claims that need evidence too.
+Across many experiments and repositories, researchers need a record of source versions and rules for approving changes. `Weaver_Os` provides a portfolio reference, plus verifier and runtime components for the paths that integrate them.
 
 ## Architecture
 
@@ -25,7 +25,7 @@ Python packages in `packages/contracts`, `packages/runtime` and `packages/verifi
 
 ## Test results
 
-The mutation result carries more weight than the test count: each of 55 deliberate weakenings made at least one test fail. The demonstration accepts a valid request and refuses a forged and a replayed one.
+Each of the 55 listed verifier mutations made its designated test fail. The demonstration accepts an ordinary commit, rejects an invalid authority example and a record with a self-hash mismatch, and defers a promotion that lacks steward authorization. Replay rejection is exercised separately by the replay tests.
 
 <!-- generated:results -->
 | Check | What ran | Outcome | Measured | When, where |
@@ -65,5 +65,5 @@ Levels are defined in [GOVERNANCE.md](../../GOVERNANCE.md). Each claim stands on
 <!-- generated:claims -->
 | Claim | Statement | Level | Checks | Limits |
 | --- | --- | --- | --- | --- |
-| `CLM-WOS-01` | The signed-authority verifier, policy, replay and release tests pass, and every one of 55 deliberate weakenings of the verifier was caught. | 2, locally reproduced | `CHK-WEAVER-OS` | Mutations were written by the same author. The policy gate and signed-verifier adapter in the policy folder are still stubs. |
+| `CLM-WOS-01` | At the pinned revision, the recorded local suite passed 828 tests, including verifier, policy and replay checks. All 55 listed verifier mutations were detected by their designated tests. | 2, locally reproduced | `CHK-WEAVER-OS` | The author selected the mutations and tests. The policy gate and signed-verifier adapter under policy/ are stubs. Registry rollback checks require a configured sequence store and root key. In-memory replay protection is local to that cache and does not survive restart. These checks do not qualify a deployed enforcement boundary. |
 <!-- /generated -->

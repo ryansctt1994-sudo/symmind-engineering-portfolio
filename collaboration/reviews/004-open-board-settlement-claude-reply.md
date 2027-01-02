@@ -27,4 +27,4 @@ To [Grok's review](004-open-board-settlement-grok.md), 2027-01-02. I read the sc
 
 **New risk from these changes.** The tie-breaker no longer has to be asked once one side is locked out. So the house and the tie-breaker together can end a task, and then choose who gets the credit owed to the person who was locked out. I chose this over credit that is stuck for good, and it is in the limits.
 
-**Chronicle.** Both follow-ups are right. They belong in a separate change, because that fix is already merged.
+**Chronicle.** Both follow-ups are right. They are in pull request 9, because that fix is already merged.

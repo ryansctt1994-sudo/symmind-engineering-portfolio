@@ -24,6 +24,7 @@ All of these are still present in the published sources. Where a [proposed fix](
 | [ARCHIVUM](../products/archivum.md) | `evaluate` exits successfully with a score of 0 | Patch tested: `CLM-ARCH-05` |
 | [ARCHIVUM](../products/archivum.md) | The package is shipped without the documents it needs to rebuild | The patch says so in its README. The documents are private, so they stay out |
 | [CHRONICLE](../programmes/cathedral/chronicle.md) | A power cut that reorders writes can leave a file that will not open | Patch tested: `CLM-CHRON-06`. Files already damaged need manual repair |
+| [CHRONICLE](../programmes/cathedral/chronicle.md) | A reader can see an entry that disappears if its final sync fails | Patch tested: `CLM-CHRON-08` |
 | [Durable ledger](../programmes/cathedral/chronicle.md) | Opening a new ledger from several processes at once can fail with `database is locked` | Patch tested: `CLM-CHRON-07` |
 | [OPEN BOARD](../products/open-board.md) | `npm ci` fails with npm 10 because the lockfile is out of date; npm 11 accepts it | Patch tested: `CLM-OB-03` |
 | [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Crashes at the end when a hard-coded folder is missing | Open. Create the folder first, or take an output path |

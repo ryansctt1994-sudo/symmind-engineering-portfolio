@@ -1,0 +1,53 @@
+{
+  "check": "CHK-OPEN-BOARD-SETTLEMENT",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-OPEN-BOARD",
+    "pin": "c41a7d7ec305588f66705b1c0702b6100f4517db"
+  },
+  "definition": "b9bc9bc9b3a50b120f31f0a68b5e8f01233e0c16d791f49f88702588f4c4d5e4",
+  "date": "2027-01-02T00:34Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "node": "v22.24.0",
+    "npm": "10.9.9"
+  },
+  "steps": [
+    {
+      "run": "npm install --ignore-scripts --no-audit --no-fund",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 9.0
+    },
+    {
+      "run": "node --experimental-strip-types {tools}/open_board_settlement.mts src/lib/board/engine.ts",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.6
+    }
+  ],
+  "metrics": {
+    "control_holds": 1,
+    "problems_confirmed": 6,
+    "problems_not_found": 0
+  },
+  "log_sha256": "b0457d87610f84f102f28859e9a5d750ebb7e261070ac8b051c8546685df6855",
+  "log_tail": [
+    "",
+    "added 423 packages in 9s",
+    "",
+    "$ node --experimental-strip-types {tools}/open_board_settlement.mts src/lib/board/engine.ts",
+    "CONTROL HOLDS: one key cannot vote twice",
+    "CONFIRMED: one person votes, replaces the key and votes again; both votes count",
+    "CONFIRMED: a worker with two extra keys approves their own work and is paid",
+    "CONFIRMED: nobody claims the task; payer and house cannot free the escrow",
+    "CONFIRMED: the worker goes silent; payer and house cannot free the escrow",
+    "CONFIRMED: ten verifiers say inconclusive; the escrow stays locked",
+    "CONFIRMED: a refund goes to a payer whose key is revoked, and cannot be used",
+    "problems confirmed: 6"
+  ]
+}

@@ -25,6 +25,7 @@ on:
           - CHK-LEDGER-PATCHED-FAULTS
           - CHK-OPEN-BOARD
           - CHK-OPEN-BOARD-PATCHED
+          - CHK-OPEN-BOARD-SETTLEMENT
           - CHK-SACREDGEO
           - CHK-WEAVER-OS
           - CHK-ZOREL-KERNEL

@@ -26,6 +26,7 @@ All of these are still present in the published sources. Where a [proposed fix](
 | [CHRONICLE](../programmes/cathedral/chronicle.md) | A power cut that reorders writes can leave a file that will not open | Patch tested: `CLM-CHRON-06`. Files already damaged need manual repair |
 | [Durable ledger](../programmes/cathedral/chronicle.md) | Opening a new ledger from several processes at once can fail with `database is locked` | Patch tested: `CLM-CHRON-07` |
 | [OPEN BOARD](../products/open-board.md) | `npm ci` fails with npm 10 because the lockfile is out of date; npm 11 accepts it | Patch tested: `CLM-OB-03` |
+| [OPEN BOARD](../products/open-board.md) | Escrow can stay locked for good, and one person with several keys can approve their own work | Open: `CLM-OB-04`. [Proposed rules](../collaboration/tasks/004-open-board-settlement.md) |
 | [FRI-001 causal](../programmes/labyrinth/fri-001-causal.md) | Crashes at the end when a hard-coded folder is missing | Open. Create the folder first, or take an output path |
 | [LUX ORDO](../products/lux-ordo.md) | One unit test fails until the first build; README counts are out of date | Patch tested: `CLM-LUX-03` |
 | [AEGIS](../programmes/cathedral/zorel-aegis.md) | README says 32 assertions; there are now 87 | Open. Update the README |

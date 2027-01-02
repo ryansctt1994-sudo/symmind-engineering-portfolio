@@ -1288,6 +1288,26 @@
       ]
     },
     {
+      "id": "CLM-OB-04",
+      "system": "open-board",
+      "level": 2,
+      "statement": "Defects: escrow can stay locked for good if nobody claims a task, the worker goes silent or verifiers stay inconclusive, and a refund can reach a payer whose key is revoked. One person with several keys can also approve their own work.",
+      "limitations": "Shown on the published engine with six made-up cases, in simulated credit. The project's own guide already warns that one person can make several keys. No fix is made yet.",
+      "sources": [
+        "SRC-OPEN-BOARD"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-OPEN-BOARD-SETTLEMENT",
+          "metrics": {
+            "control_holds": 1,
+            "problems_confirmed": 6,
+            "problems_not_found": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "CLM-OC-01",
       "system": "open-circle",
       "level": 2,

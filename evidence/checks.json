@@ -1444,6 +1444,33 @@
       }
     },
     {
+      "id": "CHK-OPEN-BOARD-SETTLEMENT",
+      "source": "SRC-OPEN-BOARD",
+      "about": "Six settlement problems played through the published board engine, with a control that must be refused",
+      "tools": [
+        "node",
+        "npm"
+      ],
+      "steps": [
+        {
+          "run": "npm install --ignore-scripts --no-audit --no-fund"
+        },
+        {
+          "run": "node --experimental-strip-types {tools}/open_board_settlement.mts src/lib/board/engine.ts"
+        }
+      ],
+      "metrics": {
+        "control_holds": "count:^CONTROL HOLDS",
+        "problems_confirmed": "^problems confirmed: (\\d+)",
+        "problems_not_found": "count:^NOT FOUND"
+      },
+      "expect": {
+        "control_holds": 1,
+        "problems_confirmed": 6,
+        "problems_not_found": 0
+      }
+    },
+    {
       "id": "CHK-LUX-ORDO-PATCHED",
       "source": "SRC-LUX-ORDO",
       "about": "With the proposed fix: tests from a fresh copy, and the build compared with the shipped app",

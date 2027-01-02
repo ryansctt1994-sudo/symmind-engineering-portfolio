@@ -30,6 +30,7 @@ Results are split between the repository's script tests and its app and board te
 | --- | --- | --- | --- | --- |
 | [`CHK-OPEN-BOARD`](../evidence/evaluations/CHK-OPEN-BOARD.json) | Board engine, witness and app tests; the lockfile defect is recorded first | PASS | script tests 200; app tests 180; failed 0 | 2027-01-01, Python 3.12.3 |
 | [`CHK-OPEN-BOARD-PATCHED`](../evidence/evaluations/CHK-OPEN-BOARD-PATCHED.json) | With the repaired lockfile: clean install, then the same tests | PASS | script tests 200; app tests 180; failed 0 | 2027-01-01, Python 3.12.3 |
+| [`CHK-OPEN-BOARD-SETTLEMENT`](../evidence/evaluations/CHK-OPEN-BOARD-SETTLEMENT.json) | Six settlement problems played through the published board engine, with a control that must be refused | PASS | control holds 1; problems confirmed 6; problems not found 0 | 2027-01-02, Python 3.12.3 |
 <!-- /generated -->
 
 ## Reproduce it
@@ -57,11 +58,22 @@ python tools/reproduce.py CHK-OPEN-BOARD-PATCHED
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 ```
+
+**`CHK-OPEN-BOARD-SETTLEMENT`**: [grok-workspace-archive](https://github.com/ryansctt1994-sudo/grok-workspace-archive), commit `c41a7d7ec305588f66705b1c0702b6100f4517db`. Needs Python 3.12, node, npm.
+
+```sh
+python tools/reproduce.py CHK-OPEN-BOARD-SETTLEMENT
+
+# which runs:
+npm install --ignore-scripts --no-audit --no-fund
+node --experimental-strip-types {tools}/open_board_settlement.mts src/lib/board/engine.ts
+```
 <!-- /generated -->
 
 ## Limitations
 
 - Credit is simulated, and there are no payments.
+- Escrow can stay locked for good, and one person with several keys can approve their own work (`CLM-OB-04`). Do not run a round with outside participants until the [proposed rules](../collaboration/tasks/004-open-board-settlement.md) are settled.
 - A witness run by the same person as the board proves nothing.
 - The log shows that records were kept, not that votes were honest.
 - No licence file at the repository root.
@@ -76,4 +88,5 @@ Levels are defined in [GOVERNANCE.md](../GOVERNANCE.md). Each claim stands on it
 | `CLM-OB-01` | The board engine, witness and app tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD` | Simulated credit, one operator. A witness only helps if someone else runs it. |
 | `CLM-OB-02` | Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails with npm 10. npm 11 accepts the same file. | 2, locally reproduced | `CHK-OPEN-BOARD` | Seen with npm 10.9.9 and not with npm 11.21.3; other versions were not tried. |
 | `CLM-OB-03` | Proposed fix: with one missing entry added to the lockfile, `npm ci` installs from a clean checkout and the same tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD-PATCHED` | No dependency version was changed or reviewed for vulnerabilities. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
+| `CLM-OB-04` | Defects: escrow can stay locked for good if nobody claims a task, the worker goes silent or verifiers stay inconclusive, and a refund can reach a payer whose key is revoked. One person with several keys can also approve their own work. | 2, locally reproduced | `CHK-OPEN-BOARD-SETTLEMENT` | Shown on the published engine with six made-up cases, in simulated credit. The project's own guide already warns that one person can make several keys. No fix is made yet. |
 <!-- /generated -->

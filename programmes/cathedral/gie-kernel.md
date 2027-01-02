@@ -63,6 +63,6 @@ Levels are defined in [GOVERNANCE.md](../../GOVERNANCE.md). Each claim stands on
 <!-- generated:claims -->
 | Claim | Statement | Level | Checks | Limits |
 | --- | --- | --- | --- | --- |
-| `CLM-GIE-01` | The kernel's tests pass, covering signed checkpoints, witness continuity, replay refusal and recovery. | 2, locally reproduced | `CHK-GIE-KERNEL` | Same-author tests against synthetic logs. Nothing has been published to a live transparency log. |
+| `CLM-GIE-01` | The kernel's tests pass, covering signed checkpoints, witness continuity, replay refusal and recovery. | 2, locally reproduced | `CHK-GIE-KERNEL` | Same-author tests against synthetic logs. One of the 148 tests runs only as root and is skipped otherwise. Nothing has been published to a live transparency log. |
 | `CLM-GIE-02` | Known limit, tested on purpose: if every freshness store is rolled back together, an approval can be used twice. In the finite model, two compromised monitors also allow a double release; with one honest monitor there are none. | 2, locally reproduced | `CHK-GIE-KERNEL` | Protection depends on at least one honest monitor, which the software cannot provide by itself. |
 <!-- /generated -->

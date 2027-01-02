@@ -1,0 +1,59 @@
+{
+  "check": "CHK-CHRONICLE-READER",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-CATHEDRAL-VERIFIED",
+    "pin": "e1aab3a51b30e6a7d5e7d37f0b5ffbae153ff23e"
+  },
+  "patches": {
+    "chronicle-write-order.patch": "118796de978fe88808add74d8941773fe229812f375a6b56b6fbd7272b473122",
+    "chronicle-reader-visibility.patch": "2945c3d4861c95e36be2b4259de6a5ecc8b303de78041482b25c7d14303ade44"
+  },
+  "definition": "a67493fdce6612755455aacc51858073813b5f74a5eeb42b3ee7eeda9f1cb32f",
+  "date": "2027-01-02T00:27Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "Python 3.12.3",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "steps": [
+    {
+      "run": "python test_chronicle.py",
+      "cwd": "chronicle",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.7
+    },
+    {
+      "run": "python {SRC-PRINCIPAL-ENGINEER}/eng-002-durable-ledger/crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle patched={work}/src/chronicle",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.9
+    }
+  ],
+  "metrics": {
+    "chronicle_passed": 82,
+    "chronicle_failed": 0,
+    "reader_checks_passed": 4,
+    "patched_states_reordered": 410,
+    "patched_failed_reordered": 0,
+    "patched_failed_ordered": 0
+  },
+  "log_sha256": "08885a2c237a7019f2c27a86dcc8f3d6804115b8dd98cbf6492fab0bbe27b0f6",
+  "log_tail": [
+    "  PASS: opening syncs the file before reading it, in case a writer was killed",
+    "  PASS: opening fails if that sync fails",
+    "",
+    "================ RESULT ================",
+    "  PASSED: 82   FAILED: 0",
+    "=======================================",
+    "  VERDICT: TAMPER-EVIDENCE VERIFIED",
+    "",
+    "$ python {SRC-PRINCIPAL-ENGINEER}/eng-002-durable-ledger/crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle patched={work}/src/chronicle",
+    "configuration                      model      ops  states  failed  failed check",
+    "Chronicle patched                  ordered     43      41       0  ",
+    "Chronicle patched                  reorder     43     410       0"
+  ]
+}

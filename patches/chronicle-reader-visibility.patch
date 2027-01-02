@@ -1,0 +1,179 @@
+diff --git a/README.md b/README.md
+index 06051d8..2305239 100644
+--- a/README.md
++++ b/README.md
+@@ -13,7 +13,7 @@ with Icarus Verilog; **8/8 checks pass.** The property that matters — once tri
+ measured at 68001 cycles ≈ 680 µs @100 MHz, on spec.
+ 
+ ### 2. Chronicle — tamper-evident ledger (`chronicle/`)
+-A SHA-256 hash-chained append-only log (Python stdlib only). **78/78 checks
++A SHA-256 hash-chained append-only log (Python stdlib only). **82/82 checks
+ pass.** Field edits, re-hashing, reordering, deletion, forged inserts, and on-disk
+ tampering are all detected. A store whose last append was cut short by a crash reloads. Head-anchoring closes the truncation/rewrite gap. The Merkle
+ tree follows RFC 6962 (checked against the certificate-transparency reference root) and
+@@ -52,7 +52,7 @@ GitHub Actions success demonstrates that the configured workflow passed in GitHu
+ | Artifact | Checks | Verified scope | Still needed |
+ |----------|:------:|----------------|--------------|
+ | Lucifer Latch | 8/8 | RTL behavior in sim | silicon: synth, debounce, metastability, UART TX |
+-| Chronicle | 78/78 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers | external anchor store / witness quorum |
++| Chronicle | 82/82 | tamper-evidence + anchoring logic; reload after a crash mid-append; failed writes; concurrent writers; readers during an append | external anchor store / witness quorum |
+ 
+ ## License
+ MIT.
+diff --git a/chronicle/VERIFICATION_REPORT.md b/chronicle/VERIFICATION_REPORT.md
+index de3ea1a..df43518 100644
+--- a/chronicle/VERIFICATION_REPORT.md
++++ b/chronicle/VERIFICATION_REPORT.md
+@@ -3,7 +3,7 @@
+ **Module:** `chronicle.py`  
+ **Date:** 2026-06-22  
+ **Tool:** Python 3 + stdlib `hashlib`  
+-**Status:** ✅ 78/78 checks pass (chronicle-v2 format)
++**Status:** ✅ 82/82 checks pass (chronicle-v2 format)
+ 
+ Reproduce:
+ 
+@@ -59,8 +59,9 @@ If tampering is detected, the verifier fails.
+ | T29 | Ledger that fails `verify()` | opens for reading; `append` and `make_anchor` refuse ✓ |
+ | T30 | Malformed anchor | refused, no exception ✓ |
+ | T31 | Order of writes in `append`; a half-written entry with a missing sector; second `fsync` fails | newline written last; set aside; taken back ✓ |
++| T32 | Reader during an append whose last `fsync` fails; reader after a killed writer | waits and never sees the entry; syncs before reading ✓ |
+ 
+-Total checks: **78 passed, 0 failed**
++Total checks: **82 passed, 0 failed**
+ 
+ ## chronicle-v2 format changes
+ 
+@@ -74,6 +75,8 @@ Total checks: **78 passed, 0 failed**
+ 
+ Writers, and the repair of a torn last line, hold an exclusive `flock` on the ledger file. Every process that writes must run this version: an older `chronicle.py` takes no lock, and its repair can delete another process's acknowledged entry. Use a local POSIX file system.
+ 
++Opening a ledger takes a shared `flock` and syncs the file before reading it. So it waits while an append is in progress, and a writer that hangs also holds up readers.
++
+ `append` writes the line, syncs it, then writes the newline and syncs again. A power cut that loses sectors can therefore leave only an unterminated last line, which is set aside on the next open. The second sync makes each append slower. A file damaged while an earlier version was writing it can still end in a complete but unreadable line. That is refused, because it cannot be told apart from tampering; recover it by hand.
+ 
+ ---
+@@ -104,8 +107,8 @@ This repo implements the local detection primitive and anchor check. It does not
+ ## Files
+ 
+ - `chronicle.py` — SHA-256 chain, canonical serialization, `verify()`, `head()`, `merkle_root()`, `inclusion_proof()`, `verify_inclusion()`, anchor verification
+-- `test_chronicle.py` — 78-check suite (T18: reload after a crash mid-append)
+-- `test_results.log` — captured run output showing 78/78 pass
++- `test_chronicle.py` — 82-check suite (T18: reload after a crash mid-append)
++- `test_results.log` — captured run output showing 82/82 pass
+ 
+ ---
+ 
+diff --git a/chronicle/chronicle.py b/chronicle/chronicle.py
+index 560c9a4..2de407e 100644
+--- a/chronicle/chronicle.py
++++ b/chronicle/chronicle.py
+@@ -27,11 +27,12 @@ Format notes (chronicle-v2):
+ 
+ File access (POSIX): writers, and the repair of a torn last line, hold an
+ exclusive flock on the ledger file. Several processes may append to one ledger.
++Opening a ledger takes a shared flock, so it waits for an append in progress.
+ A writer still running an older chronicle.py takes no lock and must not share it.
+ Where fcntl is missing there is no lock, so keep to one process.
+ """
+ from __future__ import annotations
+-import hashlib, json, math, os, time
++import errno, hashlib, json, math, os, time
+ from contextlib import contextmanager
+ from dataclasses import dataclass, asdict
+ from typing import Any
+@@ -237,6 +238,16 @@ class Chronicle:
+ 
+     def _load(self):
+         with open(self.path, "rb") as f:
++            # An entry is complete before its last fsync, which can still fail and take
++            # it back. Wait for the writer. One that was killed there has left the lock
++            # but not synced, so sync before believing what the file says.
++            if fcntl:
++                fcntl.flock(f, fcntl.LOCK_SH)
++            try:
++                os.fsync(f.fileno())
++            except OSError as err:
++                if err.errno not in (errno.EROFS, errno.EINVAL):   # nothing to sync on a read-only file system
++                    raise
+             torn = self._read(f.fileno())
+         if torn:
+             # A crash, or a writer that is half-way through. Only the lock can tell.
+diff --git a/chronicle/test_chronicle.py b/chronicle/test_chronicle.py
+index ed35e10..1d07890 100644
+--- a/chronicle/test_chronicle.py
++++ b/chronicle/test_chronicle.py
+@@ -386,6 +386,38 @@ finally:
+     os.fsync = _rf
+ check(_raised and [e.payload["n"] for e in Chronicle(_p).entries] == [0, 2], "an entry whose second fsync failed is taken back")
+ 
++print("[T32] A reader never sees an entry that is not on disk")
++import threading
++_p = os.path.join(_d, "reader.jsonl"); c = Chronicle(_p); c.append({"n": 0}); _seen, _state, _n = [], [], [0]
++def _look(): _seen.append([e.payload["n"] for e in Chronicle(_p).entries])
++_t = threading.Thread(target=_look, daemon=True)
++def _last(fd):
++    _n[0] += 1
++    if _n[0] == 2:                      # the entry is complete in the file, its last fsync is about to fail
++        os.fsync = _rf
++        _t.start(); _t.join(0.3); _state.append(_t.is_alive())
++        raise OSError(errno.EIO, "Input/output error")
++    _rf(fd)
++os.fsync = _last
++try: c.append({"n": 1})
++except OSError: pass
++finally: os.fsync = _rf
++_t.join(5)
++check(_state == [True], "opening waits while an append is in progress")
++check(_seen == [[0]], "an entry whose last fsync failed was never seen")
++_log = []; _read = Chronicle._read
++os.fsync = lambda fd: (_log.append("fsync"), _rf(fd))[1]
++Chronicle._read = lambda self, fd: (_log.append("read"), _read(self, fd))[1]
++try: Chronicle(_p)
++finally: os.fsync, Chronicle._read = _rf, _read
++check(_log == ["fsync", "read"], "opening syncs the file before reading it, in case a writer was killed")
++def _eio(fd): raise OSError(errno.EIO, "Input/output error")
++os.fsync = _eio
++try: Chronicle(_p); _raised = False
++except OSError: _raised = True
++finally: os.fsync = _rf
++check(_raised, "opening fails if that sync fails")
++
+ print(f"\n================ RESULT ================")
+ print(f"  PASSED: {P}   FAILED: {F}")
+ print(f"=======================================")
+diff --git a/chronicle/test_results.log b/chronicle/test_results.log
+index 1ec858d..df79a4d 100644
+--- a/chronicle/test_results.log
++++ b/chronicle/test_results.log
+@@ -1,5 +1,5 @@
+ [T1] Honest chain verifies
+-  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=fa6ab28e9356e561...)
++  PASS: clean 5-entry chain valid (chain valid: 5 entries, head=791491779f047f3f...)
+ [T2] Tamper a payload field -> detected
+   PASS: middle-entry edit caught (content tampered at index 2: hash != recomputed hash)
+ [T3] Tamper + recompute that ONE entry's hash -> still detected (chain break)
+@@ -14,7 +14,7 @@
+ [T7] Insert a forged entry in the middle -> detected
+   PASS: inserted forged entry caught (content tampered at index 2: hash != recomputed hash)
+ [T8] Persistence round-trip: write to disk, reload, verify
+-  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=032cd11cd728e232...)
++  PASS: reloaded chain verifies & head matches (chain valid: 10 entries, head=0cb9c3c2d0aa2813...)
+ [T9] On-disk tamper: edit the JSONL file, reload -> detected
+   PASS: file-level tamper caught on reload (content tampered at index 2: hash != recomputed hash)
+ [T10] Merkle root is deterministic and content-sensitive
+@@ -107,8 +107,13 @@
+   PASS: a half-written entry with a hole in it is set aside
+   PASS: and the ledger goes on
+   PASS: an entry whose second fsync failed is taken back
++[T32] A reader never sees an entry that is not on disk
++  PASS: opening waits while an append is in progress
++  PASS: an entry whose last fsync failed was never seen
++  PASS: opening syncs the file before reading it, in case a writer was killed
++  PASS: opening fails if that sync fails
+ 
+ ================ RESULT ================
+-  PASSED: 78   FAILED: 0
++  PASSED: 82   FAILED: 0
+ =======================================
+   VERDICT: TAMPER-EVIDENCE VERIFIED

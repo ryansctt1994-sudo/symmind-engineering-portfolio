@@ -34,6 +34,8 @@ The kill test sometimes ends with workers reporting `database is locked`. This t
 
 Both weaknesses have a tested [proposed fix](../../patches/README.md) (`CLM-CHRON-06` and `CLM-CHRON-07`). The published code does not have them yet.
 
+Codex found a third: a reader can see an entry before its final sync, and the entry disappears if that sync fails. Claude reproduced it in the published version and with the first patch. A second patch closes it (`CLM-CHRON-08`).
+
 <!-- generated:results -->
 | Check | What ran | Outcome | Measured | When, where |
 | --- | --- | --- | --- | --- |
@@ -45,6 +47,7 @@ Both weaknesses have a tested [proposed fix](../../patches/README.md) (`CLM-CHRO
 | [`CHK-LEDGER-PATCHED-FAULTS`](../../evidence/evaluations/CHK-LEDGER-PATCHED-FAULTS.json) | Both proposed ledger fixes: simulated power cuts beside the published Chronicle, real SIGKILLs, injected faults | PASS | published states reordered 401; published failed reordered 192; patched states reordered 410; patched failed reordered 0; patched failed ordered 0; ledger failed ordered 0; ledger failed reordered 0; kills 86; worker errors 0; acknowledged lost 0; faults injected 32; faults detected 32 | 2027-01-01, Python 3.12.3 |
 | [`CHK-CHRONICLE-PATCHED`](../../evidence/evaluations/CHK-CHRONICLE-PATCHED.json) | Chronicle with the proposed fix: its own suite, and the unchanged latch simulation | PASS | chronicle passed 78; chronicle failed 0; latch passed 8; latch failed 0 | 2027-01-01, Python 3.12.3 |
 | [`CHK-LEDGER-PATCHED`](../../evidence/evaluations/CHK-LEDGER-PATCHED.json) | The ledger with the proposed fix: unit tests and the same stress suite | PASS | tests passed 22; first open trials 400; first open failed 0; killed init trials 400; killed init failed 0; restart trials 40; restart failed 0 | 2027-01-01, Python 3.12.3 |
+| [`CHK-CHRONICLE-READER`](../../evidence/evaluations/CHK-CHRONICLE-READER.json) | Chronicle with both proposed fixes: its own suite with the reader tests, and the simulated power cuts | PASS | chronicle passed 82; chronicle failed 0; reader checks passed 4; patched states reordered 410; patched failed reordered 0; patched failed ordered 0 | 2027-01-02, Python 3.12.3 |
 <!-- /generated -->
 
 ## Reproduce it
@@ -136,6 +139,18 @@ python tools/reproduce.py CHK-LEDGER-PATCHED
 pytest -q
 python {tools}/ledger_init_stress.py .
 ```
+
+**`CHK-CHRONICLE-READER`**: [cathedral-verified](https://github.com/ryansctt1994-sudo/cathedral-verified), commit `e1aab3a51b30e6a7d5e7d37f0b5ffbae153ff23e` with [`chronicle-write-order.patch`](../../patches/chronicle-write-order.patch) and [`chronicle-reader-visibility.patch`](../../patches/chronicle-reader-visibility.patch). Needs Python 3.12, gcc.
+
+```sh
+python tools/reproduce.py CHK-CHRONICLE-READER
+
+# which runs:
+# in chronicle
+python test_chronicle.py
+# in .
+python {SRC-PRINCIPAL-ENGINEER}/eng-002-durable-ledger/crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle patched={work}/src/chronicle
+```
 <!-- /generated -->
 
 ## Limitations
@@ -159,4 +174,5 @@ Levels are defined in [GOVERNANCE.md](../../GOVERNANCE.md). Each claim stands on
 | `CLM-CHRON-05` | Defect: when several processes open a durable ledger that does not exist yet, some can fail at once with 'database is locked'. With an existing ledger this never happened. | 2, locally reproduced | `CHK-LEDGER-OPEN-RACE`, `CHK-LEDGER-INIT-STRESS` | How often depends on timing. No entry is lost: the failing process never starts writing. |
 | `CLM-CHRON-06` | Proposed fix: with the end-of-line marker written only after the entry is on disk, Chronicle opened in all 410 simulated states with reordered writes. The published version failed in 192 of 401. | 2, locally reproduced | `CHK-LEDGER-PATCHED-FAULTS`, `CHK-CHRONICLE-PATCHED` | A simulation of a local disk that honours flushes. Each append needs a second sync, which took about half as long again on the one machine measured. A file already damaged by the published version still needs manual repair. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
 | `CLM-CHRON-07` | Proposed fix: the durable ledger now waits when another process is creating the same file. It passed all 840 trials of a stress suite whose pass criteria were fixed first: simultaneous first opens, kills while opening, and repeated restarts. | 2, locally reproduced | `CHK-LEDGER-PATCHED`, `CHK-LEDGER-PATCHED-FAULTS` | One machine with one processor core, so other timings were not seen. Processes were killed; the power was not cut. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
+| `CLM-CHRON-08` | Defect and proposed fix: in the published Chronicle, a reader can see an entry whose final sync then fails, after which the entry is gone. With a second patch, opening a ledger waits for the writer and syncs the file first, and that entry is never seen. | 2, locally reproduced | `CHK-CHRONICLE-READER` | Shown with injected sync failures, not a real disk error. Works only on POSIX, and only if every process runs the patched version. A writer that hangs also blocks readers. If a sync fails and taking the entry back fails too, readers can still see it. Holds for the patched copy only; the published source is unchanged. |
 <!-- /generated -->

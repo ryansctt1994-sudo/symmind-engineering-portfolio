@@ -1412,6 +1412,47 @@
       }
     },
     {
+      "id": "CHK-CHRONICLE-READER",
+      "source": "SRC-CATHEDRAL-VERIFIED",
+      "about": "Chronicle with both proposed fixes: its own suite with the reader tests, and the simulated power cuts",
+      "patches": {
+        "SRC-CATHEDRAL-VERIFIED": [
+          "chronicle-write-order.patch",
+          "chronicle-reader-visibility.patch"
+        ]
+      },
+      "extra_sources": [
+        "SRC-PRINCIPAL-ENGINEER"
+      ],
+      "tools": [
+        "gcc"
+      ],
+      "steps": [
+        {
+          "run": "python test_chronicle.py",
+          "cwd": "chronicle"
+        },
+        {
+          "run": "python {SRC-PRINCIPAL-ENGINEER}/eng-002-durable-ledger/crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle patched={work}/src/chronicle"
+        }
+      ],
+      "metrics": {
+        "chronicle_passed": "first:PASSED: (\\d+)",
+        "chronicle_failed": "first:FAILED: (\\d+)",
+        "reader_checks_passed": "count:PASS: (?:opening |an entry whose last fsync)",
+        "patched_states_reordered": "Chronicle patched +reorder +\\d+ +(\\d+)",
+        "patched_failed_reordered": "Chronicle patched +reorder +\\d+ +\\d+ +(\\d+)",
+        "patched_failed_ordered": "Chronicle patched +ordered +\\d+ +\\d+ +(\\d+)"
+      },
+      "expect": {
+        "chronicle_passed": 82,
+        "chronicle_failed": 0,
+        "reader_checks_passed": 4,
+        "patched_failed_reordered": 0,
+        "patched_failed_ordered": 0
+      }
+    },
+    {
       "id": "CHK-OPEN-BOARD-PATCHED",
       "source": "SRC-OPEN-BOARD",
       "about": "With the repaired lockfile: clean install, then the same tests",

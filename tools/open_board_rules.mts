@@ -252,6 +252,16 @@ const agree = (b: Board, actorId: string, outcome: string) => b.send({ type: "AG
   const pending = ask("New one", payer);
   report("a replacement key changes who someone is, or replaces an unconfirmed key", !changed && pending.ok && !ask("New two", pending.storeSecret.id).ok);
 }
+{
+  // Asked for as a new seat, and as the tie-breaker's new key.
+  const { b, tie } = start("SUBMITTED");
+  const secret = b.vault[HOUSE]!;
+  const again = [
+    { name: "House again" },
+    { name: b.name(tie), replaces: tie },
+  ].map((who) => b.send({ type: "REGISTER", kind: "human", secret, ...who }).ok);
+  report("the house key takes a second seat, and can sign for owed credit twice", !again.includes(true));
+}
 console.log(`review findings closed: ${closed - known}`);
 
 /** Small seeded generator, so a failing game can be played again. */
@@ -329,11 +339,15 @@ for (let game = FIRST; game < FIRST + GAMES; game++) {
       : Array.from({ length: 4 }, () => any(everyone()));
     const wide = 2 + pick(2);
     if (type === "REVOKE" && pick(2)) continue;
+    let owner: string | null = null;
     const r = type === "JOIN"
       ? (() => {
           const replaces = pick(4) ? actorId : undefined;
           const name = replaces && pick(5) ? b.name(replaces) : `Key ${move}`;
-          return b.send({ type: "REGISTER", name, kind: "human", secret: madeUp(`Key ${move}`), replaces });
+          // Sometimes the key is one that somebody here already uses, the house included.
+          owner = pick(3) === 0 ? any(everyone()) : null;
+          const secret = owner ? b.vault[owner] : madeUp(`Key ${move}`);
+          return b.send({ type: "REGISTER", name, kind: "human", secret, replaces });
         })()
       : b.send({
           type, actorId, targetId, toId, taskId: task?.id, amount: 10,
@@ -351,7 +365,7 @@ for (let game = FIRST; game < FIRST + GAMES; game++) {
     if (type === "MINT") minted += 10;
     if (type === "JOIN") {
       if (body.replaces) asks.set(body.id, body.replaces);
-      person.set(body.id, 100 + move);
+      person.set(body.id, owner ? person.get(owner)! : 100 + move);
     }
     if (type === "REPLACE") {
       if (asks.get(targetId) !== actorId) bad("a key was replaced by one that never asked");
@@ -361,6 +375,7 @@ for (let game = FIRST; game < FIRST + GAMES; game++) {
     const { balances, tasks, principals } = b.state;
     const total = Object.values(balances as Record<string, number>).reduce((a, n) => a + n, 0) + tasks.reduce((a: number, t: any) => a + t.escrow + t.owed, 0);
     if (total !== minted) bad(`credit is ${total}, but ${minted} was granted`);
+    if (new Set(principals.map((p: any) => p.publicKey)).size !== principals.length) bad("one key holds two seats");
     if (Object.values(balances as Record<string, number>).some((n) => n < 0)) bad("a balance is below zero");
     if (type !== "JOIN" && before.principals.find((p: any) => p.id === actorId).revoked) bad("a locked-out key acted");
     if (type === "RELEASE") {

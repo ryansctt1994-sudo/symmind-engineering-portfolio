@@ -12,7 +12,7 @@ index c4c3fb2..b7db479 100644
  - It cannot protect a key on a device that is already compromised.
 diff --git a/SETTLEMENT.md b/SETTLEMENT.md
 new file mode 100644
-index 0000000..27b6d0c
+index 0000000..9eb2eb5
 --- /dev/null
 +++ b/SETTLEMENT.md
 @@ -0,0 +1,65 @@
@@ -53,7 +53,7 @@ index 0000000..27b6d0c
 +
 +## Keys
 +
-+- One secret can hold one seat. The signature check accepts nine ways of writing its public key, and these rules accept only the standard one.
++- One secret can hold one seat, and the house key counts as one. The signature check accepts nine ways of writing its public key, and these rules accept only the standard one.
 +- To change keys, register the new one naming the old one, then confirm with the old one. The new key can do nothing until then. After that it is the same person: same name, kind, credit, votes, admission and conflicts.
 +- A locked-out key cannot be replaced.
 +
@@ -82,7 +82,7 @@ index 0000000..27b6d0c
 +- There are no deadlines, because entries state their own time and a signer could choose a convenient one.
 +- Anyone can claim a task, so someone could claim only to waste time. The payer still gets the credit back.
 diff --git a/src/lib/board/engine.test.ts b/src/lib/board/engine.test.ts
-index 56c7099..f355fa1 100644
+index 56c7099..d97c70b 100644
 --- a/src/lib/board/engine.test.ts
 +++ b/src/lib/board/engine.test.ts
 @@ -2,6 +2,7 @@ import assert from "node:assert/strict";
@@ -93,7 +93,7 @@ index 56c7099..f355fa1 100644
  import { DEFECTS, FAIL_REASON, HOUSE_PUBLIC_KEY, IDS, NAMES, PIN, SECRETS, STAGES, TITLE } from "./demo.ts";
  import * as engine from "./engine.ts";
  import {
-@@ -579,3 +580,586 @@ describe("engine surface", () => {
+@@ -579,3 +580,602 @@ describe("engine surface", () => {
      assert.equal(source.includes("proto-v0-house-key"), false);
    });
  });
@@ -551,6 +551,22 @@ index 56c7099..f355fa1 100644
 +    }
 +  });
 +
++  it("gives the house key no second seat, new or as a replacement", () => {
++    const used = "that key is already registered";
++    const b = new Board2();
++    const secret = b.vault[HOUSE_ID]!;
++    const join = (log: LogEntry[], replaces?: string) => {
++      const name = replaces ? "Person t" : "House again";
++      const result = apply(log, { type: "REGISTER", name, kind: "human", secret, replaces, at: AT }, b.vault);
++      return { ok: result.ok, reason: result.reason };
++    };
++    assert.deepEqual(join(b.log), { ok: false, reason: used });
++    assert.deepEqual(join(b.log, b.ids.t), { ok: false, reason: used });
++    breaksWith([...b.log, registerAs(b.log, secret, publicKeyOf(secret))], b.log.length, `breaks a rule: ${used}`);
++    // The first rules always allowed it, and old logs have to read the same.
++    assert.equal(join([genesisEntry(secret, AT)]).ok, true);
++  });
++
 +  it("treats a replacement key as the same person", () => {
 +    const b = new Board2().to("filed");
 +    b.ok("x", b.vote("x", "PASS"));
@@ -681,7 +697,7 @@ index 56c7099..f355fa1 100644
 +  });
 +});
 diff --git a/src/lib/board/engine.ts b/src/lib/board/engine.ts
-index c41cba8..6be990f 100644
+index c41cba8..93e8f12 100644
 --- a/src/lib/board/engine.ts
 +++ b/src/lib/board/engine.ts
 @@ -1,5 +1,5 @@
@@ -1024,13 +1040,13 @@ index c41cba8..6be990f 100644
 -        item.claimerId = null;
 -        item.status = "FUNDED";
 +        release(item);
-       }
++      }
 +      // They can no longer take an offer back, so nobody may take it up.
 +      if (item.settlementSeq === null) {
 +        if (item.funderId === body.targetId) item.offers.payer = null;
 +        if (item.claimerId === body.targetId) item.offers.worker = null;
-+      }
-+    }
+       }
+     }
 +  } else if (entry.kind === "ADMIT") {
 +    principals.find((item) => item.id === body.targetId)!.admitted = true;
 +  } else if (entry.kind === "REPLACE") {
@@ -1053,10 +1069,10 @@ index c41cba8..6be990f 100644
 +    if (body.amount !== undefined) {
 +      credit(String(body.toId), task.owed);
 +      task.owed = 0;
-     }
-   }
- }
- 
++    }
++  }
++}
++
 +/** The new key takes the old one's place everywhere, so to every rule it is the same person. */
 +function replaceKey(state: BoardState, oldId: string, newId: string): void {
 +  const old = state.principals.find((item) => item.id === oldId)!;
@@ -1076,9 +1092,9 @@ index c41cba8..6be990f 100644
 +    for (const verdict of task.verdicts) verdict.verifierId = swap(verdict.verifierId);
 +    task.payout.house = swap(task.payout.house);
 +    task.payout.tiebreaker = swap(task.payout.tiebreaker);
-+  }
-+}
-+
+   }
+ }
+ 
  /** State from the entries that check out. It stops at the first break. */
  export function fold(log: LogEntry[]): BoardState {
 -  const state: BoardState = { principals: [], balances: {}, tasks: [], chain: { ok: true } };
@@ -1131,7 +1147,7 @@ index c41cba8..6be990f 100644
    const actorId = actorOf(cmd);
    const known = (id: string) => state.principals.some((item) => item.id === id);
    const revoked = (id: string) => state.principals.find((item) => item.id === id)?.revoked ?? false;
-@@ -662,17 +874,272 @@ function judge(state: BoardState, seq: number, cmd: Act): Decision {
+@@ -662,17 +874,275 @@ function judge(state: BoardState, seq: number, cmd: Act): Decision {
    }
  }
  
@@ -1175,12 +1191,15 @@ index c41cba8..6be990f 100644
 +  switch (cmd.type) {
 +    case "REGISTER": {
 +      if (!isStandardKey(cmd.publicKey)) return fail("that key is not in its standard form");
++      // The house sits under a fixed name, so its key has to be compared and not only looked up.
++      if (me || state.principals.some((item) => item.publicKey === cmd.publicKey)) {
++        return fail("that key is already registered");
++      }
 +      if (cmd.replaces === undefined) return judge(state, seq, cmd);
 +      const old = seat(cmd.replaces);
 +      if (!old || old.kind === "house") return fail("no such key to replace");
 +      if (old.revoked) return fail("a locked-out key cannot be replaced");
 +      if (old.replaces) return fail("that key is not confirmed yet");
-+      if (me) return fail("that key is already registered");
 +      const { id, name, kind } = old;
 +      if (cmd.name !== name || cmd.kind !== kind) {
 +        return fail("a replacement keeps the same name and kind");
@@ -1406,7 +1425,7 @@ index c41cba8..6be990f 100644
    }
    const { actorId } = cmd;
    const secret = Object.hasOwn(vault, actorId) ? vault[actorId]! : null;
-@@ -681,7 +1148,7 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
+@@ -681,7 +1151,7 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
    if (seat && seat.publicKey !== publicKeyOf(secret)) {
      return { ...fail("local key does not match this seat"), actorId, secret: null };
    }
@@ -1415,7 +1434,7 @@ index c41cba8..6be990f 100644
  }
  
  const brokenReason = (at: number) => `log is broken at seq ${at} — nothing can be added to it`;
-@@ -766,7 +1233,8 @@ export function roster(
+@@ -766,7 +1236,8 @@ export function roster(
          item.kind !== "house" &&
          item.id !== task.authorId &&
          item.id !== task.claimerId &&
@@ -1426,13 +1445,13 @@ index c41cba8..6be990f 100644
      .map((item) => {
        const verdict = task.verdicts.find((entry) => entry.verifierId === item.id);
 diff --git a/src/lib/board/mutants.transcript.txt b/src/lib/board/mutants.transcript.txt
-index b486a57..bd2bcc0 100644
+index b486a57..88e396c 100644
 --- a/src/lib/board/mutants.transcript.txt
 +++ b/src/lib/board/mutants.transcript.txt
 @@ -1,5 +1,5 @@
  # Open Board mutation transcript
 -Ran: 2027-01-01T21:32:48.504Z
-+Ran: 2027-01-02T01:55:05.741Z
++Ran: 2027-01-02T06:00:18.544Z
  Node: v22.24.0
  Live sources were not modified. Each row is a copied source with one change.
  
@@ -1575,65 +1594,65 @@ index b486a57..bd2bcc0 100644
 +KILLED    engine.ts:911  if (me?.revoked) return fail("revoked key is locked out");
 +KILLED    engine.ts:912  if (me?.replaces) return fail("the old key has to confirm this one before it can act");
 +KILLED    engine.ts:916  if (!isStandardKey(cmd.publicKey)) return fail("that key is not in its standard form");
-+KILLED    engine.ts:919  if (!old || old.kind === "house") return fail("no such key to replace");
-+KILLED    engine.ts:920  if (old.revoked) return fail("a locked-out key cannot be replaced");
-+KILLED    engine.ts:921  if (old.replaces) return fail("that key is not confirmed yet");
-+KILLED    engine.ts:922  if (me) return fail("that key is already registered");
-+KILLED    engine.ts:924  if (cmd.name !== name || cmd.kind !== kind) { return fail("a replacement keeps the same name and kind"); }
-+KILLED    engine.ts:935  if (target?.replaces !== actorId) return fail("that key has not asked to replace this one");
-+KILLED    engine.ts:936  if (target.revoked) return fail("the new key is locked out");
-+KILLED    engine.ts:945  if (actorId !== HOUSE_ID) return fail("only the house operator admits people");
-+KILLED    engine.ts:946  if (!target || target.kind === "house") return fail("unknown key");
-+KILLED    engine.ts:947  if (target.revoked) return fail("revoked key is locked out");
-+KILLED    engine.ts:948  if (target.replaces) return fail("that key is not confirmed yet");
-+KILLED    engine.ts:949  if (target.admitted) return fail("already admitted");
-+KILLED    engine.ts:957  if (seat(cmd.toId)?.replaces) return fail("that key is not confirmed yet");
-+KILLED    engine.ts:970  if (!task) return fail("no such task");
-+KILLED    engine.ts:974  if (task.owed === 0) return fail("nothing is owed on this task");
-+KILLED    engine.ts:975  if (!isHouse && actorId !== task.tiebreakerId) { return fail("only the house and the tie-breaker sign for what is owed"); }
-+KILLED    engine.ts:979  if (!to || to.revoked || to.replaces) return fail("that key cannot receive credit");
-+KILLED    engine.ts:981  if ([HOUSE_ID, authorId, funderId, claimerId, tiebreakerId, ...verifiers].includes(to.id)) { return fail("nobody with a part in this task can receive what is owed"); }
-+KILLED    engine.ts:984  if (task.payout[isHouse ? "house" : "tiebreaker"] === to.id) return fail("already signed");
-+KILLED    engine.ts:992  if (task.settlementSeq !== null) return fail("already settled");
-+KILLED    engine.ts:1004  if (actorId === HOUSE_ID) return fail("house operator cannot pay for a task");
-+KILLED    engine.ts:1010  if (verifiers.length < 2 || verifiers.length > 3) return fail("name two or three verifiers");
-+KILLED    engine.ts:1011  if (new Set(named).size !== named.length) return fail("each person can be named once");
-+KILLED    engine.ts:1012  if (named.some((id) => !seat(id)?.admitted)) { return fail("the house has to admit everyone you name, tie-breaker included"); }
-+KILLED    engine.ts:1015  if (named.some((id) => seat(id)?.revoked)) return fail("a locked-out key cannot be named");
-+KILLED    engine.ts:1016  if (named.includes(actorId) || named.includes(task.authorId)) { return fail("the author and the payer cannot be named"); }
-+KILLED    engine.ts:1025  if (task.verifiers.includes(actorId) || isTiebreaker) { return fail("anyone named to judge this task cannot claim it"); }
-+KILLED    engine.ts:1028  if (isPayer) return fail("the payer cannot claim");
-+KILLED    engine.ts:1034  if (!task.verifiers.includes(actorId)) return fail("not a verifier named for this task");
-+KILLED    engine.ts:1040  if (!isPayer && !(payerOut && actorId === HOUSE_ID)) { return fail("only the payer can cancel, or the house if the payer is locked out"); }
-+KILLED    engine.ts:1043  if (task.status !== "FUNDED") return fail("the task is claimed, so it cannot be cancelled");
-+KILLED    engine.ts:1051  if (task.status !== "CLAIMED") return fail("there is no open claim");
-+KILLED    engine.ts:1053  if (!isTiebreaker || !mayStepIn) { return fail("only the worker can give up a claim, or the tie-breaker once the payer asks"); }
-+KILLED    engine.ts:1064  if (!filed && task.status !== "CLAIMED") return fail("there is nothing to decide yet");
-+KILLED    engine.ts:1065  if (!isPayer && !(isWorker && filed)) return fail("not yours to ask about");
-+KILLED    engine.ts:1066  if (task.asked) return fail("already asked");
-+KILLED    engine.ts:1070  if (actorId !== HOUSE_ID) return fail("only the house operator calls time");
-+KILLED    engine.ts:1071  if (!filed) return fail("no evidence package on the record");
-+KILLED    engine.ts:1072  if (!mayStepIn) return fail("neither the payer nor the worker has asked");
-+KILLED    engine.ts:1073  if (task.timeCalled) return fail("time is already called");
-+KILLED    engine.ts:1082  if (!isTiebreaker) return fail("only the tie-breaker decides");
-+KILLED    engine.ts:1083  if (!filed) return fail("no evidence package on the record");
-+KILLED    engine.ts:1084  if (!mayStepIn) return fail("neither the payer nor the worker has asked");
-+KILLED    engine.ts:1085  if (!task.timeCalled && canStillAgree(state, task)) { return fail("the verifiers can still agree — if they are silent, the house can call time"); }
-+KILLED    engine.ts:1088  if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
-+KILLED    engine.ts:1089  if (reason.length < REASON_MIN) return fail("a decision needs a written reason");
-+KILLED    engine.ts:1090  if (reason.length > REASON_MAX) return fail("reason exceeds sandbox cap");
-+KILLED    engine.ts:1092  if (cmd.outcome === "PAID" && mismatch) return fail(mismatch);
-+KILLED    engine.ts:1100  if (!isPayer && !isWorker) return fail("only the payer and the worker can agree");
-+KILLED    engine.ts:1101  if (!filed) return fail("no evidence package on the record");
-+KILLED    engine.ts:1102  if (cmd.submission !== task.submission) return fail("that is not the work on the record");
-+KILLED    engine.ts:1104  if (offer !== null && !isOutcome(offer)) return fail("outcome must be paid or refunded");
-+KILLED    engine.ts:1106  if (offer === "PAID" && mismatch) return fail(mismatch);
-+KILLED    engine.ts:1108  if (offer === (isPayer ? payer : worker)) { return fail(offer === null ? "there is no offer to take back" : "already signed"); }
-+KILLED    engine.ts:1140  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
-+KILLED    engine.ts:1146  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
-+KILLED    engine.ts:1148  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
-+KILLED    engine.ts:1162  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
-+KILLED    engine.ts:1169  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
++KILLED    engine.ts:918  if (me || state.principals.some((item) => item.publicKey === cmd.publicKey)) { return fail("that key is already registered"); }
++KILLED    engine.ts:923  if (!old || old.kind === "house") return fail("no such key to replace");
++KILLED    engine.ts:924  if (old.revoked) return fail("a locked-out key cannot be replaced");
++KILLED    engine.ts:925  if (old.replaces) return fail("that key is not confirmed yet");
++KILLED    engine.ts:927  if (cmd.name !== name || cmd.kind !== kind) { return fail("a replacement keeps the same name and kind"); }
++KILLED    engine.ts:938  if (target?.replaces !== actorId) return fail("that key has not asked to replace this one");
++KILLED    engine.ts:939  if (target.revoked) return fail("the new key is locked out");
++KILLED    engine.ts:948  if (actorId !== HOUSE_ID) return fail("only the house operator admits people");
++KILLED    engine.ts:949  if (!target || target.kind === "house") return fail("unknown key");
++KILLED    engine.ts:950  if (target.revoked) return fail("revoked key is locked out");
++KILLED    engine.ts:951  if (target.replaces) return fail("that key is not confirmed yet");
++KILLED    engine.ts:952  if (target.admitted) return fail("already admitted");
++KILLED    engine.ts:960  if (seat(cmd.toId)?.replaces) return fail("that key is not confirmed yet");
++KILLED    engine.ts:973  if (!task) return fail("no such task");
++KILLED    engine.ts:977  if (task.owed === 0) return fail("nothing is owed on this task");
++KILLED    engine.ts:978  if (!isHouse && actorId !== task.tiebreakerId) { return fail("only the house and the tie-breaker sign for what is owed"); }
++KILLED    engine.ts:982  if (!to || to.revoked || to.replaces) return fail("that key cannot receive credit");
++KILLED    engine.ts:984  if ([HOUSE_ID, authorId, funderId, claimerId, tiebreakerId, ...verifiers].includes(to.id)) { return fail("nobody with a part in this task can receive what is owed"); }
++KILLED    engine.ts:987  if (task.payout[isHouse ? "house" : "tiebreaker"] === to.id) return fail("already signed");
++KILLED    engine.ts:995  if (task.settlementSeq !== null) return fail("already settled");
++KILLED    engine.ts:1007  if (actorId === HOUSE_ID) return fail("house operator cannot pay for a task");
++KILLED    engine.ts:1013  if (verifiers.length < 2 || verifiers.length > 3) return fail("name two or three verifiers");
++KILLED    engine.ts:1014  if (new Set(named).size !== named.length) return fail("each person can be named once");
++KILLED    engine.ts:1015  if (named.some((id) => !seat(id)?.admitted)) { return fail("the house has to admit everyone you name, tie-breaker included"); }
++KILLED    engine.ts:1018  if (named.some((id) => seat(id)?.revoked)) return fail("a locked-out key cannot be named");
++KILLED    engine.ts:1019  if (named.includes(actorId) || named.includes(task.authorId)) { return fail("the author and the payer cannot be named"); }
++KILLED    engine.ts:1028  if (task.verifiers.includes(actorId) || isTiebreaker) { return fail("anyone named to judge this task cannot claim it"); }
++KILLED    engine.ts:1031  if (isPayer) return fail("the payer cannot claim");
++KILLED    engine.ts:1037  if (!task.verifiers.includes(actorId)) return fail("not a verifier named for this task");
++KILLED    engine.ts:1043  if (!isPayer && !(payerOut && actorId === HOUSE_ID)) { return fail("only the payer can cancel, or the house if the payer is locked out"); }
++KILLED    engine.ts:1046  if (task.status !== "FUNDED") return fail("the task is claimed, so it cannot be cancelled");
++KILLED    engine.ts:1054  if (task.status !== "CLAIMED") return fail("there is no open claim");
++KILLED    engine.ts:1056  if (!isTiebreaker || !mayStepIn) { return fail("only the worker can give up a claim, or the tie-breaker once the payer asks"); }
++KILLED    engine.ts:1067  if (!filed && task.status !== "CLAIMED") return fail("there is nothing to decide yet");
++KILLED    engine.ts:1068  if (!isPayer && !(isWorker && filed)) return fail("not yours to ask about");
++KILLED    engine.ts:1069  if (task.asked) return fail("already asked");
++KILLED    engine.ts:1073  if (actorId !== HOUSE_ID) return fail("only the house operator calls time");
++KILLED    engine.ts:1074  if (!filed) return fail("no evidence package on the record");
++KILLED    engine.ts:1075  if (!mayStepIn) return fail("neither the payer nor the worker has asked");
++KILLED    engine.ts:1076  if (task.timeCalled) return fail("time is already called");
++KILLED    engine.ts:1085  if (!isTiebreaker) return fail("only the tie-breaker decides");
++KILLED    engine.ts:1086  if (!filed) return fail("no evidence package on the record");
++KILLED    engine.ts:1087  if (!mayStepIn) return fail("neither the payer nor the worker has asked");
++KILLED    engine.ts:1088  if (!task.timeCalled && canStillAgree(state, task)) { return fail("the verifiers can still agree — if they are silent, the house can call time"); }
++KILLED    engine.ts:1091  if (!isOutcome(cmd.outcome)) return fail("outcome must be paid or refunded");
++KILLED    engine.ts:1092  if (reason.length < REASON_MIN) return fail("a decision needs a written reason");
++KILLED    engine.ts:1093  if (reason.length > REASON_MAX) return fail("reason exceeds sandbox cap");
++KILLED    engine.ts:1095  if (cmd.outcome === "PAID" && mismatch) return fail(mismatch);
++KILLED    engine.ts:1103  if (!isPayer && !isWorker) return fail("only the payer and the worker can agree");
++KILLED    engine.ts:1104  if (!filed) return fail("no evidence package on the record");
++KILLED    engine.ts:1105  if (cmd.submission !== task.submission) return fail("that is not the work on the record");
++KILLED    engine.ts:1107  if (offer !== null && !isOutcome(offer)) return fail("outcome must be paid or refunded");
++KILLED    engine.ts:1109  if (offer === "PAID" && mismatch) return fail(mismatch);
++KILLED    engine.ts:1111  if (offer === (isPayer ? payer : worker)) { return fail(offer === null ? "there is no offer to take back" : "already signed"); }
++KILLED    engine.ts:1143  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
++KILLED    engine.ts:1149  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
++KILLED    engine.ts:1151  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
++KILLED    engine.ts:1165  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
++KILLED    engine.ts:1172  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
  KILLED    witness.ts:66  if (typeof value !== "object" || value === null) return null;
  KILLED    witness.ts:69  if (v !== CHECKPOINT_VERSION || !texts) return null;
  KILLED    witness.ts:70  if (!Number.isSafeInteger(size) || (size as number) < 1) return null;

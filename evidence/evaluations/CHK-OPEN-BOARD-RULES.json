@@ -7,10 +7,10 @@
   },
   "patches": {
     "open-board-lockfile.patch": "200653fe44b202314809337ce63733dcac3d90128f5880a8df8cc394aed33bea",
-    "open-board-settlement-rules.patch": "886af4f55f7740e4dd64dd44290fc3611ca3c24833640ff0d0d04f815b3427dd"
+    "open-board-settlement-rules.patch": "69b2900a945f63f0094e59c1790f71cdfcd326ee7a29f041776904c6c11b74e5"
   },
-  "definition": "902578b69560391f2f833ad1a837a0e85574148636803a63e4cd4ec8f90b2f54",
-  "date": "2027-01-02T01:59Z",
+  "definition": "db2a7c9b758ef1d9b09de20f906ea04d389497d2ba08c3c27ea9e6d6f7100cb3",
+  "date": "2027-01-02T06:01Z",
   "performed_by": "author-side",
   "environment": {
     "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
@@ -24,53 +24,53 @@
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 11.4
+      "seconds": 14.5
     },
     {
       "run": "npm test",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 8.4
+      "seconds": 11.0
     },
     {
       "run": "npm run typecheck",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 6.4
+      "seconds": 8.1
     },
     {
       "run": "node --experimental-strip-types {tools}/open_board_rules.mts src/lib/board/engine.ts",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 47.4
+      "seconds": 34.8
     }
   ],
   "metrics": {
     "script_tests": 200,
-    "app_tests": 204,
+    "app_tests": 205,
     "failed": 0,
     "problems_closed": 7,
-    "findings_closed": 12,
+    "findings_closed": 13,
     "random_games": 120,
-    "tasks_settled": 206,
+    "tasks_settled": 215,
     "violations": 0
   },
-  "log_sha256": "a896610890685d38aed1ec52369380f21b4df8a6fbff357f6c1a13e86f19f298",
+  "log_sha256": "5144aefcd76805c0514eed04e7c5e2c5b31e68b9ea570ca458f92ff5fc5ddc94",
   "log_tail": [
-    "CLOSED: owed credit goes to someone with a part in the task",
     "CLOSED: the payer claims their own task",
     "CLOSED: an agreement pays for work with the wrong digest",
     "CLOSED: an offer cannot be taken back, or outlives its maker's key",
     "CLOSED: a replacement key changes who someone is, or replaces an unconfirmed key",
-    "review findings closed: 12",
+    "CLOSED: the house key takes a second seat, and can sign for owed credit twice",
+    "review findings closed: 13",
     "random games: 120",
-    "moves accepted: 2654, refused: 4294",
-    "accepted by kind: ADMIT 6, AGREE 159, ASK 117, CANCEL 115, CLAIM 197, DECIDE 48, FUND 333, JOIN 349, MINT 51, PAYOUT 8, POST 410, RELEASE 21, REPLACE 224, REVOKE 162, SUBMIT 163, TIME 60, VERDICT 231",
-    "tasks settled: 206",
-    "unfinished tasks freed: 138, not tried because the tie-breaker is locked out: 4",
+    "moves accepted: 2495, refused: 4423",
+    "accepted by kind: ADMIT 8, AGREE 150, ASK 118, CANCEL 123, CLAIM 201, DECIDE 46, FUND 371, JOIN 231, MINT 46, PAYOUT 8, POST 457, RELEASE 21, REPLACE 136, REVOKE 166, SUBMIT 152, TIME 55, VERDICT 206",
+    "tasks settled: 215",
+    "unfinished tasks freed: 164, not tried because the tie-breaker is locked out: 11",
     "violations: 0"
   ]
 }

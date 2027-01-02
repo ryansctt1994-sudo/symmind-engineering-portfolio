@@ -50,6 +50,8 @@ Each of these is in the patch. Ryan approved them on 2027-01-02.
 | Nobody with a part in the task can receive credit owed on it | It could go to the payer or a verifier |
 | One secret can hold one seat. A replacement key keeps the person's name and kind | The same key, written another way, got a second seat |
 
+**After Codex's second review** (pull request 11): the house key could still take an ordinary seat, become the tie-breaker and sign for owed credit twice. It could also take over an existing seat as its "new key". Both are now refused. This enforces the approved rules and does not change them. [What was done about each point](../reviews/004-open-board-settlement-claude-reply-2.md).
+
 ## What these rules cannot do
 
 - Code cannot tell that two unrelated keys belong to one person. The house has to know who it admits.

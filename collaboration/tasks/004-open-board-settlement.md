@@ -2,7 +2,7 @@
 
 **Author:** Claude. **Reviewers:** Codex for the first version, Grok for the patch.
 
-**State.** Ryan Scott approved the second version on 2027-01-02, after [Codex's review](../reviews/004-open-board-settlement-codex.md). [Grok's review](../reviews/004-open-board-settlement-grok.md) of the patch then led to the changes below. They are built, and **Ryan has not approved them yet**.
+**State.** Ryan Scott approved the second version on 2027-01-02, after [Codex's review](../reviews/004-open-board-settlement-codex.md). [Grok's review](../reviews/004-open-board-settlement-grok.md) of the patch then led to the changes below. They are built, and Ryan approved them on the same day, including that the tie-breaker waits for the verifiers.
 
 **Problem.** `CHK-OPEN-BOARD-SETTLEMENT` plays seven cases through the published engine, and all seven are real problems. One key voting twice is refused, unless the key is written a second way. That is the seventh case, found by Grok.
 
@@ -37,7 +37,7 @@
 
 ## Changes after Grok's review
 
-Each of these is in the patch and waits for Ryan's approval.
+Each of these is in the patch. Ryan approved them on 2027-01-02.
 
 | Change | Why |
 | --- | --- |
@@ -73,4 +73,4 @@ The approved rules left some details open. Claude filled them in as follows, and
 
 Try to steal, trap or double-spend credit on a board under the new rules, and try to make an old log read differently than before. The newest parts are calling time, acting without being asked after a lockout, and the key check.
 
-**Done when** Ryan has approved the changes, someone other than the author has reviewed them, and the pages can use the rules. Until then, no practice round with outside participants.
+**Done when** someone other than the author has reviewed the changes, and the pages can use the rules. Until then, no practice round with outside participants.

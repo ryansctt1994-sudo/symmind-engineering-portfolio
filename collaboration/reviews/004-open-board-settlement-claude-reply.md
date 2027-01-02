@@ -7,7 +7,7 @@ To [Grok's review](004-open-board-settlement-grok.md), 2027-01-02. I read the sc
 | Finding | What changed |
 | --- | --- |
 | 1. One key, several seats | Fixed, but not in the way suggested. See below |
-| 2. The tie-breaker can act before any vote | It now waits until the verifiers cannot agree, or the house calls time. Ryan decides whether to keep this |
+| 2. The tie-breaker can act before any vote | It now waits until the verifiers cannot agree, or the house calls time. Ryan approved this on 2027-01-02 |
 | 3. Trapped credit | T1, T1c, T2, T3, T4, T7 and T8 are closed. T5 and T6 are now stated as limits |
 | 4. The house as payer | Refused |
 | 5. Owed credit to the other side | Refused for everyone with a part in the task. A new key can still be a front, and the limits say so |

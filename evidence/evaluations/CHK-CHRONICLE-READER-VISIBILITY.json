@@ -8,10 +8,10 @@
   "patches": {
     "durable-ledger-first-open.patch": "0b8213c7b4ed57fbc39e1432158159d8d9da871071de2fdc0bbeb019f2abd401",
     "chronicle-write-order.patch": "118796de978fe88808add74d8941773fe229812f375a6b56b6fbd7272b473122",
-    "chronicle-reader-visibility.patch": "c475f2a6e41fbf79c3abaed5ff0cf226d5065fc64ec80c68967c2b4f578c6fc0"
+    "chronicle-reader-visibility.patch": "9b162751d9261b515f367563b75e749c7a4026239e3298987960b200f1ca8f0f"
   },
-  "definition": "8388a7c7d6c8ce17995786370692cbfef87f9377683f3f1bc84f09035fbbd141",
-  "date": "2027-01-02T00:46Z",
+  "definition": "da25c54957f388e7175f866466ccb6f43b5276ddac27608c0a9b1f0b3d6c9139",
+  "date": "2027-01-02T02:02Z",
   "performed_by": "author-side",
   "environment": {
     "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
@@ -25,7 +25,7 @@
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 0.8
+      "seconds": 1.1
     },
     {
       "run": "git -C {SRC-CATHEDRAL-VERIFIED} worktree add -q {work}/published HEAD",
@@ -39,28 +39,28 @@
       "cwd": "eng-002-durable-ledger",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 1.4
+      "seconds": 2.1
     },
     {
       "run": "python crashsim/crashsim.py --seeds 40 --only default",
       "cwd": "eng-002-durable-ledger",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 1.9
+      "seconds": 2.4
     },
     {
       "run": "python crashsim/killtest.py sqlite 15",
       "cwd": "eng-002-durable-ledger",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 20.3
+      "seconds": 18.7
     },
     {
       "run": "python mutate.py ../eng-001-chronicle-review/fixed",
       "cwd": "eng-002-durable-ledger",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 12.2
+      "seconds": 9.6
     }
   ],
   "metrics": {
@@ -71,15 +71,15 @@
     "patched_failed_ordered": 0,
     "ledger_failed_ordered": 0,
     "ledger_failed_reordered": 0,
-    "kills": 86,
+    "kills": 85,
     "worker_errors": 0,
     "acknowledged_lost": 0,
     "faults_injected": 32,
     "faults_detected": 32,
-    "chronicle_suite_passed": 84,
+    "chronicle_suite_passed": 89,
     "reader_regressions": 3
   },
-  "log_sha256": "52fae5d25733097c2c48981082e54cb447098699143a42c1cd9e2167c2d635c6",
+  "log_sha256": "c93bef74aeea22a93a4eb48353fde451f9a6ec9370fc6a7d9938e5ea3577983f",
   "log_tail": [
     "Chronicle patched                  reorder     43     410       0  ",
     "",
@@ -89,7 +89,7 @@
     "SQLite WAL, FULL (default)         reorder     83    1547       0  ",
     "",
     "$ python crashsim/killtest.py sqlite 15",
-    "sqlite: 86 kills, 45941 entries, 45940 acknowledged, 0 lost, 0 duplicates from retries, 0 worker errors []",
+    "sqlite: 85 kills, 32941 entries, 32941 acknowledged, 0 lost, 0 duplicates from retries, 0 worker errors []",
     "",
     "$ python mutate.py ../eng-001-chronicle-review/fixed",
     "32 of 32 faults detected"

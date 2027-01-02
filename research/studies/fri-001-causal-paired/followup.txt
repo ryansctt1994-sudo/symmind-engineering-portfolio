@@ -1,19 +1,33 @@
-outcomes that match outcomes.csv: 8000 of 8000
+rerun against outcomes.csv, 4000 pairs
+  active_correct: 4000 identical
+  active_confidence: 4000 identical
+  active_brier: 4000 identical
+  active_steps_to_90: 4000 identical
+  active_alarm: 4000 identical
+  random_correct: 4000 identical
+  random_confidence: 4000 identical
+  random_brier: 4000 identical
+  random_steps_to_90: 4000 identical
+  random_alarm: 4000 identical
 pairs with identical passive data: 4000 of 4000
+recorded confidence is the final probability of the named model: 8000 of 8000
+smallest step at which 90% was reached: 2
 
-ties go to: first listed
+parts A to D, distance to the best model: largest that counts as a tie 1.3e-14, smallest that does not 4.7e-03
+
+ties go to: the first model listed
   A 10.2 points, 7.4 to 12.9, ADVANTAGE SHOWN, AT LEAST 5 POINTS
   B 10.0 points, 5.5 to 14.4, ADVANTAGE SHOWN, AT LEAST 5 POINTS
   C 15.8 points, 11.1 to 20.5, ADVANTAGE SHOWN, AT LEAST 5 POINTS
   D 8.8 points, 3.4 to 14.2, ADVANTAGE SHOWN, SIZE UNDECIDED
 
-ties go to: last listed
+ties go to: the last model listed
   A 10.4 points, 7.6 to 13.1, ADVANTAGE SHOWN, AT LEAST 5 POINTS
   B 9.2 points, 4.7 to 13.6, ADVANTAGE SHOWN, SIZE UNDECIDED
   C 15.7 points, 11.0 to 20.2, ADVANTAGE SHOWN, AT LEAST 5 POINTS
   D 10.2 points, 4.8 to 15.4, ADVANTAGE SHOWN, SIZE UNDECIDED
 
-ties go to: never for active, always for random
+ties go to: stress test, never active and always random
   A 7.5 points, 4.8 to 10.1, ADVANTAGE SHOWN, SIZE UNDECIDED
   B 6.8 points, 2.4 to 11.2, ADVANTAGE SHOWN, SIZE UNDECIDED
   C 7.2 points, 2.6 to 11.7, ADVANTAGE SHOWN, SIZE UNDECIDED

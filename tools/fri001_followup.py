@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Two checks on the FRI-001 paired study, made after ChatGPT reviewed it.
+"""Checks on the FRI-001 paired study, made after ChatGPT reviewed it.
 
     python fri001_followup.py fri001_benchmark.py outcomes.csv
 
-Runs every pair again and looks inside. Did both methods see the same passive
-data? How many final answers are ties, and does the way ties are broken change
-a decision? Do wider intervals for the three tests of question 2 change one?
-Exploratory: the protocol did not plan these checks. Takes about a minute.
+Runs every pair again with the study's own code and looks inside:
+- Does every recorded field come out again?
+- Did both methods see the same passive data?
+- Is the recorded confidence the final probability of the model the method named?
+- How many final answers are numerical ties, and does breaking them another way change a decision?
+- Do wider intervals for the three tests of question 2 change a decision?
+
+Exploratory and on the author's side: the protocol did not plan these checks.
+Takes about a minute. The study script is frozen by its protocol and is not changed here.
 """
 import csv
 import sys
@@ -16,14 +21,17 @@ from pathlib import Path
 import fri001_paired_study as study
 
 PASSIVE = 40
-TIE = 1e-9      # posteriors closer than this count as equal
+METHODS = ("active", "random")
+GRAPHS = ("H1", "H2", "H3", "H4")
+TIE = 1e-9      # final probabilities this close to the best one count as tied with it
 WIDER = 2.393980 / 1.959964     # from 95% for each interval to 95% for three together (Bonferroni)
 
 
 def part(source, name):
-    """One line per pair: same passive data, and for each method the tied best answers."""
+    """Run one part again. One entry per pair: the recorded row and what the episodes looked like inside."""
     bench = study.load(source)
-    graphs, seen, posteriors = bench.HYPOTHESES, [], []
+    assert tuple(bench.HYPOTHESES) == GRAPHS
+    seen, finals = [], []
     sample, brier = bench.sample_state, bench.brier_score
 
     def watch_sample(*args, **kwargs):
@@ -31,53 +39,79 @@ def part(source, name):
         return seen[-1]
 
     def watch_brier(posterior, truth):
-        posteriors.append(posterior.copy())
+        finals.append([float(v) for v in posterior])
         return brier(posterior, truth)
 
     bench.sample_state, bench.brier_score = watch_sample, watch_brier
     eps, eps_w, budget, n, first, model = study.PARTS[name]
     out = []
     for i in range(n):
-        truth, row, passive = model or graphs[i % 4], {"part": name, "seed": first + i}, []
-        row["model"] = truth
-        for method, agent in (("active", "active_causal"), ("random", "random_intervention")):
-            seen.clear()
-            r = bench.run_episode(agent, truth, first + i, n_int=budget, eps=eps, eps_w=eps_w)
-            assert len(seen) == PASSIVE + budget
-            passive.append(seen[:PASSIVE])
-            p = posteriors.pop()
-            row[method] = {"correct": int(r.identified_correct), "tied": [g for g, v in zip(graphs, p) if v >= p.max() - TIE]}
-        row["same"] = passive[0] == passive[1]
-        out.append(row)
+        seen.clear()
+        finals.clear()
+        row = study.pair(bench, name, first + i, model or GRAPHS[i % 4], eps, eps_w, budget)
+        assert len(seen) == 2 * (PASSIVE + budget) and len(finals) == 2
+        second = PASSIVE + budget
+        out.append({"row": row, "final": dict(zip(METHODS, finals)),
+                    "same": seen[:PASSIVE] == seen[second:second + PASSIVE]})
     return out
 
 
-def rescore(rows, rule):
-    return [{f"{m}_correct": rule(r[m]["tied"], r["model"]) for m in ("active", "random")} for r in rows]
+def tied(final):
+    """The models whose final probability is the best one, or within TIE of it."""
+    return [g for g, v in zip(GRAPHS, final) if v >= max(final) - TIE]
+
+
+def gaps(final):
+    """Distance from the best model to each of the others."""
+    best = max(range(len(final)), key=final.__getitem__)
+    return [final[best] - v for i, v in enumerate(final) if i != best]
+
+
+RULES = {   # how a tie is scored: (named models, true model, method) -> 0 or 1
+    "the first model listed": lambda names, truth, method: int(names[0] == truth),
+    "the last model listed": lambda names, truth, method: int(names[-1] == truth),
+    "stress test, never active and always random":
+        lambda names, truth, method: int(names == [truth] if method == "active" else truth in names),
+}
+
+
+def rescore(episodes, rule):
+    return [{f"{m}_correct": rule(tied(e["final"][m]), e["row"]["true_model"], m) for m in METHODS} for e in episodes]
+
+
+def shared(episodes, model):
+    """Difference in accuracy if a tie earns each tied model an equal share of the credit."""
+    def credit(e, m):
+        names = tied(e["final"][m])
+        return (model in names) / len(names)
+    return sum(credit(e, "active") - credit(e, "random") for e in episodes) / len(episodes)
 
 
 def main(source, outcomes):
     with open(outcomes, newline="") as f:
-        published = {(r["part"], int(r["seed"])): r for r in csv.DictReader(f)}
+        published = list(csv.DictReader(f))
     with ProcessPoolExecutor() as pool:
         data = dict(zip(study.PARTS, pool.map(part, [source] * len(study.PARTS), study.PARTS)))
-    rows = [r for p in data.values() for r in p]
-    agree = sum(str(r[m]["correct"]) == published[r["part"], r["seed"]][f"{m}_correct"] for r in rows for m in ("active", "random"))
-    print(f"outcomes that match outcomes.csv: {agree} of {2 * len(published)}")
-    print(f"pairs with identical passive data: {sum(r['same'] for r in rows)} of {len(rows)}")
+    everything = [e for episodes in data.values() for e in episodes]
+    assert len(everything) == len(published)
 
-    rules = {"first listed": lambda tied, truth: int(tied[0] == truth),
-             "last listed": lambda tied, truth: int(tied[-1] == truth),
-             "never for active, always for random": None}
-    for name, rule in rules.items():
-        scored = {}
-        for p in "ABCD":
-            if rule:
-                scored[p] = rescore(data[p], rule)
-            else:
-                scored[p] = [{"active_correct": int(r["active"]["tied"] == [r["model"]]),
-                              "random_correct": int(r["model"] in r["random"]["tied"])} for r in data[p]]
-        result = {p: study.compare(scored[p], "correct") for p in "ABCD"}
+    fields = [f for f in study.FIELDS if f.startswith(METHODS)]
+    print(f"rerun against outcomes.csv, {len(published)} pairs")
+    for field in fields:
+        same = sum(str(e["row"][field]) == old[field] for e, old in zip(everything, published))
+        print(f"  {field}: {same} identical")
+    print(f"pairs with identical passive data: {sum(e['same'] for e in everything)} of {len(everything)}")
+    named = sum(abs(e["row"][f"{m}_confidence"] - max(e["final"][m])) < 1e-6 for e in everything for m in METHODS)
+    print(f"recorded confidence is the final probability of the named model: {named} of {2 * len(everything)}")
+    steps = [int(e["row"][f"{m}_steps_to_90"]) for e in everything for m in METHODS if e["row"][f"{m}_steps_to_90"] != ""]
+    print(f"smallest step at which 90% was reached: {min(steps)}")
+
+    candidate = [g for p in "ABCD" for e in data[p] for m in METHODS for g in gaps(e["final"][m])]
+    print(f"\nparts A to D, distance to the best model: largest that counts as a tie {max(g for g in candidate if g <= TIE):.1e}, "
+          f"smallest that does not {min(g for g in candidate if g > TIE):.1e}")
+
+    for name, rule in RULES.items():
+        result = {p: study.compare(rescore(data[p], rule), "correct") for p in "ABCD"}
         adjusted = dict(zip("BCD", study.holm([result[p]["p"] for p in "BCD"])), A=result["A"]["p"])
         print(f"\nties go to: {name}")
         for p, c in result.items():
@@ -86,20 +120,18 @@ def main(source, outcomes):
 
     print("\npublished answers, intervals at 95% for the three tests together")
     for p in "BCD":
-        c = study.compare([{f"{m}_correct": r[m]["correct"] for m in ("active", "random")} for r in data[p]], "correct")
+        c = study.compare([e["row"] for e in data[p]], "correct")
         centre, half = (c["low"] + c["high"]) / 2, (c["high"] - c["low"]) / 2 * WIDER
         print(f"  {p} {100 * (centre - half):.1f} to {100 * (centre + half):.1f}")
 
     print("\nby true model: difference as published, and with the credit for a tie shared")
     for p in "ABCD":
-        ties = {m: sum(len(r[m]["tied"]) > 1 for r in data[p]) for m in ("active", "random")}
-        print(f"  {p} ties: active {ties['active']}, random {ties['random']} of {len(data[p])}")
-        for model in ("H1", "H2", "H3", "H4"):
-            group = [r for r in data[p] if r["model"] == model]
-            c = study.compare([{f"{m}_correct": r[m]["correct"] for m in ("active", "random")} for r in group], "correct")
-            shared = sum((model in r["active"]["tied"]) / len(r["active"]["tied"])
-                         - (model in r["random"]["tied"]) / len(r["random"]["tied"]) for r in group) / len(group)
-            print(f"    {model} {100 * c['difference']:+.1f} (p {c['p']:.2g}), shared {100 * shared:+.1f}")
+        ties = [sum(len(tied(e["final"][m])) > 1 for e in data[p]) for m in METHODS]
+        print(f"  {p} ties: active {ties[0]}, random {ties[1]} of {len(data[p])}")
+        for model in GRAPHS:
+            group = [e for e in data[p] if e["row"]["true_model"] == model]
+            c = study.compare([e["row"] for e in group], "correct")
+            print(f"    {model} {100 * c['difference']:+.1f} (p {c['p']:.2g}), shared {100 * shared(group, model):+.1f}")
 
 
 if __name__ == "__main__":

@@ -42,7 +42,23 @@ The advantage itself is shown in all four parts under each of these. Only an ext
 
 In parts E and F no candidate is true. There `steps_to_90` is always empty and the Brier column is not a meaningful score, so the values the review lists for E and F should not be used.
 
+## Second round
+
+ChatGPT then [compared](002-fri001-reanalysis-chatgpt-comparison.md) its results with the report. It found no numerical difference beyond rounding and recommended merging after changes. All four required changes are made.
+
+| Point | What was done |
+| --- | --- |
+| The claim about 8,000 outcomes was too wide (required) | Right: only `correct` was compared. The script now compares all ten recorded fields, and every one is identical for all 4,000 pairs |
+| Say what a tie is, and that the stress test is not a fair rule (required) | Done in the report. In parts A to D the largest gap counted as a tie is 1.3e-14 and the smallest not counted is 4.7e-03, so the tolerance of 1e-9 does not affect the result |
+| "Is not chance" says too much (required) | Reworded |
+| Document the columns (required) | Done in the report |
+| The size rule reads a large disadvantage as *less than 5 points* | Right, and the protocol words it that way too. The protocol freezes the script, so it stays. The report states the limit and a test pins it |
+| Is `confidence` the final probability of the named model? | Yes, in 8,000 of 8,000 results |
+| Could a stopping step of 0 be lost? | No. The benchmark counts from 1, and the smallest value in this study is 2 |
+| Tests for negative effects, ties and early stopping | Added in `tests/test_fri001_study.py`. Step 1 stands in for step 0, which cannot occur |
+
+The required changes have not been sent back to ChatGPT for another look.
+
 ## Still open
 
-- ChatGPT's comparison with the report, and its check of this reply.
 - A repeat by someone outside this project.

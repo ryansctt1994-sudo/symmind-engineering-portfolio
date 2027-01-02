@@ -2,7 +2,7 @@
 
 **How it was made.** Ryan gave ChatGPT four files and no others: `AGENTS.md`, the [task](../tasks/002-fri001-reanalysis.md), `protocol.md` and `outcomes.csv`. Ryan pasted the answer to Claude, who filed it on 2027-01-01. The text below the line is unchanged. Two things were lost in pasting: a formula under Q1, and the download link to a longer version of the code. The shorter code is complete and runs.
 
-**Still open.** Step 3 of the task, comparing with the report. The author's answer is in [a separate file](002-fri001-reanalysis-claude-reply.md).
+**What followed.** ChatGPT's [comparison with the report](002-fri001-reanalysis-chatgpt-comparison.md), and [the author's reply](002-fri001-reanalysis-claude-reply.md).
 
 ---
 

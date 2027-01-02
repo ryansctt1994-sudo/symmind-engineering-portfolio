@@ -278,6 +278,28 @@
       ]
     },
     {
+      "id": "CLM-CHRON-08",
+      "system": "chronicle",
+      "level": 2,
+      "statement": "In the local reader tests, a new Chronicle snapshot waited for the writer's final sync, saw the entry after success and saw the original prefix after a failed sync followed by successful rollback. A read-only snapshot left a torn tail for writable repair.",
+      "limitations": "Both Chronicle patches applied on local Linux with cooperating readers and writers. A failed rollback leaves the outcome uncertain. These checks do not establish physical power-loss behavior.",
+      "sources": [
+        "SRC-CATHEDRAL-VERIFIED",
+        "SRC-PRINCIPAL-ENGINEER"
+      ],
+      "evidence": [
+        {
+          "check": "CHK-CHRONICLE-READER-VISIBILITY",
+          "metrics": {
+            "chronicle_suite_passed": 78,
+            "reader_regressions": 3,
+            "patched_failed_ordered": 0,
+            "patched_failed_reordered": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "CLM-GIE-01",
       "system": "gie-kernel",
       "level": 2,

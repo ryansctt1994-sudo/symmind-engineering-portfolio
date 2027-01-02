@@ -1381,6 +1381,79 @@
       }
     },
     {
+      "id": "CHK-CHRONICLE-READER-VISIBILITY",
+      "source": "SRC-PRINCIPAL-ENGINEER",
+      "about": "Chronicle reader lock regression and crash campaign with both Chronicle patches applied",
+      "patches": {
+        "SRC-PRINCIPAL-ENGINEER": [
+          "durable-ledger-first-open.patch"
+        ],
+        "SRC-CATHEDRAL-VERIFIED": [
+          "chronicle-write-order.patch",
+          "chronicle-reader-visibility.patch"
+        ]
+      },
+      "tools": [
+        "gcc",
+        "make"
+      ],
+      "extra_sources": [
+        "SRC-CATHEDRAL-VERIFIED"
+      ],
+      "steps": [
+        {
+          "run": "make -C {SRC-CATHEDRAL-VERIFIED} test-chronicle"
+        },
+        {
+          "run": "git -C {SRC-CATHEDRAL-VERIFIED} worktree add -q {work}/published HEAD"
+        },
+        {
+          "run": "python crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle published={work}/published/chronicle --chronicle patched={SRC-CATHEDRAL-VERIFIED}/chronicle",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python crashsim/crashsim.py --seeds 40 --only default",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python crashsim/killtest.py sqlite 15",
+          "cwd": "eng-002-durable-ledger"
+        },
+        {
+          "run": "python mutate.py ../eng-001-chronicle-review/fixed",
+          "cwd": "eng-002-durable-ledger"
+        }
+      ],
+      "metrics": {
+        "published_states_reordered": "Chronicle published +reorder +\\d+ +(\\d+)",
+        "published_failed_reordered": "Chronicle published +reorder +\\d+ +\\d+ +(\\d+)",
+        "patched_states_reordered": "Chronicle patched +reorder +\\d+ +(\\d+)",
+        "patched_failed_reordered": "Chronicle patched +reorder +\\d+ +\\d+ +(\\d+)",
+        "patched_failed_ordered": "Chronicle patched +ordered +\\d+ +\\d+ +(\\d+)",
+        "ledger_failed_ordered": "\\(default\\) +ordered +\\d+ +\\d+ +(\\d+)",
+        "ledger_failed_reordered": "\\(default\\) +reorder +\\d+ +\\d+ +(\\d+)",
+        "kills": "sqlite: (\\d+) kills",
+        "worker_errors": "(\\d+) worker errors",
+        "acknowledged_lost": "acknowledged, (\\d+) lost",
+        "faults_injected": "of (\\d+) faults detected",
+        "faults_detected": "(\\d+) of \\d+ faults detected",
+        "chronicle_suite_passed": "^  PASSED: (\\d+)   FAILED: 0",
+        "reader_regressions": "^Ran (\\d+) tests?"
+      },
+      "expect": {
+        "patched_failed_reordered": 0,
+        "patched_failed_ordered": 0,
+        "ledger_failed_ordered": 0,
+        "ledger_failed_reordered": 0,
+        "worker_errors": 0,
+        "acknowledged_lost": 0,
+        "faults_injected": 32,
+        "faults_detected": 32,
+        "chronicle_suite_passed": 78,
+        "reader_regressions": 3
+      }
+    },
+    {
       "id": "CHK-CHRONICLE-PATCHED",
       "source": "SRC-CATHEDRAL-VERIFIED",
       "about": "Chronicle with the proposed fix: its own suite, and the unchanged latch simulation",

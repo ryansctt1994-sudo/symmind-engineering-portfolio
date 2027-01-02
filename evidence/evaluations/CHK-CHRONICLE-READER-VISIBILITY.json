@@ -1,0 +1,97 @@
+{
+  "check": "CHK-CHRONICLE-READER-VISIBILITY",
+  "outcome": "PASS",
+  "source": {
+    "id": "SRC-PRINCIPAL-ENGINEER",
+    "pin": "e72fabf1bc2077cf0869073d376bd6189e822bf7"
+  },
+  "patches": {
+    "durable-ledger-first-open.patch": "0b8213c7b4ed57fbc39e1432158159d8d9da871071de2fdc0bbeb019f2abd401",
+    "chronicle-write-order.patch": "118796de978fe88808add74d8941773fe229812f375a6b56b6fbd7272b473122",
+    "chronicle-reader-visibility.patch": "57dd363e3c0e9370714e6804ff46d1cb4bdd88cce39f59e1b9c56d08dad6d7bb"
+  },
+  "definition": "ca1baa7e000ca977961d9ceeaeb8b41f6e2fe02e5a4004e351d5a3fa0055d1c3",
+  "date": "2027-01-02T00:25Z",
+  "performed_by": "author-side",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "Python 3.12.14",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "make": "GNU Make 4.4.1"
+  },
+  "steps": [
+    {
+      "run": "make -C {SRC-CATHEDRAL-VERIFIED} test-chronicle",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 1.0
+    },
+    {
+      "run": "git -C {SRC-CATHEDRAL-VERIFIED} worktree add -q {work}/published HEAD",
+      "cwd": ".",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 0.0
+    },
+    {
+      "run": "python crashsim/crashsim.py --seeds 1500 --only Chronicle --chronicle published={work}/published/chronicle --chronicle patched={SRC-CATHEDRAL-VERIFIED}/chronicle",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 2.9
+    },
+    {
+      "run": "python crashsim/crashsim.py --seeds 40 --only default",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 6.7
+    },
+    {
+      "run": "python crashsim/killtest.py sqlite 15",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 20.4
+    },
+    {
+      "run": "python mutate.py ../eng-001-chronicle-review/fixed",
+      "cwd": "eng-002-durable-ledger",
+      "exit": 0,
+      "expected_exit": 0,
+      "seconds": 11.1
+    }
+  ],
+  "metrics": {
+    "published_states_reordered": 401,
+    "published_failed_reordered": 192,
+    "patched_states_reordered": 410,
+    "patched_failed_reordered": 0,
+    "patched_failed_ordered": 0,
+    "ledger_failed_ordered": 0,
+    "ledger_failed_reordered": 0,
+    "kills": 80,
+    "worker_errors": 0,
+    "acknowledged_lost": 0,
+    "faults_injected": 32,
+    "faults_detected": 32,
+    "chronicle_suite_passed": 78,
+    "reader_regressions": 3
+  },
+  "log_sha256": "1584b5a291bef9efe4d089670ae402c476447fe63e1df8b9ae496cdc13e43cd5",
+  "log_tail": [
+    "Chronicle patched                  reorder     42     410       0  ",
+    "",
+    "$ python crashsim/crashsim.py --seeds 40 --only default",
+    "configuration                      model      ops  states  failed  failed check",
+    "SQLite WAL, FULL (default)         ordered     83     245       0  ",
+    "SQLite WAL, FULL (default)         reorder     83    1539       0  ",
+    "",
+    "$ python crashsim/killtest.py sqlite 15",
+    "sqlite: 80 kills, 22370 entries, 22370 acknowledged, 0 lost, 0 duplicates from retries, 0 worker errors []",
+    "",
+    "$ python mutate.py ../eng-001-chronicle-review/fixed",
+    "32 of 32 faults detected"
+  ]
+}

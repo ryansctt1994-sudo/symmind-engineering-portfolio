@@ -34,7 +34,7 @@ SYMMIND organizes the programmes. It does not merge them: each system is version
 | --- | --- | --- | --- | --- |
 | CATHEDRAL | [Authority Spine and Protected Commit](programmes/cathedral/authority-spine.md) (flagship) | Signed, single-use grants checked inside the transaction that makes the change | Research prototype | 3 at Level 2 |
 | CATHEDRAL | [FRI-001 Protected Counter](programmes/cathedral/fri-001-protected-counter.md) | A small shared test case for grants, receipts and revocation | Reference fixture | 2 at Level 2 |
-| CATHEDRAL | [CHRONICLE and the durable ledger](programmes/cathedral/chronicle.md) | Append-only, hash-chained records with Merkle proofs and crash tests | Research prototype | 7 at Level 2 |
+| CATHEDRAL | [CHRONICLE and the durable ledger](programmes/cathedral/chronicle.md) | Append-only, hash-chained records with Merkle proofs and crash tests | Research prototype | 8 at Level 2 |
 | CATHEDRAL | [GIE Kernel](programmes/cathedral/gie-kernel.md) | Governed execution harness with witnessed checkpoints | Research prototype | 2 at Level 2 |
 | CATHEDRAL | [Assurance Lab](programmes/cathedral/assurance-lab.md) | Exhaustive finite models of how evidence becomes authority | Research prototype | 1 at Level 2, 1 at Level 1 |
 | CATHEDRAL | [ZOREL-717 and AEGIS](programmes/cathedral/zorel-aegis.md) | Hardware veto specification and layered software guard | Partly specified | 2 at Level 2, 1 at Level 1 |

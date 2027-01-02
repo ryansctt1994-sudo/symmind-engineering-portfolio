@@ -1,0 +1,192 @@
+diff --git a/Makefile b/Makefile
+index d165613..ad88ac2 100644
+--- a/Makefile
++++ b/Makefile
+@@ -5,6 +5,7 @@ test: test-chronicle test-hw
+ 
+ test-chronicle:
+ 	@cd chronicle && python3 test_chronicle.py
++	@cd chronicle && python3 test_reader_visibility.py
+ 
+ test-hw:
+ 	@cd hardware/lucifer_latch && iverilog -g2012 -o sim_latch lucifer_latch.v tb_lucifer_latch.v && vvp sim_latch
+diff --git a/chronicle/chronicle.py b/chronicle/chronicle.py
+index 560c9a4..e25baf8 100644
+--- a/chronicle/chronicle.py
++++ b/chronicle/chronicle.py
+@@ -25,13 +25,13 @@ Format notes (chronicle-v2):
+   and the tree splits at the largest power of two below n instead of
+   duplicating the last leaf. Inclusion proofs follow the same RFC.
+ 
+-File access (POSIX): writers, and the repair of a torn last line, hold an
+-exclusive flock on the ledger file. Several processes may append to one ledger.
+-A writer still running an older chronicle.py takes no lock and must not share it.
++File access (local POSIX): cooperating readers, writers and tail repair hold an
++exclusive flock on the ledger file. Readers wait for a writer's final sync or
++rollback. Use the same locking implementation in every process sharing a file.
+ Where fcntl is missing there is no lock, so keep to one process.
+ """
+ from __future__ import annotations
+-import hashlib, json, math, os, time
++import errno, hashlib, json, math, os, time
+ from contextlib import contextmanager
+ from dataclasses import dataclass, asdict
+ from typing import Any
+@@ -236,15 +236,26 @@ class Chronicle:
+         os.ftruncate(fd, self._offset); os.fsync(fd)
+ 
+     def _load(self):
+-        with open(self.path, "rb") as f:
+-            torn = self._read(f.fileno())
+-        if torn:
+-            # A crash, or a writer that is half-way through. Only the lock can tell.
+-            try:
+-                with self._locked() as fd:
+-                    self._catch_up(fd)
+-            except PermissionError:
+-                pass    # read-only access: the complete lines are loaded, repair is for a writer
++        binary = getattr(os, "O_BINARY", 0)
++        try:
++            fd = os.open(self.path, os.O_RDWR | binary)
++            writable = True
++        except OSError as err:
++            if not isinstance(err, PermissionError) and err.errno != errno.EROFS:
++                raise
++            fd = os.open(self.path, os.O_RDONLY | binary)
++            writable = False
++
++        try:
++            # A newline can be readable before the writer has synced it.
++            if fcntl is not None:
++                fcntl.flock(fd, fcntl.LOCK_EX)
++            if writable:
++                self._catch_up(fd)
++            else:
++                self._read(fd)  # Leave any torn tail for a writable opener.
++        finally:
++            os.close(fd)
+ 
+     def verify(self) -> tuple[bool, str]:
+         """Walk the chain. Returns (ok, message). Detects ANY tampering."""
+diff --git a/chronicle/test_reader_visibility.py b/chronicle/test_reader_visibility.py
+new file mode 100644
+index 0000000..bd56e20
+--- /dev/null
++++ b/chronicle/test_reader_visibility.py
+@@ -0,0 +1,116 @@
++"""Regression checks for snapshots taken during an append's final sync."""
++
++import errno
++import fcntl
++import os
++import unittest
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from threading import Event, current_thread
++from unittest.mock import patch
++
++from chronicle import Chronicle
++
++
++class ReaderVisibility(unittest.TestCase):
++    def check_final_sync(self, failure):
++        with TemporaryDirectory() as directory:
++            path = str(Path(directory) / "ledger.jsonl")
++            writer = Chronicle(path)
++            writer.append({"n": 0}, timestamp=0)
++            at_final_sync, release_writer, reader_checked = Event(), Event(), Event()
++            blocked = []
++            sync = os.fsync
++            flock = fcntl.flock
++            calls = 0
++
++            def pause_final_sync(fd):
++                nonlocal calls
++                calls += 1
++                if calls == 2:
++                    at_final_sync.set()
++                    if not release_writer.wait(10):
++                        raise TimeoutError("test did not release writer")
++                    if failure:
++                        raise OSError(errno.EIO, "injected final sync failure")
++                sync(fd)
++
++            def observe_flock(fd, operation):
++                if current_thread().name.startswith("reader"):
++                    try:
++                        flock(fd, operation | fcntl.LOCK_NB)
++                    except BlockingIOError:
++                        blocked.append(True)
++                        reader_checked.set()
++                    else:
++                        blocked.append(False)
++                        reader_checked.set()
++                        return
++                flock(fd, operation)
++
++            def read():
++                try:
++                    snapshot = Chronicle(path)
++                    self.assertTrue(snapshot.verify()[0])
++                    return [entry.payload["n"] for entry in snapshot.entries]
++                finally:
++                    reader_checked.set()
++
++            with (
++                patch("os.fsync", pause_final_sync),
++                patch("fcntl.flock", observe_flock),
++                ThreadPoolExecutor(1, thread_name_prefix="writer") as writers,
++                ThreadPoolExecutor(1, thread_name_prefix="reader") as readers,
++            ):
++                pending = writers.submit(writer.append, {"n": 1}, 1)
++                try:
++                    self.assertTrue(at_final_sync.wait(10), "writer did not reach final sync")
++                    reading = readers.submit(read)
++                    self.assertTrue(reader_checked.wait(10), "reader did not reach load")
++                    self.assertEqual(blocked, [True], "reader did not wait on the writer lock")
++                    self.assertFalse(reading.done(), "reader returned before final sync")
++                finally:
++                    release_writer.set()
++                if failure:
++                    with self.assertRaisesRegex(OSError, "injected final sync failure"):
++                        pending.result(timeout=10)
++                    expected = [0]
++                else:
++                    pending.result(timeout=10)
++                    expected = [0, 1]
++                self.assertEqual(reading.result(timeout=10), expected)
++            self.assertEqual([entry.payload["n"] for entry in Chronicle(path).entries], expected)
++
++    def test_reader_waits_for_successful_final_sync(self):
++        self.check_final_sync(failure=False)
++
++    def test_reader_waits_for_rollback(self):
++        self.check_final_sync(failure=True)
++
++    def test_read_only_snapshot_leaves_torn_tail_for_a_writer(self):
++        with TemporaryDirectory() as directory:
++            path = Path(directory) / "ledger.jsonl"
++            Chronicle(str(path)).append({"n": 0}, timestamp=0)
++            complete = path.read_bytes()
++            path.write_bytes(complete + b'{"index":')
++            opener = os.open
++
++            def read_only(path, flags, *args, **kwargs):
++                if flags & os.O_ACCMODE != os.O_RDONLY:
++                    raise PermissionError(errno.EACCES, "read-only test fixture")
++                return opener(path, flags, *args, **kwargs)
++
++            with patch("os.open", read_only):
++                snapshot = Chronicle(str(path))
++            self.assertTrue(snapshot.verify()[0])
++            self.assertEqual([entry.payload["n"] for entry in snapshot.entries], [0])
++            self.assertEqual(path.read_bytes(), complete + b'{"index":')
++            self.assertFalse(list(path.parent.glob("*.torn-*")))
++            Chronicle(str(path))
++            self.assertEqual(path.read_bytes(), complete)
++            self.assertEqual(path.with_suffix(".jsonl.torn-0").read_bytes(), b'{"index":')
++
++
++if __name__ == "__main__":
++    unittest.main()

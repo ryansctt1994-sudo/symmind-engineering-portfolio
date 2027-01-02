@@ -282,7 +282,7 @@
       "system": "gie-kernel",
       "level": 2,
       "statement": "The kernel's tests pass, covering signed checkpoints, witness continuity, replay refusal and recovery.",
-      "limitations": "Same-author tests against synthetic logs. Nothing has been published to a live transparency log.",
+      "limitations": "Same-author tests against synthetic logs. One of the 148 tests runs only as root and is skipped otherwise. Nothing has been published to a live transparency log.",
       "sources": [
         "SRC-GIE-KERNEL"
       ],
@@ -1255,8 +1255,8 @@
       "id": "CLM-OB-02",
       "system": "open-board",
       "level": 2,
-      "statement": "Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails. `npm install` works.",
-      "limitations": "Builds are not exactly repeatable until the lockfile is regenerated.",
+      "statement": "Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails with npm 10. npm 11 accepts the same file.",
+      "limitations": "Seen with npm 10.9.9 and not with npm 11.21.3; other versions were not tried.",
       "sources": [
         "SRC-OPEN-BOARD"
       ],

@@ -23,7 +23,7 @@ TypeScript web app. `src/lib/board/engine.ts` holds the rules, `sign.ts` the sig
 
 ## Test results
 
-Results are split between the repository's script tests and its app and board tests. Dependencies had to be installed with `npm install`, because the lockfile is out of date. A [proposed fix](../patches/README.md) adds the missing entry (`CLM-OB-03`).
+Results are split between the repository's script tests and its app and board tests. With npm 10, dependencies had to be installed with `npm install`, because the lockfile is out of date. npm 11 accepts it, so this check needs npm 10. A [proposed fix](../patches/README.md) adds the missing entry (`CLM-OB-03`).
 
 <!-- generated:results -->
 | Check | What ran | Outcome | Measured | When, where |
@@ -74,6 +74,6 @@ Levels are defined in [GOVERNANCE.md](../GOVERNANCE.md). Each claim stands on it
 | Claim | Statement | Level | Checks | Limits |
 | --- | --- | --- | --- | --- |
 | `CLM-OB-01` | The board engine, witness and app tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD` | Simulated credit, one operator. A witness only helps if someone else runs it. |
-| `CLM-OB-02` | Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails. `npm install` works. | 2, locally reproduced | `CHK-OPEN-BOARD` | Builds are not exactly repeatable until the lockfile is regenerated. |
+| `CLM-OB-02` | Defect: the lockfile is out of step with package.json, so a clean `npm ci` fails with npm 10. npm 11 accepts the same file. | 2, locally reproduced | `CHK-OPEN-BOARD` | Seen with npm 10.9.9 and not with npm 11.21.3; other versions were not tried. |
 | `CLM-OB-03` | Proposed fix: with one missing entry added to the lockfile, `npm ci` installs from a clean checkout and the same tests pass. | 2, locally reproduced | `CHK-OPEN-BOARD-PATCHED` | No dependency version was changed or reviewed for vulnerabilities. Holds for the patched copy only. The published source is unchanged until the patch is merged there. |
 <!-- /generated -->

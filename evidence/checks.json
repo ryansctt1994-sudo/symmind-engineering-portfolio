@@ -1546,7 +1546,7 @@
     {
       "id": "CHK-OPEN-BOARD-RULES",
       "source": "SRC-OPEN-BOARD",
-      "about": "The proposed settlement rules: the project's own tests, the seven known problems and the review's findings played again, and random games checked from outside the engine",
+      "about": "The proposed settlement rules: the project's own tests, the seven known problems and the reviews' findings played again, and random games checked from outside the engine",
       "patches": {
         "SRC-OPEN-BOARD": [
           "open-board-lockfile.patch",
@@ -1583,10 +1583,10 @@
       },
       "expect": {
         "script_tests": 200,
-        "app_tests": 204,
+        "app_tests": 205,
         "failed": 0,
         "problems_closed": 7,
-        "findings_closed": 12,
+        "findings_closed": 13,
         "random_games": 120,
         "violations": 0
       }
@@ -1637,7 +1637,7 @@
       },
       "expect": {
         "script_tests": 200,
-        "app_tests": 214,
+        "app_tests": 215,
         "failed": 0,
         "live_board_checks": 29,
         "second_rules_checks": 20,

@@ -57,7 +57,7 @@ index b7db479..5e0b840 100644
  - It cannot protect a key on a device that is already compromised.
  - Recognition is not money.
 diff --git a/SETTLEMENT.md b/SETTLEMENT.md
-index 27b6d0c..19edddb 100644
+index 9eb2eb5..65e617b 100644
 --- a/SETTLEMENT.md
 +++ b/SETTLEMENT.md
 @@ -1,6 +1,6 @@
@@ -1579,7 +1579,7 @@ index 0000000..f2e40e1
 +  );
 +}
 diff --git a/src/lib/board/engine.ts b/src/lib/board/engine.ts
-index 6be990f..aa1680b 100644
+index 93e8f12..d47dca4 100644
 --- a/src/lib/board/engine.ts
 +++ b/src/lib/board/engine.ts
 @@ -886,7 +886,7 @@ function payment(state: BoardState, task: Task, outcome: Outcome): EntryBody {
@@ -1591,7 +1591,7 @@ index 6be990f..aa1680b 100644
    const votes = tally(task);
    const waiting = task.verifiers.filter(
      (id) =>
-@@ -1153,17 +1153,26 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
+@@ -1156,17 +1156,26 @@ function adjudicate(state: BoardState, seq: number, cmd: Command, vault: Vault):
  
  const brokenReason = (at: number) => `log is broken at seq ${at} — nothing can be added to it`;
  
@@ -1623,13 +1623,13 @@ index 6be990f..aa1680b 100644
    const state = fold(log);
    if (!state.chain.ok) {
 diff --git a/src/lib/board/mutants.transcript.txt b/src/lib/board/mutants.transcript.txt
-index bd2bcc0..2662922 100644
+index 88e396c..c26b68c 100644
 --- a/src/lib/board/mutants.transcript.txt
 +++ b/src/lib/board/mutants.transcript.txt
 @@ -1,5 +1,5 @@
  # Open Board mutation transcript
--Ran: 2027-01-02T01:55:05.741Z
-+Ran: 2027-01-02T02:45:56.239Z
+-Ran: 2027-01-02T06:00:18.544Z
++Ran: 2027-01-02T06:03:49.466Z
  Node: v22.24.0
  Live sources were not modified. Each row is a copied source with one change.
  
@@ -1642,14 +1642,14 @@ index bd2bcc0..2662922 100644
  KILLED    engine.ts:374  if (!wellFormed(entry)) return broken(seq, "malformed entry");
  KILLED    engine.ts:375  if (entry.seq !== seq) return broken(seq, "sequence gap");
  KILLED    engine.ts:376  if (entry.prev !== prev) return broken(seq, "prev link broken");
-@@ -154,8 +154,8 @@ KILLED    engine.ts:1108  if (offer === (isPayer ? payer : worker)) { return fai
- KILLED    engine.ts:1140  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
- KILLED    engine.ts:1146  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
- KILLED    engine.ts:1148  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
--KILLED    engine.ts:1162  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
--KILLED    engine.ts:1169  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
-+KILLED    engine.ts:1163  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
-+KILLED    engine.ts:1178  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
+@@ -154,8 +154,8 @@ KILLED    engine.ts:1111  if (offer === (isPayer ? payer : worker)) { return fai
+ KILLED    engine.ts:1143  if (cmd.secret.length < 16) return { ...fail("prototype secret too short"), actorId, secret: null };
+ KILLED    engine.ts:1149  if (!secret) return { ...fail("no local prototype key for this seat"), actorId, secret: null };
+ KILLED    engine.ts:1151  if (seat && seat.publicKey !== publicKeyOf(secret)) { return { ...fail("local key does not match this seat"), actorId, secret: null }; }
+-KILLED    engine.ts:1165  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
+-KILLED    engine.ts:1172  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
++KILLED    engine.ts:1166  if (!state.chain.ok) return { ok: false, reason: brokenReason(state.chain.at) };
++KILLED    engine.ts:1181  if (!state.chain.ok) { return { ok: false, reason: brokenReason(state.chain.at), log, state, storeSecret: null }; }
  KILLED    witness.ts:66  if (typeof value !== "object" || value === null) return null;
  KILLED    witness.ts:69  if (v !== CHECKPOINT_VERSION || !texts) return null;
  KILLED    witness.ts:70  if (!Number.isSafeInteger(size) || (size as number) < 1) return null;

@@ -1333,8 +1333,8 @@
       "id": "CLM-OB-05",
       "system": "open-board",
       "level": 2,
-      "statement": "Proposed fix: with a patch, a new board can play by a second set of rules that closes all seven settlement problems and the twelve cases drawn from a review of the patch. In 120 random games no credit was lost, created, paid twice or left stuck while the tie-breaker and the house could act. Old boards keep their old rules.",
-      "limitations": "This patch covers the engine only. `CLM-OB-06` covers the pages. Rules, patch and tests are by the same author. Another model reviewed the patch, and nobody else has reviewed the changes that followed. Code cannot tell that two unrelated keys belong to one person. The house can still affect a result by locking keys, and the house and the tie-breaker together can take the credit of someone who is locked out. Credit can still get stuck if the tie-breaker is gone.",
+      "statement": "Proposed fix: with a patch, a new board can play by a second set of rules that closes all seven settlement problems and the thirteen cases drawn from reviews of the patch. In 120 random games no credit was lost, created, paid twice or left stuck while the tie-breaker and the house could act. Old boards keep their old rules.",
+      "limitations": "This patch covers the engine only. `CLM-OB-06` covers the pages. Rules, patch and tests are by the same author. Other models reviewed earlier versions of the patch, and nobody else has reviewed the latest fix. Code cannot tell that two unrelated keys belong to one person. The house can still affect a result by locking keys, and the house and the tie-breaker together can take the credit of someone who is locked out. Credit can still get stuck if the tie-breaker is gone.",
       "sources": [
         "SRC-OPEN-BOARD"
       ],
@@ -1342,10 +1342,10 @@
         {
           "check": "CHK-OPEN-BOARD-RULES",
           "metrics": {
-            "app_tests": 204,
+            "app_tests": 205,
             "failed": 0,
             "problems_closed": 7,
-            "findings_closed": 12,
+            "findings_closed": 13,
             "random_games": 120,
             "violations": 0
           }
@@ -1365,7 +1365,7 @@
         {
           "check": "CHK-OPEN-BOARD-PAGES",
           "metrics": {
-            "app_tests": 214,
+            "app_tests": 215,
             "failed": 0,
             "live_board_checks": 29,
             "second_rules_checks": 20,

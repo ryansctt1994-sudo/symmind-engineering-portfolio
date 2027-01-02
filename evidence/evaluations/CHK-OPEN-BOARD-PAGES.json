@@ -7,11 +7,11 @@
   },
   "patches": {
     "open-board-lockfile.patch": "200653fe44b202314809337ce63733dcac3d90128f5880a8df8cc394aed33bea",
-    "open-board-settlement-rules.patch": "886af4f55f7740e4dd64dd44290fc3611ca3c24833640ff0d0d04f815b3427dd",
-    "open-board-settlement-pages.patch": "1a3af543afe125bf0bd513f3b26701c3a939a2ed34abff2cfe6c4e8e28c2112f"
+    "open-board-settlement-rules.patch": "69b2900a945f63f0094e59c1790f71cdfcd326ee7a29f041776904c6c11b74e5",
+    "open-board-settlement-pages.patch": "09356fe89b38185762993ee29381d4d227b207f1550229ad80a7586909ac1501"
   },
-  "definition": "3c070430f8944a0cbf9f965fc905602cdcd4e20de7d997b8310828ee63de3ad9",
-  "date": "2027-01-02T02:47Z",
+  "definition": "f0d0951b61b7c3f8ad3c56872f2f1791b06f0db3489a2490ffdcde77f9f4e06c",
+  "date": "2027-01-02T06:08Z",
   "performed_by": "author-side",
   "environment": {
     "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
@@ -25,21 +25,21 @@
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 9.5
+      "seconds": 9.2
     },
     {
       "run": "npm test",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 13.6
+      "seconds": 16.3
     },
     {
       "run": "npm run typecheck",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 4.8
+      "seconds": 5.3
     },
     {
       "run": "npm run lint",
@@ -53,32 +53,32 @@
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 2.6
+      "seconds": 2.8
     },
     {
       "run": "node {tools}/open_board_pages.mjs",
       "cwd": ".",
       "exit": 0,
       "expected_exit": 0,
-      "seconds": 39.8
+      "seconds": 44.5
     }
   ],
   "metrics": {
     "script_tests": 200,
-    "app_tests": 214,
+    "app_tests": 215,
     "failed": 0,
     "live_board_checks": 29,
     "second_rules_checks": 20,
     "demo_checks": 32,
     "browser_checks_failed": 0
   },
-  "log_sha256": "d2a1bf34b981b5c2afd2bfc27bcbe0ad606559471377ae509ca23fde19a5a4b7",
+  "log_sha256": "f996bb69e60eed5b897f93ebfc028ca963ff0eb98caf4f8b7c412d29ba21aad0",
   "log_tail": [
     "PASS  case Returned  — REFUSED · already recognized — once is the record · already settled · invariant held",
-    "PASS  log survives a refresh  — CHAIN INTACT · seq 14 · not money",
     "PASS  case Lockout  — REFUSED · revoked key is locked out · invariant held",
     "PASS  case Tamper  — Copy broke at seq 3: hash mismatch. Live log untouched, chain intact.",
     "PASS  no console or page errors",
+    "PASS  log survives a refresh  — CHAIN INTACT · seq 14 · not money",
     "PASS  a cut saved log is caught after a refresh  — The witness disagrees: 2 entries missing from the end: the witness saw 12, this log has 10. Nothing can be added to this log.",
     "PASS  nothing can be added to a log its witness disputes",
     "PASS  picking a case clears the checkpoint",

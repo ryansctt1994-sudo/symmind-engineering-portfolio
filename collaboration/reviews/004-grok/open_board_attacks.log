@@ -1,0 +1,105 @@
+
+## Controls
+NOTE  C0  controls pass: a normal task pays 40, and escrow is freeable at every stage
+
+## Steal or double-spend
+HELD  S1  settle one task a second time by any other route
+HELD  S2  fund a second task with credit already in escrow
+HELD  S3  fund again after moving to a replacement key
+HELD  S4  cancel twice
+HELD  S5  cancel after a claim
+HELD  S6  tie-breaker decides with no request
+HELD  S7  reuse a pre-filing request to decide the filed work
+HELD  S8  hand-signed DECIDE with an inflated amount
+HELD  S9  hand-signed DECIDE naming both toId and owedTo
+HELD  S10  hand-signed one-sided AGREE that claims settlement
+HELD  S11  DECIDE with a non-string outcome
+HELD  S12  (control, inverted) the honest hand-signed DECIDE is accepted
+HELD  S13  hand-signed one-sided PAYOUT carrying an amount
+HELD  S14  house signs the same payout twice
+HELD  S15  pay out owed credit twice
+NOTE  S16  two rules-2 boards from one house key and one timestamp share a genesis: true (inherited from rules 1)
+
+## Trap credit
+FOUND T1  payer locked out before any claim: nobody can cancel the escrow
+NOTE  T1b  ...freeable only if a third party volunteers to claim and file and judges rule: true
+FOUND T1c  same, with no third party able to claim: escrow is stuck with the tie-breaker alive
+FOUND T2  payer locked out while a worker sits silent: nobody can ask for release
+FOUND T3  worker locked out after filing, panel deadlocked: only the payer can call the tie-breaker
+FOUND T4  both parties locked out with a deadlocked panel: stuck although the tie-breaker is alive
+FOUND T5  credit paid one entry before a lockout stays on the dead key, with no recovery path
+FOUND T6  tie-breaker locked out: owed credit can never be paid
+FOUND T7  a released worker re-claims ahead of the payer's cancel (5 of 5 rounds)
+FOUND T8  an unadmitted, just-made key can take the claim
+FOUND T9  a successor registered in advance cannot be used after lockout (as designed)
+
+## One person counted twice
+HELD  D1  vote again after a chain of two replacements
+HELD  D2  a named verifier claims under a replacement key
+HELD  D3  author claims under a replacement key
+HELD  D4  name one person twice
+HELD  D5  smuggle two ids in one verifier slot
+HELD  D6  name both the old and the new key of one person
+HELD  D7  confirm two successors for one key
+FOUND D8  register a successor of a successor that was never confirmed (dead-end seat)
+HELD  D9  absorb a key that is already seated
+FOUND D10  register the same Ed25519 key a second time by upper-casing its hex (inherited from rules 1)
+FOUND D11  one Ed25519 key fills both verifier seats and pays a task (needs the house to admit the alias)
+FOUND D12  the tie-breaker's own key, re-spelled, receives the owed credit it co-signs
+FOUND D13  a locked-out key comes back under another spelling
+FOUND D14  the house's own key takes an ordinary seat under another spelling
+FOUND D15  a public demo key passes the live page's demo-key block when upper-cased
+NOTE  D16  the same re-spelling is accepted by the published engine: true
+FOUND D17  the payer claims their own task and one AGREE settles it as PAID, even on a wrong digest
+
+## House power over a result
+HELD  H1  house votes, asks, agrees or decides on someone else's task
+FOUND H2  in a 1-1 split the house picks the winner by locking out the remaining verifier it disagrees with
+FOUND H3  with a two-person panel one lockout ends any chance of a voted result
+FOUND H4  the house vetoes a pending tie-break by locking out the tie-breaker
+FOUND H5  the house removes a worker's claim without the tie-breaker
+FOUND H6  an offer made before lockout stays open, and the other side can take it when the offerer can no longer change it
+FOUND H7  the house grants itself credit and becomes the payer of a task
+FOUND H8  as payer, the house calls the tie-breaker and signs settlement offers
+FOUND H9  as payer, the house locks out the worker and then co-signs where the worker's pay goes
+FOUND H10  the house blocks a key rotation by locking out the pending successor
+
+## Details filled in by the builder
+FOUND B1  payer and tie-breaker alone refund correct work while two verifiers have yet to vote
+FOUND B2  worker and tie-breaker alone pay before any verifier votes
+FOUND B3  AGREE pays for the known trailing-newline defect that votes and DECIDE refuse
+FOUND B4  a standing offer survives a later contrary vote
+FOUND B5  pay owed to a locked-out worker is handed back to the payer
+FOUND B6  owed pay goes to a verifier who voted for it
+FOUND B7  the tie-breaker creates the debt by DECIDE, then co-signs it to a fresh unadmitted key
+FOUND B8  two-person panel: one inconclusive vote leaves no voted result
+FOUND B9  nine-person panel: the first two matching votes decide and the other seven are shut out
+FOUND B10  a replacement key cannot keep the person's display name
+FOUND B11  a human's admitted seat passes to a key of another kind and name, with no say from the house
+FOUND B12  anyone can file unlimited replacement requests against another key and hold those names
+FOUND B13  an orphaned pending key cannot even revoke itself
+NOTE  B14  local preview of DECIDE without a reason throws instead of refusing: true
+NOTE  B15  genesisEntry(secret, at, 3) silently builds a rules-1 board
+
+## Old boards
+HELD  O1  12 demo logs: 0 differ in bytes or in folded state
+HELD  O2  differential play, 40 old boards, 1967 commands (718 accepted, 42 tasks settled): 0 differences
+HELD  O3  6 invalid old logs using rules-2 kinds or fields: 0 change verdict or position
+NOTE  O4  5 of those 6 are refused at the same entry with different wording
+HELD  O5  genesis with 8 unsupported rules values: 0 accepted
+HELD  O6  add rules: 2 to an old genesis without the house signature
+HELD  O7  a second, house-signed genesis later in an old log switches rules
+HELD  O8  an unsigned REJECT carrying rules-2 fields changes an old board
+NOTE  O9  live FUND on an old board with an extra verifiers field: published accepts=true, patched accepts=false
+NOTE  O10  folded state of an old board has the same shape: false (patched adds default fields)
+HELD  O11  the published engine accepts a rules-2 log
+NOTE  O12  the patched live page's join check on a rules-2 log returns: newer
+HELD  O13  strip rules: 2 from a new genesis without the house signature
+
+## Own random games, with an outside ledger
+HELD  G1  40 games, 1186 accepted moves, 150 settlements: 0 violations against an outside ledger
+NOTE  G2  tasks still in escrow that no cooperation of live keys can free: 3, of which 2 have a live tie-breaker
+NOTE  G3  locked-out people left holding an unrecoverable balance: 43
+
+held: 34  found: 40  notes: 12
+exit 0

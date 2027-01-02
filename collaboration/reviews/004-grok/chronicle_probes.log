@@ -1,0 +1,16 @@
+HELD  R1  reader in another process during a failing final sync: waited=True, saw=[0]
+NOTE  R1b  a reader from before this fix saw [0, 1] in the same window (the documented mixed-version case)
+HELD  R2  open after a writer was SIGKILLed before its final sync: saw=[0, 1], ledger syncs=1
+FOUND R3  torn-tail open racing a writer killed before final sync: saw=[0, 1], ledger syncs after that write=0, anchor count=2
+FOUND R4  open handle whose catch-up is followed by ENOSPC and a failed rollback: holds=[0, 1], ledger syncs=0, anchor count=2 (needs two faults)
+HELD  R5  read-sync errors on a writable file system: {'EIO': 'EIO', 'EROFS': 'EROFS', 'EINVAL': 'EINVAL', 'ENOTSUP': 'ENOTSUP'}
+HELD  R6  read-sync errors with ST_RDONLY injected: {'EIO': 'EIO', 'EROFS': 'EROFS', 'EINVAL': [0]}
+NOTE  R7  after failed final sync and failed rollback: writer handle=[0], reopened=[0, 1]
+NOTE  R7b  another handle already open builds on that entry without reopening: [0, 1, 2]
+NOTE  R7c  a blind retry after reopening gives [0, 1, 2, 1] (documented)
+NOTE  R8  rollback truncated but its sync failed: reopened=[0]
+FOUND R9  torn tail, write open fails with EROFS (injected): EROFS
+NOTE  R9b  same case before this fix: EROFS
+HELD  R10  without fcntl (simulated) an open does not sync: [0]
+HELD  R11  3 writer and 3 reader processes: exit codes=[0, 0, 0, 0, 0, 0], entries=121
+NOTE  R12  the pre-review version on a writable file system: {'EROFS': [0], 'EINVAL': [0]}
